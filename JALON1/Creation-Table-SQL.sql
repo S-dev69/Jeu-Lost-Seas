@@ -389,7 +389,11 @@ CREATE TABLE Pioche (
     idPartie INTEGER,
     FOREIGN KEY (idPartie) REFERENCES Partie(idPartie)
 );
-
+INSERT INTO Pioche (idPartie) VALUES (1);
+INSERT INTO Pioche (idPartie) VALUES (1);
+INSERT INTO Pioche (idPartie) VALUES (1);
+INSERT INTO Pioche (idPartie) VALUES (1);
+INSERT INTO Pioche (idPartie) VALUES (1);
 
 
 
@@ -399,6 +403,134 @@ CREATE TABLE Tuile (
     typeT VARCHAR(100),
     fichierT VARCHAR(100)
 );
+INSERT INTO tuile (id, typeT, fichier) VALUES (1, 'jeu', 'tj01.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (2, 'jeu', 'tj02.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (3, 'jeu', 'tj03.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (4, 'jeu', 'tj04.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (5, 'jeu', 'tj05.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (6, 'jeu', 'tj06.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (7, 'jeu', 'tj07.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (8, 'jeu', 'tj08.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (9, 'jeu', 'tj09.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (10, 'jeu', 'tj10.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (11, 'jeu', 'tj11.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (12, 'jeu', 'tj12.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (13, 'jeu', 'tj13.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (14, 'jeu', 'tj14.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (15, 'jeu', 'tj15.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (16, 'jeu', 'tj16.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (17, 'jeu', 'tj17.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (18, 'jeu', 'tj18.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (19, 'jeu', 'tj19.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (20, 'jeu', 'tj20.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (21, 'jeu', 'tj21.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (22, 'jeu', 'tj22.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (23, 'jeu', 'tj23.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (24, 'jeu', 'tj24.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (25, 'jeu', 'tj25.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (26, 'jeu', 'tj26.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (27, 'jeu', 'tj27.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (28, 'jeu', 'tj28.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (29, 'jeu', 'tj29.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (30, 'jeu', 'tj30.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (31, 'jeu', 'tj31.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (32, 'jeu', 'tj32.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (33, 'jeu', 'tj33.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (34, 'jeu', 'tj34.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (35, 'jeu', 'tj35.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (36, 'jeu', 'tj36.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (37, 'jeu', 'tj37.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (38, 'jeu', 'tj38.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (39, 'jeu', 'tj39.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (40, 'jeu', 'tj40.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (41, 'jeu', 'tj41.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (42, 'jeu', 'tj42.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (43, 'jeu', 'tj43.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (44, 'jeu', 'tj44.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (45, 'jeu', 'tj45.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (46, 'jeu', 'tj46.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (47, 'jeu', 'tj47.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (48, 'jeu', 'tj48.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (49, 'jeu', 'tj49.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (50, 'jeu', 'tj50.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (51, 'jeu', 'tj51.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (52, 'jeu', 'tj52.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (53, 'jeu', 'tj53.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (54, 'jeu', 'tj54.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (55, 'jeu', 'tj55.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (56, 'jeu', 'tj56.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (57, 'jeu', 'tj57.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (58, 'jeu', 'tj58.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (59, 'jeu', 'tj59.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (60, 'jeu', 'tj60.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (61, 'jeu', 'tj61.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (62, 'jeu', 'tj62.png');
+INSERT INTO tuile (id, typeT, fichier) VALUES (63, 'jeu', 'tj63.png');
+
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (101, 'contrainte', 'tc101.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (102, 'contrainte', 'tc102.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (103, 'contrainte', 'tc103.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (104, 'contrainte', 'tc104.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (105, 'contrainte', 'tc105.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (106, 'contrainte', 'tc106.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (107, 'contrainte', 'tc107.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (108, 'contrainte', 'tc108.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (109, 'contrainte', 'tc109.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (110, 'contrainte', 'tc110.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (111, 'contrainte', 'tc111.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (112, 'contrainte', 'tc112.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (113, 'contrainte', 'tc113.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (114, 'contrainte', 'tc114.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (115, 'contrainte', 'tc115.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (116, 'contrainte', 'tc116.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (117, 'contrainte', 'tc117.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (118, 'contrainte', 'tc118.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (119, 'contrainte', 'tc119.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (120, 'contrainte', 'tc120.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (121, 'contrainte', 'tc121.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (122, 'contrainte', 'tc122.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (123, 'contrainte', 'tc123.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (124, 'contrainte', 'tc124.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (125, 'contrainte', 'tc125.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (126, 'contrainte', 'tc126.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (127, 'contrainte', 'tc127.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (128, 'contrainte', 'tc128.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (129, 'contrainte', 'tc129.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (130, 'contrainte', 'tc130.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (131, 'contrainte', 'tc131.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (132, 'contrainte', 'tc132.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (133, 'contrainte', 'tc133.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (134, 'contrainte', 'tc134.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (135, 'contrainte', 'tc135.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (136, 'contrainte', 'tc136.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (137, 'contrainte', 'tc137.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (138, 'contrainte', 'tc138.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (139, 'contrainte', 'tc139.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (140, 'contrainte', 'tc140.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (141, 'contrainte', 'tc141.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (142, 'contrainte', 'tc142.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (143, 'contrainte', 'tc143.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (144, 'contrainte', 'tc144.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (145, 'contrainte', 'tc145.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (146, 'contrainte', 'tc146.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (147, 'contrainte', 'tc147.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (148, 'contrainte', 'tc148.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (149, 'contrainte', 'tc149.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (150, 'contrainte', 'tc150.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (151, 'contrainte', 'tc151.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (152, 'contrainte', 'tc152.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (153, 'contrainte', 'tc153.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (154, 'contrainte', 'tc154.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (155, 'contrainte', 'tc155.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (156, 'contrainte', 'tc156.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (157, 'contrainte', 'tc157.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (158, 'contrainte', 'tc158.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (159, 'contrainte', 'tc159.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (160, 'contrainte', 'tc160.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (161, 'contrainte', 'tc161.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (162, 'contrainte', 'tc162.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (163, 'contrainte', 'tc163.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (164, 'contrainte', 'tc164.png');
 
 /* Création de la table Tuile-Contrainte */
 CREATE TABLE Tuile_Contrainte (
@@ -407,7 +539,70 @@ CREATE TABLE Tuile_Contrainte (
     niveau VARCHAR(100),
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
 );
-
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (101, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (102, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (103, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (104, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (105, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (106, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (107, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (108, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (109, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (110, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (111, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (112, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (113, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (114, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (115, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (116, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (117, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (118, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (119, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (120, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (121, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (122, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (123, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (124, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (125, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (126, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (127, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (128, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (129, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (130, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (131, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (132, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (133, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (134, 'Facile', 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (135, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (136, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (137, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (138, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (139, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (140, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (141, 'Difficile', 7);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (142, 'Difficile', 7);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (143, 'Difficile', 7);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (144, 'Difficile', 7);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (145, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (146, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (147, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (148, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (149, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (150, 'Facile', 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (151, 'Difficile', 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (152, 'Difficile', 10);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (153, 'Difficile', 11);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (154, 'Difficile', 11);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (155, 'Difficile', 11);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (156, 'Difficile', 11);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (157, 'Difficile', 11);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (158, 'Difficile', 11);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (159, 'Difficile', 11);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (160, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (161, 'Facile', 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (162, 'Difficile', 12);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (163, 'Difficile', 13);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (164, 'Difficile', 14);
 /* Création de la table Tuile-Jeu */
 CREATE TABLE Tuile_Jeu (
     idT INTEGER PRIMARY KEY,
@@ -449,6 +644,7 @@ CREATE TABLE Contient (
 CREATE TABLE A_Pioche (
     idP INTEGER,
     idT INTEGER,
+    nb_tuiles_decouverte INTEGER,
     PRIMARY KEY (idP, idT),
     FOREIGN KEY (idP) REFERENCES Pioche(idP),
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
