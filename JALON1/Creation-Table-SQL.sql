@@ -4,9 +4,10 @@ SET search_path TO données_jeu;
 
 /* Création de la table Grille */
 CREATE TABLE Grille (
-    idGrille INTEGER AUTO_INCREMENT PRIMARY KEY,
+    idGrille INTEGER,
     num_ligne INTEGER,
-    num_colonne INTEGER
+    num_colonne INTEGER,
+    PRIMARY KEY (idGrille)
 );
 INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,0,1);
 INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,0,2);
