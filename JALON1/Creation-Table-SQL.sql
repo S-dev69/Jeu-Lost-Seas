@@ -705,6 +705,137 @@ CREATE TABLE Contient (
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
 );
 
+-- Tuiles de jeu (1 à 63)
+INSERT INTO Contient (idT, idGrille) VALUES (1, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (2, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (3, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (4, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (5, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (6, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (7, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (8, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (9, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (10, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (11, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (12, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (13, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (14, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (15, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (16, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (17, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (18, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (19, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (20, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (21, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (22, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (23, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (24, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (25, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (26, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (27, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (28, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (29, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (30, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (31, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (32, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (33, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (34, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (35, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (36, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (37, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (38, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (39, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (40, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (41, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (42, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (43, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (44, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (45, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (46, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (47, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (48, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (49, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (50, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (51, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (52, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (53, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (54, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (55, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (56, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (57, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (58, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (59, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (60, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (61, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (62, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (63, 1);
+
+-- Tuiles de contrainte (101 à 164)
+INSERT INTO Contient (idT, idGrille) VALUES (101, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (102, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (103, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (104, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (105, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (106, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (107, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (108, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (109, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (110, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (111, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (112, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (113, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (114, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (115, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (116, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (117, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (118, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (119, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (120, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (121, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (122, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (123, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (124, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (125, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (126, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (127, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (128, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (129, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (130, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (131, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (132, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (133, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (134, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (135, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (136, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (137, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (138, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (139, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (140, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (141, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (142, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (143, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (144, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (145, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (146, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (147, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (148, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (149, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (150, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (151, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (152, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (153, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (154, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (155, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (156, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (157, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (158, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (159, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (160, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (161, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (162, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (163, 1);
+INSERT INTO Contient (idT, idGrille) VALUES (164, 1);
+
 /* Création de la table A_Pioche */
 CREATE TABLE A_Pioche (
     idP INTEGER,
@@ -734,3 +865,39 @@ CREATE TABLE Concerne (
     FOREIGN KEY (idE) REFERENCES Element(idE),
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
 );
+
+/* Création de la table Tour */
+CREATE TABLE Tour (
+    idPartie INTEGER,
+    num_tour INTEGER,
+    ligne_grille INTEGER,
+    colonne_grille INTEGER,
+    idT INTEGER,
+    PRIMARY KEY (idPartie, num_tour),
+    FOREIGN KEY (idPartie) REFERENCES Partie(idPartie),
+    FOREIGN KEY (idT) REFERENCES Tuile(idT)
+);
+
+-- Ligne 1 (indice 1)
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 1, 1, 1, 1);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 2, 1, 2, 2);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 3, 1, 3, 3);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 4, 1, 4, 4);
+
+-- Ligne 2 (indice 2)
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 5, 2, 1, 5);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 6, 2, 2, 6);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 7, 2, 3, 7);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 8, 2, 4, 8);
+
+-- Ligne 3 (indice 3)
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 9, 3, 1, 9);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 10, 3, 2, 10);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 11, 3, 3, 11);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 12, 3, 4, 12);
+
+-- Ligne 4 (indice 4)
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 13, 4, 1, 13);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 14, 4, 2, 14);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 15, 4, 3, 15);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 16, 4, 4, 16);
