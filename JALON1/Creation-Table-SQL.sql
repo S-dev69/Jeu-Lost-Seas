@@ -421,11 +421,61 @@ CREATE TABLE Element (
     couleur VARCHAR(100)
 );
 
+INSERT INTO Element (idE, nom, couleur) VALUES (1, 'Kraken', 'rouge');
+INSERT INTO Element (idE, nom, couleur) VALUES (2, 'Dragon', 'vert');
+INSERT INTO Element (idE, nom, couleur) VALUES (3, 'Maelstrom', 'bleu');
+INSERT INTO Element (idE, nom, couleur) VALUES (4, 'Epave', 'marron');
+INSERT INTO Element (idE, nom, couleur) VALUES (5, 'Sable', 'jaune');
+INSERT INTO Element (idE, nom, couleur) VALUES (6, 'Rocher', 'gris');
+
 /* Création de la table Contrainte_Element */
 CREATE TABLE Contrainte_Element (
     idT INTEGER PRIMARY KEY,
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
 );
+
+INSERT INTO Contrainte_Element (idT) VALUES (1);
+INSERT INTO Contrainte_Element (idT) VALUES (2);
+INSERT INTO Contrainte_Element (idT) VALUES (3);
+INSERT INTO Contrainte_Element (idT) VALUES (4);
+INSERT INTO Contrainte_Element (idT) VALUES (5);
+INSERT INTO Contrainte_Element (idT) VALUES (6);
+INSERT INTO Contrainte_Element (idT) VALUES (7);
+INSERT INTO Contrainte_Element (idT) VALUES (8);
+INSERT INTO Contrainte_Element (idT) VALUES (9);
+INSERT INTO Contrainte_Element (idT) VALUES (10);
+INSERT INTO Contrainte_Element (idT) VALUES (11);
+INSERT INTO Contrainte_Element (idT) VALUES (12);
+INSERT INTO Contrainte_Element (idT) VALUES (13);
+INSERT INTO Contrainte_Element (idT) VALUES (14);
+INSERT INTO Contrainte_Element (idT) VALUES (15);
+INSERT INTO Contrainte_Element (idT) VALUES (16);
+INSERT INTO Contrainte_Element (idT) VALUES (17);
+INSERT INTO Contrainte_Element (idT) VALUES (18);
+INSERT INTO Contrainte_Element (idT) VALUES (19);
+INSERT INTO Contrainte_Element (idT) VALUES (20);
+INSERT INTO Contrainte_Element (idT) VALUES (21);
+INSERT INTO Contrainte_Element (idT) VALUES (22);
+INSERT INTO Contrainte_Element (idT) VALUES (23);
+INSERT INTO Contrainte_Element (idT) VALUES (24);
+INSERT INTO Contrainte_Element (idT) VALUES (25);
+INSERT INTO Contrainte_Element (idT) VALUES (26);
+INSERT INTO Contrainte_Element (idT) VALUES (27);
+INSERT INTO Contrainte_Element (idT) VALUES (28);
+INSERT INTO Contrainte_Element (idT) VALUES (29);
+INSERT INTO Contrainte_Element (idT) VALUES (30);
+INSERT INTO Contrainte_Element (idT) VALUES (31);
+INSERT INTO Contrainte_Element (idT) VALUES (32);
+INSERT INTO Contrainte_Element (idT) VALUES (33);
+INSERT INTO Contrainte_Element (idT) VALUES (34);
+INSERT INTO Contrainte_Element (idT) VALUES (35);
+INSERT INTO Contrainte_Element (idT) VALUES (36);
+INSERT INTO Contrainte_Element (idT) VALUES (37);
+INSERT INTO Contrainte_Element (idT) VALUES (38);
+INSERT INTO Contrainte_Element (idT) VALUES (39);
+INSERT INTO Contrainte_Element (idT) VALUES (40);
+INSERT INTO Contrainte_Element (idT) VALUES (41);
+INSERT INTO Contrainte_Element (idT) VALUES (42);
 
 /* Création de la table Contrainte_Nombre */
 CREATE TABLE Contrainte_Nombre (
@@ -435,6 +485,21 @@ CREATE TABLE Contrainte_Nombre (
     nb_elements INTEGER,
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
 );
+
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (43, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 5);
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (44, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 6);
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (45, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 7);
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (46, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 8);
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (47, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 9);
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (48, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 10);
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (49, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 11);
+
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (50, 'NB_Diff_Elts', 'Nombre exact d''éléments différents sur la ligne/colonne', 5);
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (51, 'NB_Diff_Elts', 'Nombre exact d''éléments différents sur la ligne/colonne', 6);
+
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (52, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 5);
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (53, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 6);
+INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (54, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 7);
 
 /* Création de la table Contient */
 CREATE TABLE Contient (
