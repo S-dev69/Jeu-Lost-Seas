@@ -4,42 +4,18 @@ SET search_path TO données_jeu;
 
 /* Création de la table Grille */
 CREATE TABLE Grille (
-    idGrille INTEGER,
+    idGrille INTEGER PRIMARY KEY,
     num_ligne INTEGER,
-    num_colonne INTEGER,
-    PRIMARY KEY (idGrille)
+    num_colonne INTEGER
 );
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,0,1);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,0,2);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,0,3);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,0,4);
 
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,1,0);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,2,0);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,3,0);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,4,0);
-
-
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,1,1);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,1,2);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,1,3);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,1,4);
-
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,2,1);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,2,2);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,2,3);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,2,4);
-
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,3,1);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,3,2);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,3,3);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,3,4);
-
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,4,1);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,4,2);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,4,3);
-INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1,4,4);
-
+INSERT INTO Grille (num_ligne, num_colonne) VALUES 
+(0,1), (0,2), (0,3), (0,4),
+(1,0), (2,0), (3,0), (4,0),
+(1,1), (1,2), (1,3), (1,4),
+(2,1), (2,2), (2,3), (2,4),
+(3,1), (3,2), (3,3), (3,4),
+(4,1), (4,2), (4,3), (4,4);
 
 /* Création de la table Classement */
 CREATE TABLE Classement (
