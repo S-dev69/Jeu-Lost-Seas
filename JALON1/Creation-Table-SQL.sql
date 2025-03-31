@@ -1036,7 +1036,7 @@ INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (3, 61, 2);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (6, 62, 1);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (4, 62, 2);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (6, 63, 1);
-INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (5, 63, 2)
+INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (5, 63, 2);
 
 /* Création de la table Concerne */
 CREATE TABLE Concerne (
