@@ -216,16 +216,6 @@ CREATE TABLE A_Pour_Grille (
     FOREIGN KEY (idGrille, num_ligne, num_colonne) REFERENCES Grille(idGrille, num_ligne, num_colonne),
     FOREIGN KEY (idJoueur) REFERENCES Joueur(idJoueur)
 );
-CREATE TABLE A_Pour_Grille (
-    idJoueur INTEGER,
-    idGrille INTEGER,
-    num_ligne INTEGER,
-    num_colonne INTEGER,
-    PRIMARY KEY (idJoueur, idGrille, num_ligne, num_colonne),
-    FOREIGN KEY (idGrille, num_ligne, num_colonne) REFERENCES Grille(idGrille, num_ligne, num_colonne),
-    FOREIGN KEY (idJoueur) REFERENCES Joueur(idJoueur)
-);
-
 INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (11, 1, 0, 1);
 INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (12, 1, 0, 2);
 INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (13, 1, 0, 3);
@@ -344,15 +334,11 @@ INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_
 INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (78, '2025-03-19', 'En cours', 54, 1, 2, 0, 20);
 /* Création de la table Pioche */
 CREATE TABLE Pioche (
-    idP INTEGER AUTO_INCREMENT PRIMARY KEY,
+    idP INTEGER PRIMARY KEY,
     idPartie INTEGER,
     FOREIGN KEY (idPartie) REFERENCES Partie(idPartie)
 );
-INSERT INTO Pioche (idPartie) VALUES (1);
-INSERT INTO Pioche (idPartie) VALUES (1);
-INSERT INTO Pioche (idPartie) VALUES (1);
-INSERT INTO Pioche (idPartie) VALUES (1);
-INSERT INTO Pioche (idPartie) VALUES (1);
+INSERT INTO Pioche (idP, idPartie) VALUES (1,1);
 
 /* Création de la table Tuile */
 CREATE TABLE Tuile (
@@ -360,69 +346,69 @@ CREATE TABLE Tuile (
     typeT VARCHAR(100),
     fichierT VARCHAR(100)
 );
-INSERT INTO tuile (id, typeT, fichier) VALUES (1, 'jeu', 'tj01.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (2, 'jeu', 'tj02.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (3, 'jeu', 'tj03.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (4, 'jeu', 'tj04.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (5, 'jeu', 'tj05.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (6, 'jeu', 'tj06.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (7, 'jeu', 'tj07.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (8, 'jeu', 'tj08.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (9, 'jeu', 'tj09.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (10, 'jeu', 'tj10.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (11, 'jeu', 'tj11.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (12, 'jeu', 'tj12.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (13, 'jeu', 'tj13.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (14, 'jeu', 'tj14.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (15, 'jeu', 'tj15.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (16, 'jeu', 'tj16.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (17, 'jeu', 'tj17.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (18, 'jeu', 'tj18.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (19, 'jeu', 'tj19.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (20, 'jeu', 'tj20.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (21, 'jeu', 'tj21.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (22, 'jeu', 'tj22.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (23, 'jeu', 'tj23.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (24, 'jeu', 'tj24.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (25, 'jeu', 'tj25.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (26, 'jeu', 'tj26.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (27, 'jeu', 'tj27.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (28, 'jeu', 'tj28.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (29, 'jeu', 'tj29.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (30, 'jeu', 'tj30.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (31, 'jeu', 'tj31.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (32, 'jeu', 'tj32.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (33, 'jeu', 'tj33.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (34, 'jeu', 'tj34.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (35, 'jeu', 'tj35.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (36, 'jeu', 'tj36.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (37, 'jeu', 'tj37.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (38, 'jeu', 'tj38.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (39, 'jeu', 'tj39.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (40, 'jeu', 'tj40.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (41, 'jeu', 'tj41.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (42, 'jeu', 'tj42.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (43, 'jeu', 'tj43.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (44, 'jeu', 'tj44.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (45, 'jeu', 'tj45.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (46, 'jeu', 'tj46.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (47, 'jeu', 'tj47.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (48, 'jeu', 'tj48.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (49, 'jeu', 'tj49.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (50, 'jeu', 'tj50.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (51, 'jeu', 'tj51.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (52, 'jeu', 'tj52.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (53, 'jeu', 'tj53.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (54, 'jeu', 'tj54.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (55, 'jeu', 'tj55.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (56, 'jeu', 'tj56.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (57, 'jeu', 'tj57.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (58, 'jeu', 'tj58.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (59, 'jeu', 'tj59.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (60, 'jeu', 'tj60.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (61, 'jeu', 'tj61.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (62, 'jeu', 'tj62.png');
-INSERT INTO tuile (id, typeT, fichier) VALUES (63, 'jeu', 'tj63.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (1, 'jeu', 'tj01.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (2, 'jeu', 'tj02.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (3, 'jeu', 'tj03.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (4, 'jeu', 'tj04.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (5, 'jeu', 'tj05.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (6, 'jeu', 'tj06.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (7, 'jeu', 'tj07.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (8, 'jeu', 'tj08.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (9, 'jeu', 'tj09.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (10, 'jeu', 'tj10.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (11, 'jeu', 'tj11.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (12, 'jeu', 'tj12.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (13, 'jeu', 'tj13.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (14, 'jeu', 'tj14.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (15, 'jeu', 'tj15.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (16, 'jeu', 'tj16.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (17, 'jeu', 'tj17.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (18, 'jeu', 'tj18.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (19, 'jeu', 'tj19.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (20, 'jeu', 'tj20.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (21, 'jeu', 'tj21.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (22, 'jeu', 'tj22.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (23, 'jeu', 'tj23.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (24, 'jeu', 'tj24.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (25, 'jeu', 'tj25.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (26, 'jeu', 'tj26.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (27, 'jeu', 'tj27.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (28, 'jeu', 'tj28.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (29, 'jeu', 'tj29.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (30, 'jeu', 'tj30.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (31, 'jeu', 'tj31.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (32, 'jeu', 'tj32.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (33, 'jeu', 'tj33.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (34, 'jeu', 'tj34.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (35, 'jeu', 'tj35.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (36, 'jeu', 'tj36.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (37, 'jeu', 'tj37.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (38, 'jeu', 'tj38.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (39, 'jeu', 'tj39.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (40, 'jeu', 'tj40.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (41, 'jeu', 'tj41.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (42, 'jeu', 'tj42.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (43, 'jeu', 'tj43.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (44, 'jeu', 'tj44.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (45, 'jeu', 'tj45.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (46, 'jeu', 'tj46.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (47, 'jeu', 'tj47.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (48, 'jeu', 'tj48.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (49, 'jeu', 'tj49.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (50, 'jeu', 'tj50.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (51, 'jeu', 'tj51.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (52, 'jeu', 'tj52.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (53, 'jeu', 'tj53.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (54, 'jeu', 'tj54.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (55, 'jeu', 'tj55.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (56, 'jeu', 'tj56.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (57, 'jeu', 'tj57.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (58, 'jeu', 'tj58.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (59, 'jeu', 'tj59.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (60, 'jeu', 'tj60.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (61, 'jeu', 'tj61.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (62, 'jeu', 'tj62.png');
+INSERT INTO Tuile (idT, typeT, fichierT) VALUES (63, 'jeu', 'tj63.png');
 
 INSERT INTO Tuile (idT, typeT, fichierT) VALUES (101, 'contrainte', 'tc101.png');
 INSERT INTO Tuile (idT, typeT, fichierT) VALUES (102, 'contrainte', 'tc102.png');
@@ -864,7 +850,7 @@ INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (164, 1, 3, 
 CREATE TABLE A_Pioche (
     idP INTEGER,
     idT INTEGER,
-    nb_tuiles_decouverte INTEGER,
+    nb_tuiles_decouverte INTEGER DEFAULT 0,
     PRIMARY KEY (idP, idT),
     FOREIGN KEY (idP) REFERENCES Pioche(idP),
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
