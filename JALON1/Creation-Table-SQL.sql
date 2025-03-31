@@ -475,79 +475,6 @@ INSERT INTO Tuile (idT, typeT, fichierT) VALUES (162, 'contrainte', 'tc162.png')
 INSERT INTO Tuile (idT, typeT, fichierT) VALUES (163, 'contrainte', 'tc163.png');
 INSERT INTO Tuile (idT, typeT, fichierT) VALUES (164, 'contrainte', 'tc164.png');
 
-
-/* Création de la table Tuile_Contrainte */
-CREATE TABLE Tuile_Contrainte (
-    idT INTEGER PRIMARY KEY,
-    nb_points INTEGER,
-    niveau VARCHAR(100),
-    FOREIGN KEY (idT) REFERENCES Tuile(idT)
-);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (101, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (102, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (103, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (104, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (105, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (106, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (107, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (108, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (109, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (110, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (111, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (112, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (113, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (114, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (115, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (116, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (117, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (118, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (119, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (120, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (121, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (122, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (123, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (124, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (125, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (126, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (127, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (128, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (129, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (130, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (131, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (132, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (133, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (134, 'Facile', 6);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (135, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (136, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (137, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (138, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (139, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (140, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (141, 'Difficile', 7);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (142, 'Difficile', 7);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (143, 'Difficile', 7);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (144, 'Difficile', 7);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (145, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (146, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (147, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (148, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (149, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (150, 'Facile', 4);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (151, 'Difficile', 8);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (152, 'Difficile', 10);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (153, 'Difficile', 11);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (154, 'Difficile', 11);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (155, 'Difficile', 11);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (156, 'Difficile', 11);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (157, 'Difficile', 11);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (158, 'Difficile', 11);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (159, 'Difficile', 11);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (160, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (161, 'Facile', 5);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (162, 'Difficile', 12);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (163, 'Difficile', 13);
-INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (164, 'Difficile', 14);
-
 /* Création de la table Tuile_Jeu */
 CREATE TABLE Tuile_Jeu (
     idT INTEGER PRIMARY KEY,
@@ -617,6 +544,181 @@ INSERT INTO Tuile_Jeu (idT) VALUES (61);
 INSERT INTO Tuile_Jeu (idT) VALUES (62);
 INSERT INTO Tuile_Jeu (idT) VALUES (63);
 
+/* Création de la table Tour */
+CREATE TABLE Tour (
+    idPartie INTEGER,
+    num_tour INTEGER,
+    ligne_grille INTEGER,
+    colonne_grille INTEGER,
+    idT INTEGER,
+    PRIMARY KEY (idPartie, num_tour),
+    FOREIGN KEY (idPartie) REFERENCES Partie(idPartie),
+    FOREIGN KEY (idT) REFERENCES Tuile_Jeu(idT)
+);
+
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 1, 1, 1, 1);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 2, 1, 2, 2);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 3, 1, 3, 3);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 4, 1, 4, 4);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 5, 2, 1, 5);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 6, 2, 2, 6);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 7, 2, 3, 7);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 8, 2, 4, 8);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 9, 3, 1, 9);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 10, 3, 2, 10);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 11, 3, 3, 11);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 12, 3, 4, 12);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 13, 4, 1, 13);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 14, 4, 2, 14);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 15, 4, 3, 15);
+INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 16, 4, 4, 16);
+
+
+/*Création de la table Contrainte*/
+CREATE TABLE Contrainte (
+    idContrainte INTEGER PRIMARY KEY
+);
+INSERT INTO Contrainte (idContrainte) VALUES (1);
+INSERT INTO Contrainte (idContrainte) VALUES (2);
+INSERT INTO Contrainte (idContrainte) VALUES (3);
+INSERT INTO Contrainte (idContrainte) VALUES (4);
+INSERT INTO Contrainte (idContrainte) VALUES (5);
+INSERT INTO Contrainte (idContrainte) VALUES (6);
+INSERT INTO Contrainte (idContrainte) VALUES (7);
+INSERT INTO Contrainte (idContrainte) VALUES (8);
+INSERT INTO Contrainte (idContrainte) VALUES (9);
+INSERT INTO Contrainte (idContrainte) VALUES (10);
+INSERT INTO Contrainte (idContrainte) VALUES (11);
+INSERT INTO Contrainte (idContrainte) VALUES (12);
+INSERT INTO Contrainte (idContrainte) VALUES (13);
+INSERT INTO Contrainte (idContrainte) VALUES (14);
+INSERT INTO Contrainte (idContrainte) VALUES (15);
+INSERT INTO Contrainte (idContrainte) VALUES (16);
+INSERT INTO Contrainte (idContrainte) VALUES (17);
+INSERT INTO Contrainte (idContrainte) VALUES (18);
+INSERT INTO Contrainte (idContrainte) VALUES (19);
+INSERT INTO Contrainte (idContrainte) VALUES (20);
+INSERT INTO Contrainte (idContrainte) VALUES (21);
+INSERT INTO Contrainte (idContrainte) VALUES (22);
+INSERT INTO Contrainte (idContrainte) VALUES (23);
+INSERT INTO Contrainte (idContrainte) VALUES (24);
+INSERT INTO Contrainte (idContrainte) VALUES (25);
+INSERT INTO Contrainte (idContrainte) VALUES (26);
+INSERT INTO Contrainte (idContrainte) VALUES (27);
+INSERT INTO Contrainte (idContrainte) VALUES (28);
+INSERT INTO Contrainte (idContrainte) VALUES (29);
+INSERT INTO Contrainte (idContrainte) VALUES (30);
+INSERT INTO Contrainte (idContrainte) VALUES (31);
+INSERT INTO Contrainte (idContrainte) VALUES (32);
+INSERT INTO Contrainte (idContrainte) VALUES (33);
+INSERT INTO Contrainte (idContrainte) VALUES (34);
+INSERT INTO Contrainte (idContrainte) VALUES (35);
+INSERT INTO Contrainte (idContrainte) VALUES (36);
+INSERT INTO Contrainte (idContrainte) VALUES (37);
+INSERT INTO Contrainte (idContrainte) VALUES (38);
+INSERT INTO Contrainte (idContrainte) VALUES (39);
+INSERT INTO Contrainte (idContrainte) VALUES (40);
+INSERT INTO Contrainte (idContrainte) VALUES (41);
+INSERT INTO Contrainte (idContrainte) VALUES (42);
+INSERT INTO Contrainte (idContrainte) VALUES (43);
+INSERT INTO Contrainte (idContrainte) VALUES (44);
+INSERT INTO Contrainte (idContrainte) VALUES (45);
+INSERT INTO Contrainte (idContrainte) VALUES (46);
+INSERT INTO Contrainte (idContrainte) VALUES (47);
+INSERT INTO Contrainte (idContrainte) VALUES (48);
+INSERT INTO Contrainte (idContrainte) VALUES (49);
+INSERT INTO Contrainte (idContrainte) VALUES (50);
+INSERT INTO Contrainte (idContrainte) VALUES (51);
+INSERT INTO Contrainte (idContrainte) VALUES (52);
+INSERT INTO Contrainte (idContrainte) VALUES (53);
+INSERT INTO Contrainte (idContrainte) VALUES (54);
+INSERT INTO Contrainte (idContrainte) VALUES (55);
+INSERT INTO Contrainte (idContrainte) VALUES (56);
+INSERT INTO Contrainte (idContrainte) VALUES (57);
+INSERT INTO Contrainte (idContrainte) VALUES (58);
+INSERT INTO Contrainte (idContrainte) VALUES (59);
+INSERT INTO Contrainte (idContrainte) VALUES (60);
+INSERT INTO Contrainte (idContrainte) VALUES (61);
+INSERT INTO Contrainte (idContrainte) VALUES (62);
+INSERT INTO Contrainte (idContrainte) VALUES (63);
+INSERT INTO Contrainte (idContrainte) VALUES (64);
+
+/* Création de la table Tuile_Contrainte */
+CREATE TABLE Tuile_Contrainte (
+    idT INTEGER PRIMARY KEY,
+    nb_points INTEGER,
+    niveau VARCHAR(100),
+    idContrainte INTEGER,
+    FOREIGN KEY (idT) REFERENCES Tuile(idT),
+    FOREIGN KEY (idContrainte) REFERENCES Contrainte(idContrainte)
+);
+
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (101, 'Facile', 4, 1);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (102, 'Facile', 4, 2);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (103, 'Facile', 4, 3);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (104, 'Facile', 4, 4);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (105, 'Facile', 4, 5);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (106, 'Facile', 4, 6);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (107, 'Facile', 5, 7);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (108, 'Facile', 5, 8);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (109, 'Facile', 5, 9);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (110, 'Facile', 5, 10);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (111, 'Facile', 5, 11);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (112, 'Facile', 5, 12);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (113, 'Difficile', 8, 13);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (114, 'Difficile', 8, 14);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (115, 'Difficile', 8, 15);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (116, 'Difficile', 8, 16);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (117, 'Facile', 5, 17);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (118, 'Facile', 5, 18);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (119, 'Facile', 5, 19);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (120, 'Facile', 5, 20);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (121, 'Facile', 5, 21);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (122, 'Facile', 5, 22);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (123, 'Facile', 6, 23);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (124, 'Facile', 6, 24);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (125, 'Facile', 6, 25);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (126, 'Facile', 6, 26);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (127, 'Facile', 6, 27);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (128, 'Facile', 6, 28);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (129, 'Facile', 6, 29);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (130, 'Facile', 6, 30);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (131, 'Facile', 6, 31);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (132, 'Facile', 6, 32);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (133, 'Facile', 6, 33);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (134, 'Facile', 6, 34);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (135, 'Difficile', 8, 35);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (136, 'Difficile', 8, 36);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (137, 'Difficile', 8, 37);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (138, 'Difficile', 8, 38);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (139, 'Difficile', 8, 39);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (140, 'Difficile', 8, 40);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (141, 'Difficile', 7, 41);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (142, 'Difficile', 7, 42);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (143, 'Difficile', 7, 43);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (144, 'Difficile', 7, 44);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (145, 'Facile', 4, 45);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (146, 'Facile', 4, 46);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (147, 'Facile', 4, 47);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (148, 'Facile', 4, 48);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (149, 'Facile', 4, 49);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (150, 'Facile', 4, 50);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (151, 'Difficile', 8, 51);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (152, 'Difficile', 10, 52);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (153, 'Difficile', 11, 53);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (154, 'Difficile', 11, 54);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (155, 'Difficile', 11, 55);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (156, 'Difficile', 11, 56);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (157, 'Difficile', 11, 57);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (158, 'Difficile', 11, 58);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (159, 'Difficile', 11, 59);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (160, 'Facile', 5, 60);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (161, 'Facile', 5, 61);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (162, 'Difficile', 12, 62);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (163, 'Difficile', 13, 63);
+INSERT INTO Tuile_Contrainte (idT, niveau, nb_points, idContrainte) VALUES (164, 'Difficile', 14, 64);
+
+
 
 /* Création de la table Element */
 CREATE TABLE Element (
@@ -635,77 +737,88 @@ INSERT INTO Element (idE, nom, couleur) VALUES (6, 'Rocher', 'gris');
 
 /* Création de la table Contrainte_Element */
 CREATE TABLE Contrainte_Element (
-    idT INTEGER PRIMARY KEY,
-    FOREIGN KEY (idT) REFERENCES Tuile(idT)
+    idContrainte INTEGER PRIMARY KEY,
+    FOREIGN KEY (idContrainte) REFERENCES Contrainte(idContrainte)
 );
+INSERT INTO Contrainte_Element (idContrainte) VALUES (101);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (102);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (103);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (104);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (105);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (106);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (107);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (108);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (109);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (110);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (111);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (112);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (113);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (114);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (115);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (116);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (117);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (118);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (119);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (120);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (121);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (122);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (123);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (124);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (125);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (126);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (127);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (128);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (129);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (130);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (131);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (132);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (133);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (134);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (135);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (136);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (137);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (138);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (139);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (140);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (141);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (142);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (143);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (144);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (145);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (146);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (147);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (148);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (149);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (150);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (151);
+INSERT INTO Contrainte_Element (idContrainte) VALUES (152);
 
-INSERT INTO Contrainte_Element (idT) VALUES (1);
-INSERT INTO Contrainte_Element (idT) VALUES (2);
-INSERT INTO Contrainte_Element (idT) VALUES (3);
-INSERT INTO Contrainte_Element (idT) VALUES (4);
-INSERT INTO Contrainte_Element (idT) VALUES (5);
-INSERT INTO Contrainte_Element (idT) VALUES (6);
-INSERT INTO Contrainte_Element (idT) VALUES (7);
-INSERT INTO Contrainte_Element (idT) VALUES (8);
-INSERT INTO Contrainte_Element (idT) VALUES (9);
-INSERT INTO Contrainte_Element (idT) VALUES (10);
-INSERT INTO Contrainte_Element (idT) VALUES (11);
-INSERT INTO Contrainte_Element (idT) VALUES (12);
-INSERT INTO Contrainte_Element (idT) VALUES (13);
-INSERT INTO Contrainte_Element (idT) VALUES (14);
-INSERT INTO Contrainte_Element (idT) VALUES (15);
-INSERT INTO Contrainte_Element (idT) VALUES (16);
-INSERT INTO Contrainte_Element (idT) VALUES (17);
-INSERT INTO Contrainte_Element (idT) VALUES (18);
-INSERT INTO Contrainte_Element (idT) VALUES (19);
-INSERT INTO Contrainte_Element (idT) VALUES (20);
-INSERT INTO Contrainte_Element (idT) VALUES (21);
-INSERT INTO Contrainte_Element (idT) VALUES (22);
-INSERT INTO Contrainte_Element (idT) VALUES (23);
-INSERT INTO Contrainte_Element (idT) VALUES (24);
-INSERT INTO Contrainte_Element (idT) VALUES (25);
-INSERT INTO Contrainte_Element (idT) VALUES (26);
-INSERT INTO Contrainte_Element (idT) VALUES (27);
-INSERT INTO Contrainte_Element (idT) VALUES (28);
-INSERT INTO Contrainte_Element (idT) VALUES (29);
-INSERT INTO Contrainte_Element (idT) VALUES (30);
-INSERT INTO Contrainte_Element (idT) VALUES (31);
-INSERT INTO Contrainte_Element (idT) VALUES (32);
-INSERT INTO Contrainte_Element (idT) VALUES (33);
-INSERT INTO Contrainte_Element (idT) VALUES (34);                        
-INSERT INTO Contrainte_Element (idT) VALUES (35);
-INSERT INTO Contrainte_Element (idT) VALUES (36);
-INSERT INTO Contrainte_Element (idT) VALUES (37);
-INSERT INTO Contrainte_Element (idT) VALUES (38);
-INSERT INTO Contrainte_Element (idT) VALUES (39);
-INSERT INTO Contrainte_Element (idT) VALUES (40);
-INSERT INTO Contrainte_Element (idT) VALUES (41);
-INSERT INTO Contrainte_Element (idT) VALUES (42);
+ 
 
 
 /* Création de la table Contrainte_Nombre */
 CREATE TABLE Contrainte_Nombre (
-    idT INTEGER PRIMARY KEY,
+    idContrainte INTEGER PRIMARY KEY,
     typeCN VARCHAR(100),
     libelle VARCHAR(100),
     nb_elements INTEGER,
-    FOREIGN KEY (idT) REFERENCES Tuile(idT)
+    FOREIGN KEY (idContrainte) REFERENCES Contrainte(idContrainte)
 );
 
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (43, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 5);
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (44, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 6);
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (45, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 7);
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (46, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 8);
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (47, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 9);
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (48, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 10);
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (49, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 11);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (153, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 5);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (154, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 6);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (155, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 7);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (156, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 8);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (157, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 9);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (158, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 10);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (159, 'NB_Elts_Exact', 'Nombre exact d''éléments sur la ligne/colonne', 11);
 
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (50, 'NB_Diff_Elts', 'Nombre exact d''éléments différents sur la ligne/colonne', 5);
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (51, 'NB_Diff_Elts', 'Nombre exact d''éléments différents sur la ligne/colonne', 6);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (160, 'NB_Diff_Elts', 'Nombre exact d''éléments différents sur la ligne/colonne', 5);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (161, 'NB_Diff_Elts', 'Nombre exact d''éléments différents sur la ligne/colonne', 6);
 
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (52, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 5);
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (53, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 6);
-INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (54, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 7);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (162, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 5);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (163, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 6);
+INSERT INTO Contrainte_Nombre (idContrainte, typeCN, libelle, nb_elements) VALUES (164, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 7);
 
 
 /* Création de la table Contient */
@@ -1041,104 +1154,84 @@ INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (5, 63, 2);
 /* Création de la table Concerne */
 CREATE TABLE Concerne (
     idE INTEGER,
-    idT INTEGER,
+    idContrainte INTEGER,
     nb_instances_element INTEGER,
-    PRIMARY KEY (idE, idT),
+    PRIMARY KEY (idE, idContrainte),
     FOREIGN KEY (idE) REFERENCES Element(idE),
-    FOREIGN KEY (idT) REFERENCES Tuile(idT)
+    FOREIGN KEY (idContrainte) REFERENCES Contrainte(idContrainte)
 );
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 101, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 102, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 103, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 104, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 105, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 106, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 107, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 107, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 108, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 108, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 109, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 109, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 110, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 110, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 111, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 111, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 112, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 112, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 113, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 113, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 113, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 114, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 114, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 114, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 115, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 115, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 115, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 116, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 116, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 116, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 117, 3);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 118, 3);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 119, 3);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 120, 3);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 121, 3);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 122, 3);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 123, 1);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 123, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 124, 1);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 124, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 125, 1);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 125, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 126, 4);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 127, 4);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 128, 4);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 129, 4);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 130, 4);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 131, 4);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 132, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 132, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 133, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 133, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 134, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 134, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 135, 5);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 136, 5);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 137, 5);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 138, 5);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 139, 5);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 140, 5);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 141, 3);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 141, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 142, 3);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 142, 2);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 143, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 144, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 145, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 146, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (5, 147, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (6, 148, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (1, 149, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (2, 150, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (3, 151, 0);
+INSERT INTO Concerne (idE, idContrainte, nb_instances_element) VALUES (4, 152, 0);
 
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 101, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 102, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 103, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 104, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 105, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 106, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 107, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 107, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 108, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 108, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 109, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 109, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 110, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 110, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 111, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 111, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 112, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 112, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 113, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 113, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 113, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 114, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 114, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 114, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 115, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 115, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 115, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 116, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 116, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 116, 0);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 117, 3);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 118, 3);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 119, 3);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 120, 3);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 121, 3);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 122, 3);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 123, 1);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 123, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 124, 1);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 124, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 125, 1);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 125, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 126, 4);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 127, 4);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 128, 4);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 129, 4);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 130, 4);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 131, 4);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 132, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 132, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 133, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 133, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 134, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 134, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 135, 5);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 136, 5);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 137, 5);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 138, 5);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (5, 139, 5);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (6, 140, 5);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (1, 141, 3);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 141, 2);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 142, 3);
-INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 142, 2);
-
-
-/* Création de la table Tour */
-CREATE TABLE Tour (
-    idPartie INTEGER,
-    num_tour INTEGER,
-    ligne_grille INTEGER,
-    colonne_grille INTEGER,
-    idT INTEGER,
-    PRIMARY KEY (idPartie, num_tour),
-    FOREIGN KEY (idPartie) REFERENCES Partie(idPartie),
-    FOREIGN KEY (idT) REFERENCES Tuile(idT)
-);
-
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 1, 1, 1, 1);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 2, 1, 2, 2);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 3, 1, 3, 3);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 4, 1, 4, 4);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 5, 2, 1, 5);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 6, 2, 2, 6);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 7, 2, 3, 7);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 8, 2, 4, 8);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 9, 3, 1, 9);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 10, 3, 2, 10);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 11, 3, 3, 11);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 12, 3, 4, 12);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 13, 4, 1, 13);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 14, 4, 2, 14);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 15, 4, 3, 15);
-INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 16, 4, 4, 16);
