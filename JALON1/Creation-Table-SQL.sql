@@ -38,10 +38,10 @@ INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 4, 4);
 
 /* Création de la table Classement */
 CREATE TABLE Classement (
-    idCl INTEGER AUTO_INCREMENT PRIMARY KEY,
+    idCl INTEGER PRIMARY KEY,
     nom VARCHAR(100),
-    date_Creation DATE,
-    date_mise_a_jour DATE,
+    date_Creation VARCHAR(100),
+    date_mise_a_jour VARCHAR(100),
     taille_grille_associee INTEGER,
     niveau VARCHAR(100)
 );
@@ -128,7 +128,7 @@ INSERT INTO Classement (idCl, nom, date_Creation, date_mise_a_jour, taille_grill
 
 /* Création de la table Joueur */
 CREATE TABLE Joueur (
-    idJoueur INTEGER AUTO_INCREMENT PRIMARY KEY,
+    idJoueur INTEGER  PRIMARY KEY,
     nom VARCHAR(100),
     prenom VARCHAR(100),
     pseudo VARCHAR(100),
@@ -243,8 +243,8 @@ INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (3
 
 /* Création de la table Partie */
 CREATE TABLE Partie (
-    idPartie INTEGER AUTO_INCREMENT PRIMARY KEY,
-    date_Debut DATE,
+    idPartie INTEGER PRIMARY KEY,
+    date_Debut VARCHAR(100),
     etat VARCHAR(100),
     score INTEGER,
     idGrille INTEGER,
@@ -342,7 +342,7 @@ INSERT INTO Pioche (idP, idPartie) VALUES (1,1);
 
 /* Création de la table Tuile */
 CREATE TABLE Tuile (
-    idT INTEGER AUTO_INCREMENT PRIMARY KEY,
+    idT INTEGER PRIMARY KEY,
     typeT VARCHAR(100),
     fichierT VARCHAR(100)
 );
@@ -620,7 +620,7 @@ INSERT INTO Tuile_Jeu (idT) VALUES (63);
 
 /* Création de la table Element */
 CREATE TABLE Element (
-    idE INTEGER AUTO_INCREMENT PRIMARY KEY,
+    idE INTEGER PRIMARY KEY,
     nom VARCHAR(100),
     couleur VARCHAR(100)
 );
