@@ -4,18 +4,37 @@ SET search_path TO données_jeu;
 
 /* Création de la table Grille */
 CREATE TABLE Grille (
-    idGrille INTEGER PRIMARY KEY,
+    idGrille INTEGER,
     num_ligne INTEGER,
-    num_colonne INTEGER
+    num_colonne INTEGER,
+    PRIMARY KEY (idGrille, num_ligne, num_colonne)
 );
 
-INSERT INTO Grille (num_ligne, num_colonne) VALUES 
-(0,1), (0,2), (0,3), (0,4),
-(1,0), (2,0), (3,0), (4,0),
-(1,1), (1,2), (1,3), (1,4),
-(2,1), (2,2), (2,3), (2,4),
-(3,1), (3,2), (3,3), (3,4),
-(4,1), (4,2), (4,3), (4,4);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 0, 1);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 0, 2);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 0, 3);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 0, 4);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 1, 0);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 2, 0);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 3, 0);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 4, 0);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 1, 1);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 1, 2);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 1, 3);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 1, 4);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 2, 1);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 2, 2);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 2, 3);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 2, 4);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 3, 1);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 3, 2);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 3, 3);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 3, 4);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 4, 1);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 4, 2);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 4, 3);
+INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (1, 4, 4);
+
 
 /* Création de la table Classement */
 CREATE TABLE Classement (
@@ -106,6 +125,7 @@ INSERT INTO Classement (idCl, nom, date_Creation, date_mise_a_jour, taille_grill
 INSERT INTO Classement (idCl, nom, date_Creation, date_mise_a_jour, taille_grille_associee, niveau) VALUES (77, 'LG1982', '08/03/2025', '26/03/2025', 5, 'Facile');
 INSERT INTO Classement (idCl, nom, date_Creation, date_mise_a_jour, taille_grille_associee, niveau) VALUES (78, 'PE1992', '09/03/2025', '26/03/2025', 6, 'Difficile');
 
+
 /* Création de la table Joueur */
 CREATE TABLE Joueur (
     idJoueur INTEGER AUTO_INCREMENT PRIMARY KEY,
@@ -186,87 +206,50 @@ INSERT INTO Joueur (idJoueur, nom, prenom, pseudo, annee_naissance, idCl) VALUES
 INSERT INTO Joueur (idJoueur, nom, prenom, pseudo, annee_naissance, idCl) VALUES (77, 'LIGUILY', 'Guy', 'LG1982', 1982, 67);
 INSERT INTO Joueur (idJoueur, nom, prenom, pseudo, annee_naissance, idCl) VALUES (78, 'PAHENPLEURER', 'Eva', 'PE1992', 1992, 68);
 
-
-
-
 /* Création de la table A_Pour_Grille */
 CREATE TABLE A_Pour_Grille (
     idJoueur INTEGER,
     idGrille INTEGER,
-    PRIMARY KEY (idJoueur, idGrille),
-    FOREIGN KEY (idGrille) REFERENCES Grille(idGrille),
+    num_ligne INTEGER,
+    num_colonne INTEGER,
+    PRIMARY KEY (idJoueur, idGrille, num_ligne, num_colonne),
+    FOREIGN KEY (idGrille, num_ligne, num_colonne) REFERENCES Grille(idGrille, num_ligne, num_colonne),
+    FOREIGN KEY (idJoueur) REFERENCES Joueur(idJoueur)
+);
+CREATE TABLE A_Pour_Grille (
+    idJoueur INTEGER,
+    idGrille INTEGER,
+    num_ligne INTEGER,
+    num_colonne INTEGER,
+    PRIMARY KEY (idJoueur, idGrille, num_ligne, num_colonne),
+    FOREIGN KEY (idGrille, num_ligne, num_colonne) REFERENCES Grille(idGrille, num_ligne, num_colonne),
     FOREIGN KEY (idJoueur) REFERENCES Joueur(idJoueur)
 );
 
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (11, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (12, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (13, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (14, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (15, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (16, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (17, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (18, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (19, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (20, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (21, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (22, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (23, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (24, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (25, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (26, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (27, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (28, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (29, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (30, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (31, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (32, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (33, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (34, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (35, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (36, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (37, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (38, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (39, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (40, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (41, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (42, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (43, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (44, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (45, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (46, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (47, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (48, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (49, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (50, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (51, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (52, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (53, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (54, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (55, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (56, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (57, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (58, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (59, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (60, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (61, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (62, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (63, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (64, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (65, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (66, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (67, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (68, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (69, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (70, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (71, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (72, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (73, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (74, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (75, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (76, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (77, 1);
-INSERT INTO A_Pour_Grille (idJoueur, idGrille) VALUES (78, 1);
-
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (11, 1, 0, 1);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (12, 1, 0, 2);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (13, 1, 0, 3);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (14, 1, 0, 4);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (15, 1, 1, 0);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (16, 1, 2, 0);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (17, 1, 3, 0);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (18, 1, 4, 0);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (19, 1, 1, 1);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (20, 1, 1, 2);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (21, 1, 1, 3);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (22, 1, 1, 4);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (23, 1, 2, 1);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (24, 1, 2, 2);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (25, 1, 2, 3);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (26, 1, 2, 4);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (27, 1, 3, 1);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (28, 1, 3, 2);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (29, 1, 3, 3);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (30, 1, 3, 4);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (31, 1, 4, 1);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (32, 1, 4, 2);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (33, 1, 4, 3);
+INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) VALUES (34, 1, 4, 4);
 
 /* Création de la table Partie */
 CREATE TABLE Partie (
@@ -275,91 +258,90 @@ CREATE TABLE Partie (
     etat VARCHAR(100),
     score INTEGER,
     idGrille INTEGER,
+    num_ligne INTEGER,
+    num_colonne INTEGER,
     idJoueur INTEGER,
-    FOREIGN KEY (idGrille) REFERENCES Grille(idGrille),
+    FOREIGN KEY (idGrille, num_ligne, num_colonne) REFERENCES Grille(idGrille, num_ligne, num_colonne),
     FOREIGN KEY (idJoueur) REFERENCES Joueur(idJoueur)
 );
-
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (1, '01/01/2025', 'Terminée', 85, 1, 11);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (2, '02/01/2025', 'En cours', 45, 1, 12);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (3, '03/01/2025', 'Terminée', 92, 1, 13);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (4, '04/01/2025', 'En cours', 60, 1, 14);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (5, '05/01/2025', 'Terminée', 78, 1, 15);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (6, '06/01/2025', 'En cours', 55, 1, 16);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (7, '07/01/2025', 'Terminée', 95, 1, 17);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (8, '08/01/2025', 'En cours', 70, 1, 18);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (9, '09/01/2025', 'Terminée', 88, 1, 19);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (10, '10/01/2025', 'En cours', 50, 1, 20);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (11, '11/01/2025', 'Terminée', 90, 1, 21);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (12, '12/01/2025', 'En cours', 65, 1, 22);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (13, '13/01/2025', 'Terminée', 82, 1, 23);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (14, '14/01/2025', 'En cours', 75, 1, 24);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (15, '15/01/2025', 'Terminée', 87, 1, 25);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (16, '16/01/2025', 'En cours', 40, 1, 26);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (17, '17/01/2025', 'Terminée', 93, 1, 27);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (18, '18/01/2025', 'En cours', 68, 1, 28);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (19, '19/01/2025', 'Terminée', 89, 1, 29);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (20, '20/01/2025', 'En cours', 52, 1, 30);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (21, '21/01/2025', 'Terminée', 91, 1, 31);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (22, '22/01/2025', 'En cours', 62, 1, 32);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (23, '23/01/2025', 'Terminée', 84, 1, 33);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (24, '24/01/2025', 'En cours', 58, 1, 34);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (25, '25/01/2025', 'Terminée', 86, 1, 35);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (26, '26/01/2025', 'En cours', 47, 1, 36);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (27, '27/01/2025', 'Terminée', 94, 1, 37);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (28, '28/01/2025', 'En cours', 72, 1, 38);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (29, '29/01/2025', 'Terminée', 83, 1, 39);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (30, '30/01/2025', 'En cours', 66, 1, 40);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (31, '31/01/2025', 'Terminée', 88, 1, 41);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (32, '01/02/2025', 'En cours', 53, 1, 42);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (33, '02/02/2025', 'Terminée', 90, 1, 43);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (34, '03/02/2025', 'En cours', 64, 1, 44);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (35, '04/02/2025', 'Terminée', 85, 1, 45);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (36, '05/02/2025', 'En cours', 59, 1, 46);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (37, '06/02/2025', 'Terminée', 92, 1, 47);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (38, '07/02/2025', 'En cours', 71, 1, 48);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (39, '08/02/2025', 'Terminée', 87, 1, 49);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (40, '09/02/2025', 'En cours', 48, 1, 50);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (41, '10/02/2025', 'Terminée', 89, 1, 51);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (42, '11/02/2025', 'En cours', 63, 1, 52);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (43, '12/02/2025', 'Terminée', 91, 1, 53);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (44, '13/02/2025', 'En cours', 67, 1, 54);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (45, '14/02/2025', 'Terminée', 86, 1, 55);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (46, '15/02/2025', 'En cours', 54, 1, 56);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (47, '16/02/2025', 'Terminée', 93, 1, 57);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (48, '17/02/2025', 'En cours', 69, 1, 58);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (49, '18/02/2025', 'Terminée', 88, 1, 59);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (50, '19/02/2025', 'En cours', 61, 1, 60);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (51, '20/02/2025', 'Terminée', 90, 1, 61);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (52, '21/02/2025', 'En cours', 56, 1, 62);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (53, '22/02/2025', 'Terminée', 87, 1, 63);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (54, '23/02/2025', 'En cours', 73, 1, 64);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (55, '24/02/2025', 'Terminée', 84, 1, 65);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (56, '25/02/2025', 'En cours', 49, 1, 66);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (57, '26/02/2025', 'Terminée', 92, 1, 67);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (58, '27/02/2025', 'En cours', 66, 1, 68);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (59, '28/02/2025', 'Terminée', 89, 1, 69);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (60, '01/03/2025', 'En cours', 57, 1, 70);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (61, '02/03/2025', 'Terminée', 91, 1, 71);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (62, '03/03/2025', 'En cours', 62, 1, 72);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (63, '04/03/2025', 'Terminée', 88, 1, 73);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (64, '05/03/2025', 'En cours', 74, 1, 74);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (65, '06/03/2025', 'Terminée', 85, 1, 75);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (66, '07/03/2025', 'En cours', 58, 1, 76);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (67, '08/03/2025', 'Terminée', 93, 1, 77);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (68, '09/03/2025', 'En cours', 70, 1, 78);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (69, '10/03/2025', 'Terminée', 87, 1, 11);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (70, '11/03/2025', 'En cours', 53, 1, 12);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (71, '12/03/2025', 'Terminée', 90, 1, 13);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (72, '13/03/2025', 'En cours', 65, 1, 14);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (73, '14/03/2025', 'Terminée', 88, 1, 15);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (74, '15/03/2025', 'En cours', 60, 1, 16);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (75, '16/03/2025', 'Terminée', 91, 1, 17);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (76, '17/03/2025', 'En cours', 67, 1, 18);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (77, '18/03/2025', 'Terminée', 86, 1, 19);
-INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, idJoueur) VALUES (78, '19/03/2025', 'En cours', 54, 1, 20);
-
-
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (1, '2025-01-01', 'Terminée', 85, 1, 0, 1, 11);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (2, '2025-01-02', 'En cours', 45, 1, 0, 2, 12);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (3, '2025-01-03', 'Terminée', 92, 1, 0, 3, 13);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (4, '2025-01-04', 'En cours', 60, 1, 0, 4, 14);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (5, '2025-01-05', 'Terminée', 78, 1, 1, 0, 15);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (6, '2025-01-06', 'En cours', 55, 1, 2, 0, 16);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (7, '2025-01-07', 'Terminée', 95, 1, 3, 0, 17);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (8, '2025-01-08', 'En cours', 70, 1, 4, 0, 18);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (9, '2025-01-09', 'Terminée', 88, 1, 1, 1, 19);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (10, '2025-01-10', 'En cours', 50, 1, 1, 2, 20);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (11, '2025-01-11', 'Terminée', 90, 1, 1, 3, 21);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (12, '2025-01-12', 'En cours', 65, 1, 1, 4, 22);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (13, '2025-01-13', 'Terminée', 82, 1, 2, 1, 23);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (14, '2025-01-14', 'En cours', 75, 1, 2, 2, 24);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (15, '2025-01-15', 'Terminée', 87, 1, 2, 3, 25);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (16, '2025-01-16', 'En cours', 40, 1, 2, 4, 26);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (17, '2025-01-17', 'Terminée', 93, 1, 3, 1, 27);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (18, '2025-01-18', 'En cours', 68, 1, 3, 2, 28);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (19, '2025-01-19', 'Terminée', 89, 1, 3, 3, 29);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (20, '2025-01-20', 'En cours', 52, 1, 3, 4, 30);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (21, '2025-01-21', 'Terminée', 91, 1, 4, 1, 31);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (22, '2025-01-22', 'En cours', 62, 1, 4, 2, 32);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (23, '2025-01-23', 'Terminée', 84, 1, 4, 3, 33);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (24, '2025-01-24', 'En cours', 58, 1, 4, 4, 34);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (25, '2025-01-25', 'Terminée', 86, 1, 0, 1, 35);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (26, '2025-01-26', 'En cours', 47, 1, 0, 2, 36);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (27, '2025-01-27', 'Terminée', 94, 1, 0, 3, 37);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (28, '2025-01-28', 'En cours', 72, 1, 0, 4, 38);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (29, '2025-01-29', 'Terminée', 83, 1, 1, 0, 39);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (30, '2025-01-30', 'En cours', 66, 1, 2, 0, 40);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (31, '2025-01-31', 'Terminée', 88, 1, 3, 0, 41);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (32, '2025-02-01', 'En cours', 53, 1, 4, 0, 42);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (33, '2025-02-02', 'Terminée', 90, 1, 1, 1, 43);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (34, '2025-02-03', 'En cours', 64, 1, 1, 2, 44);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (35, '2025-02-04', 'Terminée', 85, 1, 1, 3, 45);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (36, '2025-02-05', 'En cours', 59, 1, 1, 4, 46);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (37, '2025-02-06', 'Terminée', 92, 1, 2, 1, 47);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (38, '2025-02-07', 'En cours', 71, 1, 2, 2, 48);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (39, '2025-02-08', 'Terminée', 87, 1, 2, 3, 49);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (40, '2025-02-09', 'En cours', 48, 1, 2, 4, 50);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (41, '2025-02-10', 'Terminée', 89, 1, 3, 1, 51);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (42, '2025-02-11', 'En cours', 63, 1, 3, 2, 52);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (43, '2025-02-12', 'Terminée', 91, 1, 3, 3, 53);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (44, '2025-02-13', 'En cours', 67, 1, 3, 4, 54);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (45, '2025-02-14', 'Terminée', 86, 1, 4, 1, 55);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (46, '2025-02-15', 'En cours', 54, 1, 4, 2, 56);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (47, '2025-02-16', 'Terminée', 93, 1, 4, 3, 57);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (48, '2025-02-17', 'En cours', 69, 1, 4, 4, 58);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (49, '2025-02-18', 'Terminée', 88, 1, 0, 1, 59);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (50, '2025-02-19', 'En cours', 61, 1, 0, 2, 60);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (51, '2025-02-20', 'Terminée', 90, 1, 0, 3, 61);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (52, '2025-02-21', 'En cours', 56, 1, 0, 4, 62);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (53, '2025-02-22', 'Terminée', 87, 1, 1, 0, 63);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (54, '2025-02-23', 'En cours', 73, 1, 2, 0, 64);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (55, '2025-02-24', 'Terminée', 84, 1, 3, 0, 65);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (56, '2025-02-25', 'En cours', 49, 1, 4, 0, 66);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (57, '2025-02-26', 'Terminée', 92, 1, 1, 1, 67);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (58, '2025-02-27', 'En cours', 66, 1, 1, 2, 68);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (59, '2025-02-28', 'Terminée', 89, 1, 1, 3, 69);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (60, '2025-03-01', 'En cours', 57, 1, 1, 4, 70);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (61, '2025-03-02', 'Terminée', 91, 1, 2, 1, 71);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (62, '2025-03-03', 'En cours', 62, 1, 2, 2, 72);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (63, '2025-03-04', 'Terminée', 88, 1, 2, 3, 73);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (64, '2025-03-05', 'En cours', 74, 1, 2, 4, 74);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (65, '2025-03-06', 'Terminée', 85, 1, 3, 1, 75);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (66, '2025-03-07', 'En cours', 58, 1, 3, 2, 76);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (67, '2025-03-08', 'Terminée', 93, 1, 3, 3, 77);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (68, '2025-03-09', 'En cours', 70, 1, 3, 4, 78);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (69, '2025-03-10', 'Terminée', 87, 1, 4, 1, 11);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (70, '2025-03-11', 'En cours', 53, 1, 4, 2, 12);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (71, '2025-03-12', 'Terminée', 90, 1, 4, 3, 13);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (72, '2025-03-13', 'En cours', 65, 1, 4, 4, 14);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (73, '2025-03-14', 'Terminée', 88, 1, 0, 1, 15);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (74, '2025-03-15', 'En cours', 60, 1, 0, 2, 16);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (75, '2025-03-16', 'Terminée', 91, 1, 0, 3, 17);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (76, '2025-03-17', 'En cours', 67, 1, 0, 4, 18);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (77, '2025-03-18', 'Terminée', 86, 1, 1, 0, 19);
+INSERT INTO Partie (idPartie, date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) VALUES (78, '2025-03-19', 'En cours', 54, 1, 2, 0, 20);
 /* Création de la table Pioche */
 CREATE TABLE Pioche (
     idP INTEGER AUTO_INCREMENT PRIMARY KEY,
@@ -371,8 +353,6 @@ INSERT INTO Pioche (idPartie) VALUES (1);
 INSERT INTO Pioche (idPartie) VALUES (1);
 INSERT INTO Pioche (idPartie) VALUES (1);
 INSERT INTO Pioche (idPartie) VALUES (1);
-
-
 
 /* Création de la table Tuile */
 CREATE TABLE Tuile (
@@ -509,7 +489,8 @@ INSERT INTO Tuile (idT, typeT, fichierT) VALUES (162, 'contrainte', 'tc162.png')
 INSERT INTO Tuile (idT, typeT, fichierT) VALUES (163, 'contrainte', 'tc163.png');
 INSERT INTO Tuile (idT, typeT, fichierT) VALUES (164, 'contrainte', 'tc164.png');
 
-/* Création de la table Tuile-Contrainte */
+
+/* Création de la table Tuile_Contrainte */
 CREATE TABLE Tuile_Contrainte (
     idT INTEGER PRIMARY KEY,
     nb_points INTEGER,
@@ -580,7 +561,8 @@ INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (161, 'Facile', 5);
 INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (162, 'Difficile', 12);
 INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (163, 'Difficile', 13);
 INSERT INTO Tuile_Contrainte (idT, niveau, nb_points) VALUES (164, 'Difficile', 14);
-/* Création de la table Tuile-Jeu */
+
+/* Création de la table Tuile_Jeu */
 CREATE TABLE Tuile_Jeu (
     idT INTEGER PRIMARY KEY,
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
@@ -648,6 +630,8 @@ INSERT INTO Tuile_Jeu (idT) VALUES (60);
 INSERT INTO Tuile_Jeu (idT) VALUES (61);
 INSERT INTO Tuile_Jeu (idT) VALUES (62);
 INSERT INTO Tuile_Jeu (idT) VALUES (63);
+
+
 /* Création de la table Element */
 CREATE TABLE Element (
     idE INTEGER AUTO_INCREMENT PRIMARY KEY,
@@ -661,6 +645,7 @@ INSERT INTO Element (idE, nom, couleur) VALUES (3, 'Maelstrom', 'bleu');
 INSERT INTO Element (idE, nom, couleur) VALUES (4, 'Epave', 'marron');
 INSERT INTO Element (idE, nom, couleur) VALUES (5, 'Sable', 'jaune');
 INSERT INTO Element (idE, nom, couleur) VALUES (6, 'Rocher', 'gris');
+
 
 /* Création de la table Contrainte_Element */
 CREATE TABLE Contrainte_Element (
@@ -711,6 +696,7 @@ INSERT INTO Contrainte_Element (idT) VALUES (40);
 INSERT INTO Contrainte_Element (idT) VALUES (41);
 INSERT INTO Contrainte_Element (idT) VALUES (42);
 
+
 /* Création de la table Contrainte_Nombre */
 CREATE TABLE Contrainte_Nombre (
     idT INTEGER PRIMARY KEY,
@@ -735,145 +721,144 @@ INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (52, 'N
 INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (53, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 6);
 INSERT INTO Contrainte_Nombre (idT, typeCN, libelle, nb_elements) VALUES (54, 'NB_Elt_Fix_Exact', 'Nombre exact pour 1 élément au choix sur la ligne/colonne', 7);
 
+
 /* Création de la table Contient */
 CREATE TABLE Contient (
     idT INTEGER,
     idGrille INTEGER,
-    PRIMARY KEY (idT, idGrille),
-    FOREIGN KEY (idGrille) REFERENCES Grille(idGrille),
+    num_ligne INTEGER,
+    num_colonne INTEGER,
+    PRIMARY KEY (idT, idGrille, num_ligne, num_colonne),
+    FOREIGN KEY (idGrille, num_ligne, num_colonne) REFERENCES Grille(idGrille, num_ligne, num_colonne),
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
 );
-
--- Tuiles de jeu (1 à 63)
-INSERT INTO Contient (idT, idGrille) VALUES (1, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (2, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (3, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (4, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (5, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (6, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (7, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (8, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (9, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (10, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (11, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (12, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (13, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (14, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (15, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (16, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (17, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (18, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (19, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (20, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (21, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (22, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (23, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (24, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (25, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (26, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (27, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (28, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (29, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (30, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (31, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (32, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (33, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (34, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (35, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (36, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (37, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (38, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (39, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (40, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (41, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (42, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (43, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (44, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (45, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (46, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (47, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (48, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (49, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (50, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (51, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (52, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (53, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (54, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (55, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (56, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (57, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (58, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (59, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (60, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (61, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (62, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (63, 1);
-
--- Tuiles de contrainte (101 à 164)
-INSERT INTO Contient (idT, idGrille) VALUES (101, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (102, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (103, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (104, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (105, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (106, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (107, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (108, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (109, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (110, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (111, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (112, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (113, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (114, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (115, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (116, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (117, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (118, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (119, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (120, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (121, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (122, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (123, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (124, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (125, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (126, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (127, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (128, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (129, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (130, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (131, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (132, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (133, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (134, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (135, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (136, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (137, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (138, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (139, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (140, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (141, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (142, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (143, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (144, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (145, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (146, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (147, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (148, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (149, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (150, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (151, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (152, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (153, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (154, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (155, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (156, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (157, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (158, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (159, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (160, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (161, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (162, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (163, 1);
-INSERT INTO Contient (idT, idGrille) VALUES (164, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (1, 1, 0, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (2, 1, 0, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (3, 1, 0, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (4, 1, 0, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (5, 1, 1, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (6, 1, 2, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (7, 1, 3, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (8, 1, 4, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (9, 1, 1, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (10, 1, 1, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (11, 1, 1, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (12, 1, 1, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (13, 1, 2, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (14, 1, 2, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (15, 1, 2, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (16, 1, 2, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (17, 1, 3, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (18, 1, 3, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (19, 1, 3, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (20, 1, 3, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (21, 1, 4, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (22, 1, 4, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (23, 1, 4, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (24, 1, 4, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (25, 1, 0, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (26, 1, 0, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (27, 1, 0, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (28, 1, 0, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (29, 1, 1, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (30, 1, 2, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (31, 1, 3, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (32, 1, 4, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (33, 1, 1, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (34, 1, 1, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (35, 1, 1, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (36, 1, 1, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (37, 1, 2, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (38, 1, 2, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (39, 1, 2, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (40, 1, 2, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (41, 1, 3, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (42, 1, 3, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (43, 1, 3, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (44, 1, 3, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (45, 1, 4, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (46, 1, 4, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (47, 1, 4, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (48, 1, 4, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (49, 1, 0, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (50, 1, 0, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (51, 1, 0, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (52, 1, 0, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (53, 1, 1, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (54, 1, 2, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (55, 1, 3, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (56, 1, 4, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (57, 1, 1, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (58, 1, 1, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (59, 1, 1, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (60, 1, 1, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (61, 1, 2, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (62, 1, 2, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (63, 1, 2, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (101, 1, 2, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (102, 1, 3, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (103, 1, 3, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (104, 1, 3, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (105, 1, 3, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (106, 1, 4, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (107, 1, 4, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (108, 1, 4, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (109, 1, 4, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (110, 1, 0, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (111, 1, 0, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (112, 1, 0, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (113, 1, 0, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (114, 1, 1, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (115, 1, 2, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (116, 1, 3, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (117, 1, 4, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (118, 1, 1, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (119, 1, 1, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (120, 1, 1, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (121, 1, 1, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (122, 1, 2, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (123, 1, 2, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (124, 1, 2, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (125, 1, 2, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (126, 1, 3, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (127, 1, 3, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (128, 1, 3, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (129, 1, 3, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (130, 1, 4, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (131, 1, 4, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (132, 1, 4, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (133, 1, 4, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (134, 1, 0, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (135, 1, 0, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (136, 1, 0, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (137, 1, 0, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (138, 1, 1, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (139, 1, 2, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (140, 1, 3, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (141, 1, 4, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (142, 1, 1, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (143, 1, 1, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (144, 1, 1, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (145, 1, 1, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (146, 1, 2, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (147, 1, 2, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (148, 1, 2, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (149, 1, 2, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (150, 1, 3, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (151, 1, 3, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (152, 1, 3, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (153, 1, 3, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (154, 1, 4, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (155, 1, 4, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (156, 1, 4, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (157, 1, 4, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (158, 1, 0, 1);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (159, 1, 0, 2);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (160, 1, 0, 3);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (161, 1, 0, 4);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (162, 1, 1, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (163, 1, 2, 0);
+INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) VALUES (164, 1, 3, 0);
 
 /* Création de la table A_Pioche */
 CREATE TABLE A_Pioche (
@@ -948,6 +933,7 @@ INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte) VALUES (1, 61, 0);
 INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte) VALUES (1, 62, 0);
 INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte) VALUES (1, 63, 0);
 
+
 /* Création de la table A_Pour_Element */
 CREATE TABLE A_Pour_Element (
     idE INTEGER,
@@ -994,7 +980,7 @@ INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (5, 26, 1);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (2, 27, 1);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (6, 27, 1);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (3, 28, 1);
-INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (4, 28, 1); -- Correction : id 26 remplacé par 28 (coquille dans le script original)
+INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (4, 28, 1);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (3, 29, 1);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (5, 29, 1);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (3, 30, 1);
@@ -1064,7 +1050,7 @@ INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (3, 61, 2);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (6, 62, 1);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (4, 62, 2);
 INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (6, 63, 1);
-INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (5, 63, 2);
+INSERT INTO A_Pour_Element (idE, idT, nb_instances) VALUES (5, 63, 2)
 
 /* Création de la table Concerne */
 CREATE TABLE Concerne (
@@ -1141,6 +1127,7 @@ INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (3, 141, 2);
 INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (2, 142, 3);
 INSERT INTO Concerne (idE, idT, nb_instances_element) VALUES (4, 142, 2);
 
+
 /* Création de la table Tour */
 CREATE TABLE Tour (
     idPartie INTEGER,
@@ -1153,29 +1140,19 @@ CREATE TABLE Tour (
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
 );
 
--- Ligne 1 (indice 1)
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 1, 1, 1, 1);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 2, 1, 2, 2);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 3, 1, 3, 3);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 4, 1, 4, 4);
-
--- Ligne 2 (indice 2)
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 5, 2, 1, 5);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 6, 2, 2, 6);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 7, 2, 3, 7);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 8, 2, 4, 8);
-
--- Ligne 3 (indice 3)
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 9, 3, 1, 9);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 10, 3, 2, 10);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 11, 3, 3, 11);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 12, 3, 4, 12);
-
--- Ligne 4 (indice 4)
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 13, 4, 1, 13);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 14, 4, 2, 14);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 15, 4, 3, 15);
 INSERT INTO Tour (idPartie, num_tour, ligne_grille, colonne_grille, idT) VALUES (1, 16, 4, 4, 16);
-
-
-
