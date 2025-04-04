@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block main_content %}
+<h2>Classements</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Rang</th>
+            <th>Utilisateur</th>
+            <th>Score</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in REQUEST_VARS.classement %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ user.nom }}</td>
+            <td>{{ user.score }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% include 'message.html' %}
+{% endblock %}
