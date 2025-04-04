@@ -6,16 +6,20 @@
     <thead>
         <tr>
             <th>Rang</th>
-            <th>Utilisateur</th>
+            <th>Pseudo</th>
             <th>Score</th>
+            <th>Niveau</th>
+            <th>Taille Grille</th>
         </tr>
     </thead>
     <tbody>
-        {% for user in REQUEST_VARS.classement %}
+        {% for joueur in REQUEST_VARS.classement %}
         <tr>
             <td>{{ loop.index }}</td>
-            <td>{{ user.nom }}</td>
-            <td>{{ user.score }}</td>
+            <td>{{ joueur.pseudo }}</td>
+            <td>{{ joueur.score }}</td>
+            <td>{{ joueur.niveau }}</td>
+            <td>{{ joueur.taille_grille_associee }}</td>
         </tr>
         {% endfor %}
     </tbody>

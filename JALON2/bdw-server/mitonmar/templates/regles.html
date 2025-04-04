@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
 {% block main_content %}
-<h2>Règles du site</h2>
+<h2>Règles de Lost Seas</h2>
 <ul>
-    <li>Règle 1 : Description...</li>
-    <li>Règle 2 : Description...</li>
-    <li>Règle 3 : Description...</li>
+    <li>Placez les tuiles sur la grille ({{ REQUEST_VARS.taille_grille }}x{{ REQUEST_VARS.taille_grille }}) selon les contraintes.</li>
+    <li>Respectez le nombre d'éléments par ligne/colonne défini dans les contraintes.</li>
+    <li>Score basé sur les tuiles correctement placées.</li>
 </ul>
 {% include 'message.html' %}
 {% endblock %}

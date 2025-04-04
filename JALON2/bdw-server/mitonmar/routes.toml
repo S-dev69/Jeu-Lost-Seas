@@ -1,29 +1,19 @@
-# Définition d'un tableau de routes au format TOML (https://toml.io/)
-# - url : chemin dans l'URL
-# - controleur : chemin vers le fichier du controleur
-# - template : chemin vers le fichier de template
-
 [[routes]]
 url = ""
 controleur = "controleurs/accueil.py"
 template = "accueil.html"
 
 [[routes]]
-url = "afficher"
-controleur = "controleurs/afficher.py"
-template = "afficher.html"
+url = "regles"
+controleur = "controleurs/regles.py"
+template = "regles.html"
 
 [[routes]]
-url = "rechercher"
-controleur = "controleurs/rechercher.py"
-template = "rechercher.html"
+url = "statistiques"
+controleur = "controleurs/statistiques.py"
+template = "statistiques.html"
 
 [[routes]]
-url = "historique"
-controleur = "controleurs/historique.py"
-template = "historique.html"
-
-[[routes]]
-url = "ajouter"
-controleur = "controleurs/ajouter.py"
-template = "ajouter.html"
+url = "classements"
+controleur = "controleurs/classements.py"
+template = "classements.html"
