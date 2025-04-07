@@ -67,23 +67,29 @@ def count_instances(connexion, nom_table):
 
 
 def get_joueur(connexion, idjoueur):
-    query = 'SELECT id, nom, prenom FROM joueur WHERE id = %s'
+    """Récupère un joueur spécifique par son idJoueur"""
+    query = """
+    SELECT idJoueur, nom, prenom, pseudo 
+    FROM Joueur 
+    WHERE idJoueur = %s
+    """
     result = execute_select_query(connexion, query, [idjoueur])
     return result[0] if result else None
 
-
-def get_dernières_parties(connexion):  
+def get_dernières_parties(connexion):
+    """Récupère les 10 dernières parties terminées"""
     query = """
-    SELECT p.id, j.pseudo, p.score, p.taille_grille, p.difficulte 
-    FROM partie p
-    JOIN joueur j ON p.id_joueur = j.id
+    SELECT j.pseudo, p.score, p.taille_grille, p.difficulte
+    FROM Partie p
+    JOIN Joueur j ON p.idJoueur = j.idJoueur
     WHERE p.statut = 'termine'
-    ORDER BY p.date_fin DESC 
-    LIMIT 5
+    ORDER BY p.date_fin DESC
+    LIMIT 10
     """
     return execute_select_query(connexion, query)
 
-def count_parties_en_cours(connexion):  
-    query = "SELECT COUNT(*) AS nb FROM partie WHERE statut = 'en_cours'"
+def count_parties_en_cours(connexion):
+    """Compte les parties non terminées"""
+    query = "SELECT COUNT(*) AS nb FROM partie WHERE statut != 'termine'"
     result = execute_select_query(connexion, query)
     return result[0]['nb'] if result else 0
