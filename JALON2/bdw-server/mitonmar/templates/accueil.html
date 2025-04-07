@@ -7,10 +7,41 @@
     <img src="/static/img/sea_map.png" alt="Carte maritime" />
 </div>
 
-<h3>Joueur :</h3>
+<!-- Lien vers les règles du jeu -->
+<p><a href="/regles">Consultez les règles du jeu</a></p>
+
+
+<form method="GET" action="/accueil">
+    <h3>Sélectionner un joueur :</h3>
+    <select name="idjoueur">
+        {% for joueur in joueurs %}
+            <option value="{{ joueur['id'] }}" {% if joueur['id'] == REQUEST_VARS['joueur']['id'] %}selected{% endif %}>
+                {{ joueur['nom'] }} {{ joueur['prenom'] }}
+            </option>
+        {% endfor %}
+    </select>
+    <button type="submit">Choisir</button>
+</form>
+
+<h3>Joueur actuel :</h3>
 <ul>
     <li>Nom : {{ REQUEST_VARS['joueur']['nom'] }}</li>
     <li>Prénom : {{ REQUEST_VARS['joueur']['prenom'] }}</li>
+</ul>
+
+<h3>Statistiques de l'application</h3>
+<p>Nombre de joueurs : {{ nb_joueurs }}</p>
+<p>Nombre de parties : {{ nb_parties }} (dont {{ nb_parties_en_cours }} en cours)</p>
+
+<h4>10 dernières parties terminées :</h4>
+<ul>
+    {% for partie in dernieres_parties %}
+        <li>
+            {{ partie['pseudo'] }} - Score : {{ partie['score'] }}, 
+            Grille : {{ partie['taille_grille'] }}, 
+            Difficulté : {{ partie['difficulte'] }}
+        </li>
+    {% endfor %}
 </ul>
 
 {% include 'message.html' %}

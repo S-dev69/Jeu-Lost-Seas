@@ -4,6 +4,7 @@ from psycopg.rows import dict_row
 from logzero import logger
 from operator import itemgetter, attrgetter
 
+
 def execute_select_query(connexion, query, params=[]):
     """
     Méthode générique pour exécuter une requête SELECT (qui peut retourner plusieurs instances).
@@ -34,11 +35,7 @@ def execute_other_query(connexion, query, params=[]):
     return None
 
 def get_instances(connexion, nom_table):
-    """
-    Retourne les instances de la table nom_table
-    String nom_table : nom de la table
-    """
-    query = sql.SQL('SELECT * FROM {table}').format(table=sql.Identifier(nom_table), )
+    query = sql.SQL('SELECT * FROM {table}').format(table=sql.Identifier(nom_table))
     return execute_select_query(connexion, query)
 
 def get_instances_sorted(connexion, nom_table):
@@ -69,9 +66,24 @@ def count_instances(connexion, nom_table):
     return execute_select_query(connexion, query)
 
 
-def get_joueur (connexion, idjoueur):
+def get_joueur(connexion, idjoueur):
+    query = 'SELECT id, nom, prenom FROM joueur WHERE id = %s'
+    result = execute_select_query(connexion, query, [idjoueur])
+    return result[0] if result else None
+
+
+def get_dernières_parties(connexion):  
+    query = """
+    SELECT p.id, j.pseudo, p.score, p.taille_grille, p.difficulte 
+    FROM partie p
+    JOIN joueur j ON p.id_joueur = j.id
+    WHERE p.statut = 'termine'
+    ORDER BY p.date_fin DESC 
+    LIMIT 5
     """
-    Retourne les informations concernant la recette identifiée par id_recette
-    """
-    query = 'SELECT nom,joeuer  FROM joueur '
-    return execute_select_query(connexion, query, [idjoueur])
+    return execute_select_query(connexion, query)
+
+def count_parties_en_cours(connexion):  
+    query = "SELECT COUNT(*) AS nb FROM partie WHERE statut = 'en_cours'"
+    result = execute_select_query(connexion, query)
+    return result[0]['nb'] if result else 0
