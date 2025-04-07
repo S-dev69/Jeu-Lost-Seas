@@ -1,7 +1,7 @@
 # fichier de configuration au SGBD postgreSQL
 
 POSTGRESQL_SERVER = "bd-pedago.univ-lyon1.fr"
-POSTGRESQL_USER = "p2304025"  # à remplacer par votre numéro étudiant
-POSTGRESQL_PASSWORD = "KR3dD55mPbaW"  # à remplacer par le mot de passe fourni dans Tomuss (pas votre mot de passe UCBL !)
-POSTGRESQL_DATABASE = "p2304025"  # à remplacer par votre numéro étudiant
-POSTGRESQL_SCHEMA = "mitonmar"  # à remplacer par le nom du schéma contenant vos tables (public, tp1, series, ...)
+POSTGRESQL_USER = "p2308245"  # à remplacer par votre numéro étudiant
+POSTGRESQL_PASSWORD = "4alUDu2igFkb"  # à remplacer par le mot de passe fourni dans Tomuss (pas votre mot de passe UCBL !)
+POSTGRESQL_DATABASE = "p2308245"  # à remplacer par votre numéro étudiant
+POSTGRESQL_SCHEMA = "données_jeu"  # à remplacer par le nom du schéma contenant vos tables (public, tp1, series, ...)
