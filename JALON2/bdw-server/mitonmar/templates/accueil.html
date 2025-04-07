@@ -6,5 +6,12 @@
 <div>
     <img src="/static/img/sea_map.png" alt="Carte maritime" />
 </div>
+
+<h3>Joueur :</h3>
+<ul>
+    <li>Nom : {{ REQUEST_VARS['joueur']['nom'] }}</li>
+    <li>Prénom : {{ REQUEST_VARS['joueur']['prenom'] }}</li>
+</ul>
+
 {% include 'message.html' %}
 {% endblock %}
