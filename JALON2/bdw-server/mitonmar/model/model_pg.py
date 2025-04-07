@@ -93,3 +93,35 @@ def count_parties_en_cours(connexion):
     query = "SELECT COUNT(*) AS nb FROM partie WHERE statut != 'termine'"
     result = execute_select_query(connexion, query)
     return result[0]['nb'] if result else 0
+
+
+def get_all_classements(connexion):
+    """Récupère tous les classements disponibles"""
+    query = """
+    SELECT idCl, nom, taille_grille_associee, niveau
+    FROM Classement
+    ORDER BY nom
+    """
+    return execute_select_query(connexion, query)
+
+def get_classement_details(connexion, id_classement):
+    """Récupère les détails d'un classement spécifique"""
+    query = """
+    SELECT nom, taille_grille_associee, niveau, 
+           date_Creation, date_mise_a_jour
+    FROM Classement
+    WHERE idCl = %s
+    """
+    result = execute_select_query(connexion, query, [id_classement])
+    return result[0] if result else None
+
+def get_joueurs_by_classement(connexion, id_classement):
+    """Récupère les joueurs d'un classement avec leurs scores"""
+    query = """
+    SELECT j.nom, j.prenom, j.pseudo, p.score, p.date_fin
+    FROM Partie p
+    JOIN Joueur j ON p.idJoueur = j.idJoueur
+    WHERE p.idClassement = %s
+    ORDER BY p.score DESC, p.date_fin ASC
+    """
+    return execute_select_query(connexion, query, [id_classement])
