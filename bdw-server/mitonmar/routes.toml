@@ -17,3 +17,8 @@ template = "statistiques.html"
 url = "classements"
 controleur = "controleurs/classements.py"
 template = "classements.html"
+
+[[routes]]
+url = "parties"
+controleur = "controleurs/partie.py"
+template = "parties.html"

@@ -1,4 +1,4 @@
-#!/home/bourzik/bdw_projet/JALON2/bdw-server/.vebdw/bin/python
+#!/home/bourzik/bdw_projet/bdw-server/.vebdw/bin/python
 # -*- coding: utf-8 -*-
 import re
 import sys

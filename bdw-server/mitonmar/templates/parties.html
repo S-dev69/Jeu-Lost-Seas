@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block main_content %}
+<h2>Gestion des parties</h2>
+
+{% if not SESSION['JOUEUR'] %}
+  <p class="error">Aucun joueur sélectionné. Veuillez sélectionner un joueur sur la <a href="/">page d'accueil</a>.</p>
+{% else %}
+  <!-- Formulaire pour créer une nouvelle partie -->
+  <h3>Créer une nouvelle partie</h3>
+  <form method="POST" action="/parties/creer">
+    <label for="difficulte">Niveau de difficulté :</label>
+    <select name="difficulte" id="difficulte" required>
+      <option value="Facile">Facile</option>
+      <option value="Moyen">Moyen</option>
+      <option value="Difficile">Difficile</option>
+    </select>
+    <br>
+    <label for="n">Valeur de n (taille de la grille et pioche) :</label>
+    <input type="number" name="n" id="n" min="2" max="10" required>
+    <br>
+    <button type="submit">Valider</button>
+  </form>
+
+  <!-- Liste des parties en cours -->
+  <h3>Reprendre une partie en cours</h3>
+  {% if parties_en_cours %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID Partie</th>
+          <th>Difficulté</th>
+          <th>Taille (n)</th>
+          <th>Score</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for partie in parties_en_cours %}
+          <tr>
+            <td>{{ partie.idPartie }}</td>
+            <td>{{ partie.difficulte }}</td>
+            <td>{{ partie.n }}</td>
+            <td>{{ partie.score }}</td>
+            <td>
+              <form method="POST" action="/parties/reprendre">
+                <input type="hidden" name="idPartie" value="{{ partie.idPartie }}">
+                <button type="submit">Reprendre</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Aucune partie en cours pour {{ SESSION['JOUEUR'].pseudo }}.</p>
+  {% endif %}
+{% endif %}
+
+{% include 'message.html' %}
+{% endblock %}

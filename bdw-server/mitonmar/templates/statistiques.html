@@ -11,17 +11,56 @@
     </thead>
     <tbody>
         <tr>
-            <td>Nombre de joueurs</td>
+            <td>Nombre moyen de parties par joueur</td>
+            <td>{{ avg_parties_par_joueur|default(0)|round(2) }}</td>
         </tr>
         <tr>
-            <td>Parties terminées</td>
-
+            <td>Joueur avec le score maximum</td>
+            <td>
+                {% if joueur_max_score %}
+                    {{ joueur_max_score.pseudo }} ({{ joueur_max_score.max_score }})
+                {% else %}
+                    Aucun
+                {% endif %}
+            </td>
         </tr>
         <tr>
-            <td>Score moyen</td>
+            <td>Joueur avec le score minimum</td>
+            <td>
+                {% if joueur_min_score %}
+                    {{ joueur_min_score.pseudo }} ({{ joueur_min_score.min_score }})
+                {% else %}
+                    Aucun
+                {% endif %}
+            </td>
         </tr>
         <tr>
-            <td>Taille de grille la plus jouée</td>
+            <td>Joueurs sans contraintes validées</td>
+            <td>
+                {% if joueurs_sans_contraintes %}
+                    <ul>
+                    {% for joueur in joueurs_sans_contraintes %}
+                        <li>{{ joueur.pseudo }} - Partie #{{ joueur.idPartie }} (Score: {{ joueur.score }})</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    Aucun
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>Score moyen par difficulté</td>
+            <td>
+                {% if avg_score_par_difficulte %}
+                    <ul>
+                    {% for diff in avg_score_par_difficulte %}
+                        <li>{{ diff.niveau }}: {{ diff.avg_score|default(0)|round(2) }}</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    Aucun
+                {% endif %}
+            </td>
         </tr>
     </tbody>
 </table>
