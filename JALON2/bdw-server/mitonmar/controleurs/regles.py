@@ -1,8 +1,9 @@
-from model.model_pg import get_grid_size, get_tile_filenames
-from controleurs.includes import add_activity, format_message, check_file_access
+from model.model_pg import get_grid_size, get_random_tiles
+from controleurs.includes import add_activity, format_message, check_file_access, get_static_path
 from tempfile import mkstemp
 from os.path import basename
 
+# Ajouter l'activité à l'historique
 add_activity(SESSION['HISTORIQUE'], "affichage des règles du jeu")
 
 # Récupération de la taille de la grille (par défaut idGrille = 1)
@@ -13,15 +14,19 @@ else:
     REQUEST_VARS['taille_grille'] = 5  # Valeur par défaut si erreur
     REQUEST_VARS.update(format_message("Erreur lors de la récupération de la taille de la grille.", "alert-error"))
 
-# Récupération des noms de fichiers tj01.png et tc101.png
-tile_filenames = get_tile_filenames(SESSION['CONNEXION'], ['tj01.png', 'tc101.png'])
-if tile_filenames:
-    REQUEST_VARS['tile1'] = tile_filenames.get('tj01.png', 'tj01.png')
-    REQUEST_VARS['tile2'] = tile_filenames.get('tc101.png', 'tc101.png')
+# Récupération aléatoire d'une tuile de jeu et d'une tuile de contrainte
+random_tiles = get_random_tiles(SESSION['CONNEXION'])
+if random_tiles:
+    REQUEST_VARS['tile1'] = get_static_path(random_tiles['tj'])  # Tuile de jeu
+    REQUEST_VARS['tile2'] = get_static_path(random_tiles['tc'])  # Tuile de contrainte
 else:
-    REQUEST_VARS['tile1'] = 'tj01.png'
-    REQUEST_VARS['tile2'] = 'tc101.png'
-    REQUEST_VARS.update(format_message("Erreur lors de la récupération des noms de fichiers des tuiles.", "alert-error"))
+    REQUEST_VARS['tile1'] = get_static_path('tj01.png')  # Tuile de jeu par défaut
+    REQUEST_VARS['tile2'] = get_static_path('tc101.png')  # Tuile de contrainte par défaut
+    REQUEST_VARS.update(format_message("Erreur lors de la récupération des tuiles aléatoires.", "alert-error"))
+
+# Log pour vérifier les chemins générés
+print("tile1 path (jeu):", REQUEST_VARS['tile1'])
+print("tile2 path (contrainte):", REQUEST_VARS['tile2'])
 
 # Gestion de la génération d'un fichier temporaire si demandé
 if POST and 'bouton_generer' in POST:
@@ -29,9 +34,10 @@ if POST and 'bouton_generer' in POST:
     with open(filepath, 'w') as fp:
         fp.write("Règles de Lost Seas :\n")
         fp.write(f"- Grille de taille {taille_grille}x{taille_grille}\n")
-        fp.write(f"- Tuile 1 : {REQUEST_VARS['tile1']}\n")
-        fp.write(f"- Tuile 2 : {REQUEST_VARS['tile2']}\n")
+        fp.write(f"- Exemple de tuile de jeu : {REQUEST_VARS['tile1']}\n")
+        fp.write(f"- Exemple de tuile de contrainte : {REQUEST_VARS['tile2']}\n")
         fp.write("- Respectez les contraintes de placement des tuiles\n")
+        fp.write("- Score basé sur les tuiles correctement placées\n")
     if check_file_access(filepath):
         REQUEST_VARS['fichier_genere'] = basename(filepath)
     else:

@@ -2,7 +2,9 @@ import psycopg
 from psycopg import sql
 from psycopg.rows import dict_row
 from logzero import logger
+from operator import itemgetter, attrgetter
 
+#acceuil
 def execute_select_query(connexion, query, params=[]):
     """
     Méthode générique pour exécuter une requête SELECT (qui peut retourner plusieurs instances).
@@ -33,49 +35,124 @@ def execute_other_query(connexion, query, params=[]):
     return None
 
 def get_instances(connexion, nom_table):
+    query = sql.SQL('SELECT * FROM {table}').format(table=sql.Identifier(nom_table))
+    return execute_select_query(connexion, query)
+
+def get_instances_sorted(connexion, nom_table):
     """
-    Retourne les instances de la table nom_table dans le schéma données_jeu
+    Retourne les instances de la table nom_table
     String nom_table : nom de la table
     """
-    query = sql.SQL('SELECT * FROM données_jeu.{table}').format(table=sql.Identifier(nom_table))
-    return execute_select_query(connexion, query)
+    query = sql.SQL('SELECT * FROM {table}').format(table=sql.Identifier(nom_table), )
+    v = execute_select_query(connexion, query)
+    un_dict = dict()
+    for i in v:
+        if list(i.values())[2] not in list(un_dict.keys()):
+            un_dict[list(i.values())[2]] = []
+        
+        un_dict[list(i.values())[2]].append(list(i.values())[1])
+        un_dict[list(i.values())[2]].sort()
+
+
+    return sorted(v)
+
 
 def count_instances(connexion, nom_table):
     """
-    Retourne le nombre d'instances de la table nom_table dans le schéma données_jeu
+    Retourne le nombre d'instances de la table nom_table
     String nom_table : nom de la table
     """
-    query = sql.SQL('SELECT COUNT(*) AS nb FROM données_jeu.{table}').format(table=sql.Identifier(nom_table))
+    query = sql.SQL('SELECT COUNT(*) AS nb FROM {table}').format(table=sql.Identifier(nom_table))
     return execute_select_query(connexion, query)
 
+
+def get_joueur(connexion, idjoueur):
+    query = 'SELECT id, nom, prenom FROM joueur WHERE id = %s'
+    result = execute_select_query(connexion, query, [idjoueur])
+    return result[0] if result else None
+
+
+def get_dernières_parties(connexion):  
+    query = """
+    SELECT p.id, j.pseudo, p.score, p.taille_grille, p.difficulte 
+    FROM partie p
+    JOIN joueur j ON p.id_joueur = j.id
+    WHERE p.statut = 'termine'
+    ORDER BY p.date_fin DESC 
+    LIMIT 5
+    """
+    return execute_select_query(connexion, query)
+
+def count_parties_en_cours(connexion):  
+    query = "SELECT COUNT(*) AS nb FROM partie WHERE statut = 'en_cours'"
+    result = execute_select_query(connexion, query)
+    return result[0]['nb'] if result else 0
+
+#regle
 def get_grid_size(connexion, id_grille):
     """
-    Retourne la taille maximale de la grille (nombre de lignes ou colonnes) pour une grille donnée
-    Integer id_grille : identifiant de la grille
+    Récupère la taille de la grille (nombre maximal de lignes et colonnes) pour un idGrille donné.
+    Args:
+        connexion: Objet de connexion à la base de données
+        id_grille: Identifiant de la grille (INTEGER)
+    Returns:
+        Taille de la grille (int) ou None en cas d'erreur
     """
-    query = """
-        SELECT MAX(num_ligne) + 1 AS taille_ligne, MAX(num_colonne) + 1 AS taille_colonne
-        FROM données_jeu.Grille
-        WHERE idGrille = %s
-    """
-    result = execute_select_query(connexion, query, [id_grille])
-    if result:
-        taille = max(result[0]['taille_ligne'], result[0]['taille_colonne'])
-        return taille
-    return None
+    try:
+        cursor = connexion.cursor()
+        query = """
+            SELECT MAX(num_ligne) + 1 AS max_lignes, MAX(num_colonne) + 1 AS max_colonnes
+            FROM données_jeu.Grille
+            WHERE idGrille = %s
+        """
+        cursor.execute(query, (id_grille,))
+        result = cursor.fetchone()
+        cursor.close()
+        if result and result[0] and result[1]:
+            return max(result[0], result[1])
+        print(f"Aucune grille trouvée pour idGrille={id_grille}")
+        return None
+    except Exception as e:
+        print(f"Erreur lors de la récupération de la taille de la grille : {e}")
+        return None
 
-def get_tile_filenames(connexion, filenames):
+def get_random_tiles(connexion):
     """
-    Retourne les noms de fichiers des tuiles correspondant aux noms spécifiés
-    List filenames : liste des noms de fichiers à rechercher (ex: ['tj01.png', 'tc101.png'])
-    Retourne un dictionnaire avec les noms trouvés
+    Récupère aléatoirement une tuile de jeu et une tuile de contrainte depuis la base de données.
+    Args:
+        connexion: Objet de connexion à la base de données
+    Returns:
+        Dictionnaire avec les noms de fichiers des tuiles ('tj' et 'tc')
     """
-    query = """
-        SELECT fichierT
-        FROM données_jeu.Tuile
-        WHERE fichierT IN %s
-    """
-    result = execute_select_query(connexion, query, [tuple(filenames)])
-    if result:
-        return {row['fichierT']: row['fichierT'] for row in result}
-    return None
+    try:
+        cursor = connexion.cursor()
+        query_tj = """
+            SELECT nomFichier
+            FROM données_jeu.Tuile
+            WHERE typeT = 'jeu'
+            ORDER BY RANDOM()
+            LIMIT 1
+        """
+        cursor.execute(query_tj)
+        tj_result = cursor.fetchone()
+        print("Tuile de jeu récupérée :", tj_result)  # Log pour déboguer
+
+        query_tc = """
+            SELECT nomFichier
+            FROM données_jeu.Tuile
+            WHERE typeT = 'contrainte'
+            ORDER BY RANDOM()
+            LIMIT 1
+        """
+        cursor.execute(query_tc)
+        tc_result = cursor.fetchone()
+        print("Tuile de contrainte récupérée :", tc_result)  # Log pour déboguer
+
+        cursor.close()
+        if tj_result and tc_result:
+            return {'tj': tj_result[0], 'tc': tc_result[0]}
+        print("Aucune tuile trouvée : tj_result =", tj_result, ", tc_result =", tc_result)
+        return None
+    except Exception as e:
+        print(f"Erreur lors de la récupération des tuiles aléatoires : {e}")
+        return None
