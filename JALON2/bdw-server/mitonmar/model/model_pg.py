@@ -67,24 +67,30 @@ def count_instances(connexion, nom_table):
 
 
 def get_joueur(connexion, idjoueur):
-    query = 'SELECT id, nom, prenom FROM joueur WHERE id = %s'
+    """Récupère un joueur spécifique par son idJoueur"""
+    query = """
+    SELECT idJoueur, nom, prenom, pseudo 
+    FROM Joueur 
+    WHERE idJoueur = %s
+    """
     result = execute_select_query(connexion, query, [idjoueur])
     return result[0] if result else None
 
-
-def get_dernières_parties(connexion):  
+def get_dernières_parties(connexion):
+    """Récupère les 10 dernières parties terminées"""
     query = """
-    SELECT p.id, j.pseudo, p.score, p.taille_grille, p.difficulte 
-    FROM partie p
-    JOIN joueur j ON p.id_joueur = j.id
+    SELECT j.pseudo, p.score, p.taille_grille, p.difficulte
+    FROM Partie p
+    JOIN Joueur j ON p.idJoueur = j.idJoueur
     WHERE p.statut = 'termine'
-    ORDER BY p.date_fin DESC 
-    LIMIT 5
+    ORDER BY p.date_fin DESC
+    LIMIT 10
     """
     return execute_select_query(connexion, query)
 
-def count_parties_en_cours(connexion):  
-    query = "SELECT COUNT(*) AS nb FROM partie WHERE statut = 'en_cours'"
+def count_parties_en_cours(connexion):
+    """Compte les parties non terminées"""
+    query = "SELECT COUNT(*) AS nb FROM partie WHERE statut != 'termine'"
     result = execute_select_query(connexion, query)
     return result[0]['nb'] if result else 0
 
@@ -156,3 +162,35 @@ def get_random_tiles(connexion):
     except Exception as e:
         print(f"Erreur lors de la récupération des tuiles aléatoires : {e}")
         return None
+
+#classements
+def get_all_classements(connexion):
+    """Récupère tous les classements disponibles"""
+    query = """
+    SELECT idCl, nom, taille_grille_associee, niveau
+    FROM Classement
+    ORDER BY nom
+    """
+    return execute_select_query(connexion, query)
+
+def get_classement_details(connexion, id_classement):
+    """Récupère les détails d'un classement spécifique"""
+    query = """
+    SELECT nom, taille_grille_associee, niveau, 
+           date_Creation, date_mise_a_jour
+    FROM Classement
+    WHERE idCl = %s
+    """
+    result = execute_select_query(connexion, query, [id_classement])
+    return result[0] if result else None
+
+def get_joueurs_by_classement(connexion, id_classement):
+    """Récupère les joueurs d'un classement avec leurs scores"""
+    query = """
+    SELECT j.nom, j.prenom, j.pseudo, p.score, p.date_fin
+    FROM Partie p
+    JOIN Joueur j ON p.idJoueur = j.idJoueur
+    WHERE p.idClassement = %s
+    ORDER BY p.score DESC, p.date_fin ASC
+    """
+    return execute_select_query(connexion, query, [id_classement])

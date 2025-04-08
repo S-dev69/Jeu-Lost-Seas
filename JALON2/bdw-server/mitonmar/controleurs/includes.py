@@ -41,6 +41,12 @@ def add_activity(session_histo, activity):
     """
     d = datetime.now()
     session_histo[d] = activity
+    
+def add_message(type_message, contenu):
+    if 'MESSAGES' not in SESSION:
+        SESSION['MESSAGES'] = []
+    SESSION['MESSAGES'].append({'type': type_message, 'contenu': contenu})
+
 
 def format_message(message, message_class="alert-info"):
     """

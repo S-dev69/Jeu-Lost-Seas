@@ -1,48 +1,129 @@
 {% extends "base.html" %}
 
 {% block main_content %}
-<h2>Bienvenue sur Lost Seas</h2>
-<p>Explorez les mers perdues, découvrez les règles, consultez vos statistiques et grimpez dans les classements !</p>
-<div>
-    <img src="/static/img/sea_map.png" alt="Carte maritime" />
+<div class="container">
+    <!-- Section Description -->
+    <section class="text-center my-5">
+        <h2>Bienvenue sur Lost Seas</h2>
+        <p class="lead">Explorez les mers perdues à la recherche de trésors cachés</p>
+        <img src="/static/img/sea_map.png" alt="Carte du jeu" class="img-fluid my-3" style="max-height: 300px;">
+        <a href="/regles" class="btn btn-primary">Voir les règles du jeu</a>
+    </section>
+
+    <!-- Sélection Joueur -->
+    <section class="my-5">
+        <div class="card">
+            <div class="card-header">
+                <h3>Sélection du joueur</h3>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="/">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-8">
+                            <select name="idjoueur" class="form-select">
+                                {% for joueur in REQUEST_VARS['joueurs'] %}
+                                <option value="{{ joueur.idJoueur }}"
+                                    {% if REQUEST_VARS.joueur.idJoueur == joueur.idJoueur %}selected{% endif %}>
+                                    {{ joueur.prenom }} {{ joueur.nom }} ({{ joueur.pseudo }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-success w-100">Choisir</button>
+                        </div>
+                    </div>
+                </form>
+
+                {% if REQUEST_VARS.joueur.idJoueur %}
+                <div class="mt-3">
+                    <h4>Joueur actuel :</h4>
+                    <p>
+                        <strong>{{ REQUEST_VARS.joueur.prenom }} {{ REQUEST_VARS.joueur.nom }}</strong>
+                        <br>Pseudo: {{ REQUEST_VARS.joueur.pseudo }}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistiques -->
+    <section class="my-5">
+        <div class="card">
+            <div class="card-header">
+                <h3>Statistiques</h3>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded bg-light">
+                            <h5>Joueurs inscrits</h5>
+                            <p class="display-4">{{ nb_joueurs }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded bg-light">
+                            <h5>Parties jouées</h5>
+                            <p class="display-4">{{ nb_parties }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded bg-light">
+                            <h5>Parties en cours</h5>
+                            <p class="display-4">{{ nb_parties_en_cours }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dernières parties -->
+    <section class="my-5">
+        <div class="card">
+            <div class="card-header">
+                <h3>10 dernières parties terminées</h3>
+            </div>
+            <div class="card-body">
+                {% if dernieres_parties %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Joueur</th>
+                                <th>Score</th>
+                                <th>Grille</th>
+                                <th>Difficulté</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for partie in dernieres_parties %}
+                            <tr>
+                                <td>{{ partie.pseudo }}</td>
+                                <td>{{ partie.score }}</td>
+                                <td>{{ partie.taille_grille }}x{{ partie.taille_grille }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if partie.difficulte == 'facile' %}bg-success
+                                        {% elif partie.difficulte == 'moyen' %}bg-warning text-dark
+                                        {% else %}bg-danger
+                                        {% endif %}">
+                                        {{ partie.difficulte }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Aucune partie terminée</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
 </div>
-
-<!-- Lien vers les règles du jeu -->
-<p><a href="/regles">Consultez les règles du jeu</a></p>
-
-
-<form method="GET" action="/accueil">
-    <h3>Sélectionner un joueur :</h3>
-    <select name="idjoueur">
-        {% for joueur in joueurs %}
-            <option value="{{ joueur['id'] }}" {% if joueur['id'] == REQUEST_VARS['joueur']['id'] %}selected{% endif %}>
-                {{ joueur['nom'] }} {{ joueur['prenom'] }}
-            </option>
-        {% endfor %}
-    </select>
-    <button type="submit">Choisir</button>
-</form>
-
-<h3>Joueur actuel :</h3>
-<ul>
-    <li>Nom : {{ REQUEST_VARS['joueur']['nom'] }}</li>
-    <li>Prénom : {{ REQUEST_VARS['joueur']['prenom'] }}</li>
-</ul>
-
-<h3>Statistiques de l'application</h3>
-<p>Nombre de joueurs : {{ nb_joueurs }}</p>
-<p>Nombre de parties : {{ nb_parties }} (dont {{ nb_parties_en_cours }} en cours)</p>
-
-<h4>10 dernières parties terminées :</h4>
-<ul>
-    {% for partie in dernieres_parties %}
-        <li>
-            {{ partie['pseudo'] }} - Score : {{ partie['score'] }}, 
-            Grille : {{ partie['taille_grille'] }}, 
-            Difficulté : {{ partie['difficulte'] }}
-        </li>
-    {% endfor %}
-</ul>
 
 {% include 'message.html' %}
 {% endblock %}
