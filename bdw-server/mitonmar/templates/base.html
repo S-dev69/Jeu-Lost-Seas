@@ -6,21 +6,71 @@
   <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
   <meta content="utf-8" http-equiv="encoding">
   <link type="text/css" rel="stylesheet" href="/mitonmar/static/css/style.css">
-  <link rel="shortcut icon" type="image/x-icon" href="/mitonmar/static/img/wolf.png" />
+  <link rel="shortcut icon" type="image/x-icon" href="/mitonmar/static/img/logo.jpg" />
   <title>{{ SESSION['APP'] }} - {{ SESSION['BASELINE'] }}</title>
 </head>
 
 <body>
-  {% include 'header.html' %}
+  <!-- Header avec logo, titre et navigation intégrés -->
+  <header>
+    <div class="header-container">
+      <a href="/">
+        <img src="/mitonmar/static/img/logo.jpg" alt="Logo">
+      </a>
+      <h1>{{ SESSION['APP'] }}</h1>
+      <nav>
+        <a href="/">Accueil</a>
+        <a href="/regles">Règles</a>
+        <a href="/statistiques">Statistiques</a>
+        <a href="/classements">Classements</a>
+        <a href="/parties">Parties</a>
+      </nav>
+    </div>
+    <strong>{{ SESSION['BASELINE'] }}</strong>
+  </header>
 
+  <!-- Conteneur central simplifié, sans navigation séparée -->
   <div id="div-central">
-    {% include 'menu.html' %}
-  
     <main>
       {% block main_content %}{% endblock %}
     </main>
   </div>
 
+  <!-- Footer inclus -->
   {% include 'footer.html' %}
+
+  <!-- Script existant conservé -->
+  <script>
+    (function(){
+      function c(){
+        var b=a.contentDocument||a.contentWindow.document;
+        if(b){
+          var d=b.createElement('script');
+          d.innerHTML="window.__CF$cv$params={r:'92dc437c8b53adf4',t:'MTc0NDIyNTM5Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+          b.getElementsByTagName('head')[0].appendChild(d)
+        }
+      }
+      if(document.body){
+        var a=document.createElement('iframe');
+        a.height=1;
+        a.width=1;
+        a.style.position='absolute';
+        a.style.top=0;
+        a.style.left=0;
+        a.style.border='none';
+        a.style.visibility='hidden';
+        document.body.appendChild(a);
+        if('loading'!==document.readyState)c();
+        else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);
+        else{
+          var e=document.onreadystatechange||function(){};
+          document.onreadystatechange=function(b){
+            e(b);
+            'loading'!==document.readyState&&(document.onreadystatechange=e,c())
+          }
+        }
+      }
+    })();
+  </script>
 </body>
 </html>
