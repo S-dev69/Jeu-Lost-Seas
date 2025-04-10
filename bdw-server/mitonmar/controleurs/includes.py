@@ -41,7 +41,7 @@ def get_static_path(filename):
 
 def redirect(url):
     """
-    Définit une réponse de redirection vers l'URL spécifiée
+    Définit une réponse de redirection vers l'URL spécifiée et retourne la réponse.
     """
     global RESPONSE
     RESPONSE = {
@@ -49,4 +49,6 @@ def redirect(url):
         'headers': {'Location': url},
         'body': ''
     }
-    raise Exception("Redirection triggered")
+    return RESPONSE  # Retourne la réponse au lieu de lever une exception
+
+# Supprimer la définition redondante de redirect

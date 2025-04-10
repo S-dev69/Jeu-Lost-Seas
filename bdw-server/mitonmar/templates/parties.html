@@ -6,45 +6,42 @@
 {% if not SESSION['JOUEUR'] %}
   <p class="error">Aucun joueur sélectionné. Veuillez sélectionner un joueur sur la <a href="/">page d'accueil</a>.</p>
 {% else %}
-  <!-- Formulaire pour créer une nouvelle partie -->
   <h3>Créer une nouvelle partie</h3>
-  <form method="POST" action="/parties/creer">
-    <label for="difficulte">Niveau de difficulté :</label>
-    <select name="difficulte" id="difficulte" required>
+  <button onclick="document.getElementById('formCreer').style.display='block'">Créer une partie</button>
+  <form method="POST" action="/parties" id="formCreer" style="display:none;">
+    <label for="n">Taille de la grille :</label>
+    <input type="number" name="n" id="n" min="2" max="10" value="5" required>
+    <br>
+    <label for="difficulte">Difficulté :</label>
+    <select name="difficulte" id="difficulte">
       <option value="Facile">Facile</option>
       <option value="Moyen">Moyen</option>
       <option value="Difficile">Difficile</option>
     </select>
     <br>
-    <label for="n">Valeur de n (taille de la grille et pioche) :</label>
-    <input type="number" name="n" id="n" min="2" max="10" required>
-    <br>
-    <button type="submit">Valider</button>
+    <button type="submit" name="bouton_creer">Valider</button>
   </form>
 
-  <!-- Liste des parties en cours -->
   <h3>Reprendre une partie en cours</h3>
   {% if parties_en_cours %}
-    <table>
+    <table id="tab_res_rech">
       <thead>
         <tr>
           <th>ID Partie</th>
-          <th>Difficulté</th>
-          <th>Taille (n)</th>
           <th>Score</th>
+          <th>État</th>
           <th>Action</th>
         </tr>
       </thead>
       <tbody>
         {% for partie in parties_en_cours %}
           <tr>
-            <td>{{ partie.idPartie }}</td>
-            <td>{{ partie.difficulte }}</td>
-            <td>{{ partie.n }}</td>
+            <td>{{ partie.idpartie }}</td>
             <td>{{ partie.score }}</td>
+            <td>{{ partie.etat }}</td>
             <td>
-              <form method="POST" action="/parties/reprendre">
-                <input type="hidden" name="idPartie" value="{{ partie.idPartie }}">
+              <form method="POST" action="/parties">
+                <input type="hidden" name="idPartie" value="{{ partie.idpartie }}">
                 <button type="submit">Reprendre</button>
               </form>
             </td>

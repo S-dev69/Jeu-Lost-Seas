@@ -22,3 +22,8 @@ template = "classements.html"
 url = "parties"
 controleur = "controleurs/partie.py"
 template = "parties.html"
+
+[[routes]]
+url = "jeu"
+controleur = "controleurs/jeu.py"
+template = "jeu.html"
