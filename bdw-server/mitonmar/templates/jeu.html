@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block main_content %}
+<div class="container">
+    <h2>Jeu - Partie {{ id_partie }} {% if SESSION['JOUEUR'] %}- Joueur : {{ SESSION['JOUEUR'].pseudo }}{% endif %}</h2>
+
+    {% if not SESSION['JOUEUR'] %}
+        <p class="error">Aucun joueur sélectionné. Veuillez sélectionner un joueur sur la <a href="/">page d'accueil</a>.</p>
+    {% else %}
+        {% if grille %}
+            <!-- Grille -->
+            <div class="game-grid" style="display: flex; justify-content: center; margin: 2rem 0;">
+                <table style="border-collapse: collapse; background-color: #fff; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                    {% for i in range(taille) %}
+                    <tr>
+                        {% for j in range(taille) %}
+                        {% if i == 0 and contraintes_colonnes[j] %}
+                            <td class="constraint-cell">
+                                <div class="rules-tiles">
+                                    <img src="{{ contraintes_colonnes[j].image }}" alt="Contrainte" width="60">
+                                </div>
+                            </td>
+                        {% elif i == taille-1 and contraintes_colonnes[j] %}
+                            <td class="constraint-cell">
+                                <div class="rules-tiles">
+                                    <img src="{{ contraintes_colonnes[j].image }}" alt="Contrainte" width="60">
+                                </div>
+                            </td>
+                        {% elif j == 0 and contraintes_lignes[i] %}
+                            <td class="constraint-cell">
+                                <div class="rules-tiles">
+                                    <img src="{{ contraintes_lignes[i].image }}" alt="Contrainte" width="60">
+                                </div>
+                            </td>
+                        {% elif j == taille-1 and contraintes_lignes[i] %}
+                            <td class="constraint-cell">
+                                <div class="rules-tiles">
+                                    <img src="{{ contraintes_lignes[i].image }}" alt="Contrainte" width="60">
+                                </div>
+                            </td>
+                        {% else %}
+                            <td class="game-cell" style="width: 80px; height: 80px; text-align: center; background-color: #f9f9f9;">
+                                {% if grille[i][j] != ' ' %}
+                                    <div class="rules-tiles">
+                                        <img src="{{ grille[i][j] }}" alt="Tuile" width="60">
+                                    </div>
+                                {% else %}
+                                    <span style="color: #6c757d;">({{ i }},{{ j }})</span>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <!-- Pioche -->
+            <h3>Pioche ({{ pioche }} tuiles restantes)</h3>
+            {% if pioche > 0 %}
+            <div class="pioche-tiles" style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;">
+                {% for tuile in tuiles_pioche %}
+                <div class="rules-tiles">
+                    <img src="{{ tuile.image }}" alt="Tuile {{ tuile.id }}" width="60">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Score -->
+            <p>Score actuel : {{ score }}</p>
+
+            <!-- Formulaire pour placer une tuile -->
+            <form method="POST" action="" style="margin: 1rem 0;">
+                <label for="ligne">Ligne (1 à {{ taille-2 }}) :</label>
+                <input type="number" name="ligne" id="ligne" min="1" max="{{ taille-2 }}" required style="padding: 0.5rem; margin-right: 1rem;">
+                <label for="colonne">Colonne (1 à {{ taille-2 }}) :</label>
+                <input type="number" name="colonne" id="colonne" min="1" max="{{ taille-2 }}" required style="padding: 0.5rem; margin-right: 1rem;">
+                <label for="index_tuile">ID de la tuile :</label>
+                <select name="index_tuile" id="index_tuile" required style="padding: 0.5rem; margin-right: 1rem;">
+                    {% for tuile in tuiles_pioche %}
+                    <option value="{{ tuile.id }}">{{ tuile.id }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" name="bouton_placer" style="padding: 0.5rem 1rem; background-color: #17a2b8; color: white; border: none; border-radius: 0.25rem;">Placer la tuile</button>
+            </form>
+
+            <!-- Bouton pour arrêter la partie -->
+            <form method="POST" action="">
+                <button type="submit" name="bouton_arreter" style="padding: 0.5rem 1rem; background-color: #6c757d; color: white; border: none; border-radius: 0.25rem;">Arrêter la partie</button>
+            </form>
+        {% else %}
+            <p>Erreur : aucune grille trouvée pour cette partie.</p>
+        {% endif %}
+    {% endif %}
+
+    {% include 'message.html' %}
+</div>
+{% endblock %}

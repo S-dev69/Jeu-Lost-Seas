@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block main_content %}
+<div class="container">
+    <h2>Gestion des parties</h2>
+
+    {% if not SESSION['JOUEUR'] %}
+        <p class="error">Aucun joueur sélectionné. Veuillez sélectionner un joueur sur la <a href="/">page d'accueil</a>.</p>
+    {% else %}
+        <h3>Joueur : {{ SESSION['JOUEUR'].pseudo }}</h3>
+        
+        <h3>Créer une nouvelle partie</h3>
+        <button onclick="document.getElementById('formCreer').style.display='block'" class="btn btn-primary">Créer une partie</button>
+        <form method="POST" action="/parties" id="formCreer" style="display:none;" class="mt-3">
+            <div class="mb-3">
+                <label for="n" class="form-label">Taille de la grille :</label>
+                <input type="number" name="n" id="n" min="2" max="10" value="5" required class="form-control w-25">
+            </div>
+            <div class="mb-3">
+                <label for="difficulte" class="form-label">Difficulté :</label>
+                <select name="difficulte" id="difficulte" class="form-select w-25">
+                    <option value="Facile">Facile</option>
+                    <option value="Moyen">Moyen</option>
+                    <option value="Difficile">Difficile</option>
+                </select>
+            </div>
+            <button type="submit" name="bouton_creer" class="btn btn-success">Valider</button>
+        </form>
+
+        <h3 class="mt-5">Reprendre une partie en cours</h3>
+        {% if parties_en_cours %}
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID Partie</th>
+                        <th>Score</th>
+                        <th>État</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for partie in parties_en_cours %}
+                    <tr>
+                        <td>{{ partie.idPartie }}</td>
+                        <td>{{ partie.score }}</td>
+                        <td>{{ partie.etat }}</td>
+                        <td>
+                            <form method="POST" action="/parties">
+                                <input type="hidden" name="idPartie" value="{{ partie.idPartie }}">
+                                <button type="submit" class="btn btn-info">Reprendre</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Aucune partie en cours pour {{ SESSION['JOUEUR'].pseudo }}.</p>
+        {% endif %}
+    {% endif %}
+
+    {% include 'message.html' %}
+</div>
+{% endblock %}

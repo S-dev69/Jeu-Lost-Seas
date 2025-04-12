@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block main_content %}
+<div class="container">
+    <h2>Statistiques {% if SESSION['JOUEUR'] %}de {{ SESSION['JOUEUR'].pseudo }}{% endif %}</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Métrique</th>
+                <th>Valeur</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Nombre de parties jouées</td>
+                <td>{{ avg_parties_joueur }}</td>
+            </tr>
+            <tr>
+                <td>Score maximum</td>
+                <td>{{ max_score_joueur }}</td>
+            </tr>
+            <tr>
+                <td>Score minimum</td>
+                <td>{{ min_score_joueur }}</td>
+            </tr>
+            <tr>
+                <td>Score moyen par difficulté</td>
+                <td>
+                    {% if avg_score_par_difficulte %}
+                        <ul>
+                        {% for diff in avg_score_par_difficulte %}
+                            <li>{{ diff.niveau }}: {{ diff.avg_score|round(2) }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        Aucun
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% include 'message.html' %}
+{% endblock %}

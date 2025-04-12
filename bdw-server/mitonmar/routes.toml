@@ -1,0 +1,29 @@
+[[routes]]
+url = ""
+controleur = "controleurs/accueil.py"
+template = "accueil.html"
+
+[[routes]]
+url = "regles"
+controleur = "controleurs/regles.py"
+template = "regles.html"
+
+[[routes]]
+url = "statistiques"
+controleur = "controleurs/statistiques.py"
+template = "statistiques.html"
+
+[[routes]]
+url = "classements"
+controleur = "controleurs/classements.py"
+template = "classements.html"
+
+[[routes]]
+url = "parties"
+controleur = "controleurs/partie.py"
+template = "parties.html"
+
+[[routes]]
+url = "jeu"
+controleur = "controleurs/jeu.py"
+template = "jeu.html"
