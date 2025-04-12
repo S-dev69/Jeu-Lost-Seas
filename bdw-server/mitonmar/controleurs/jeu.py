@@ -1,38 +1,55 @@
-from model.model_pg import execute_select_query, execute_insert_query
+from model.model_pg import execute_select_query, get_partie, get_grille_by_partie, get_pioche_by_partie
+import logging
 
-def c_jeu(GET, POST, SESSION, REQUEST_VARS, id_partie):
-    if 'JOUEUR' not in SESSION:
+logging.basicConfig(level=logging.DEBUG)
+logger = logging.getLogger(__name__)
+
+def c_jeu(GET, POST, SESSION, REQUEST_VARS):
+    logger.debug("Entrée dans c_jeu")
+    logger.debug(f"GET: {GET}")
+    logger.debug(f"SESSION: {SESSION}")
+
+    if 'JOUEUR' not in SESSION or SESSION['JOUEUR'] is None:
+        logger.warning("Aucun joueur sélectionné, redirection vers /")
         REQUEST_VARS['redirect'] = "/"
-    else:
-        REQUEST_VARS['id_partie'] = id_partie
-        
-        # Récupérer la grille (simplifié ici)
-        query = "SELECT taille_grille_associee FROM Classement WHERE idCl = (SELECT idCl FROM Joueur WHERE idJoueur = %s)"
-        taille = execute_select_query(SESSION['CONNEXION'], query, (SESSION['JOUEUR']['idJoueur'],))[0]['taille_grille_associee']
-        REQUEST_VARS['taille'] = taille
-        REQUEST_VARS['grille'] = [[' ' for _ in range(taille)] for _ in range(taille)]  # À compléter avec les données réelles
-        
-        # Récupérer les contraintes (simplifié)
-        REQUEST_VARS['contraintes_lignes'] = [None] * taille  # À compléter
-        REQUEST_VARS['contraintes_colonnes'] = [None] * taille  # À compléter
-        
-        # Récupérer la pioche (simplifié)
-        query = "SELECT COUNT(*) AS nb FROM A_Pioche WHERE idP = %s"
-        pioche = execute_select_query(SESSION['CONNEXION'], query, (id_partie,))[0]['nb']
-        REQUEST_VARS['pioche'] = pioche
-        REQUEST_VARS['tuiles_pioche'] = [{'id': i, 'image': f'/static/tuile_{i}.png'} for i in range(1, pioche + 1)]  # À compléter
-        
-        # Score actuel (simplifié)
-        query = "SELECT score FROM Partie WHERE idPartie = %s"
-        REQUEST_VARS['score'] = execute_select_query(SESSION['CONNEXION'], query, (id_partie,))[0]['score']
-        
-        # Action de placement ou arrêt
-        if POST and 'bouton_placer' in POST:
-            # Logique de placement (à implémenter)
-            pass
-        if POST and 'bouton_arreter' in POST:
-            query = "UPDATE Partie SET etat = 'Terminée' WHERE idPartie = %s"
-            execute_insert_query(SESSION['CONNEXION'], query, (id_partie,))
-            REQUEST_VARS['redirect'] = "/parties"
+        REQUEST_VARS['message'] = {'type': 'error', 'contenu': 'Aucun joueur sélectionné.'}
+        return 'accueil.html'
 
+    id_partie = None
+    if 'current_partie' in SESSION and SESSION['current_partie'] is not None:
+        id_partie = SESSION['current_partie']
+        logger.debug(f"id_partie from SESSION: {id_partie}")
+    else:
+        logger.warning("Aucune partie sélectionnée")
+        REQUEST_VARS['redirect'] = "/parties"
+        REQUEST_VARS['message'] = {'type': 'error', 'contenu': 'Aucune partie sélectionnée.'}
+        return 'parties.html'
+
+    logger.debug(f"Tentative de récupération de la partie {id_partie}")
+    partie = get_partie(SESSION['CONNEXION'], id_partie)
+    logger.debug(f"Résultat get_partie: {partie}")
+    if not partie:
+        logger.error(f"Partie {id_partie} introuvable")
+        SESSION['current_partie'] = None
+        REQUEST_VARS['redirect'] = "/parties"
+        REQUEST_VARS['message'] = {'type': 'error', 'contenu': f'Partie #{id_partie} introuvable.'}
+        return 'parties.html'
+
+    REQUEST_VARS['partie'] = partie
+    logger.debug(f"Partie chargée: {partie}")
+
+    try:
+        grille = get_grille_by_partie(SESSION['CONNEXION'], id_partie)
+        pioche = get_pioche_by_partie(SESSION['CONNEXION'], id_partie)
+        REQUEST_VARS['grille'] = grille if grille else []
+        REQUEST_VARS['pioche'] = pioche if pioche else []
+        logger.debug(f"Grille: {grille}")
+        logger.debug(f"Pioche: {pioche}")
+    except Exception as e:
+        logger.error(f"Erreur grille/pioche : {str(e)}")
+        REQUEST_VARS['grille'] = []
+        REQUEST_VARS['pioche'] = []
+        REQUEST_VARS['message'] = {'type': 'warning', 'contenu': f"Erreur grille/pioche : {str(e)}"}
+
+    logger.debug("Rendu de jeu.html")
     return 'jeu.html'

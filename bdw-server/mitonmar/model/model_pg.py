@@ -254,67 +254,25 @@ def get_parties_en_cours(connexion, id_joueur):
     return execute_select_query(connexion, query, (id_joueur,))
 
 def create_partie(connexion, id_joueur, difficulte, taille_grille, niveau_contraintes):
-    with connexion.cursor() as cursor:
-        # Insérer la partie
-        date_debut = "2025-04-10"  # Date actuelle (à dynamiser si besoin)
-        cursor.execute(
-            "INSERT INTO Partie (date_Debut, etat, score, idJoueur, idGrille, num_ligne, num_colonne) "
-            "VALUES (%s, 'En cours', 0, %s, 1, 0, 0) RETURNING idPartie",
-            (date_debut, id_joueur)
-        )
-        id_partie = cursor.fetchone()[0]
-
-        # Créer la grille (taille n x n)
-        for i in range(taille_grille):
-            for j in range(taille_grille):
-                cursor.execute(
-                    "INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (%s, %s, %s) "
-                    "ON CONFLICT DO NOTHING",
-                    (id_partie, i, j)
-                )
-
-        # Associer le joueur à la grille
-        cursor.execute(
-            "INSERT INTO A_Pour_Grille (idJoueur, idGrille, num_ligne, num_colonne) "
-            "VALUES (%s, %s, 0, 0) ON CONFLICT DO NOTHING",
-            (id_joueur, id_partie)
-        )
-
-        # Ajouter les contraintes (2n)
-        contraintes_disponibles = {
-            "facile": [101, 102, 103],  # Exemples d'IDs de contraintes faciles
-            "difficile": [104, 105, 106]  # Exemples d'IDs de contraintes difficiles
-        }
-        for idx, niveau in enumerate(niveau_contraintes):
-            id_contrainte = random.choice(contraintes_disponibles[niveau])
-            ligne = idx // taille_grille if idx < taille_grille else taille_grille - 1
-            colonne = idx % taille_grille if idx < taille_grille else idx % taille_grille
+    logger.debug(f"Entrée dans create_partie: id_joueur={id_joueur}, difficulte={difficulte}, taille_grille={taille_grille}")
+    try:
+        with connexion.cursor() as cursor:
+            logger.debug("Insertion dans Partie")
             cursor.execute(
-                "INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne) "
-                "VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING",
-                (id_contrainte, id_partie, ligne, colonne)
+                "INSERT INTO Partie (date_Debut, etat, score, idJoueur, difficulte, tailleGrille) "
+                "VALUES (NOW(), 'En cours', 0, %s, %s, %s) RETURNING idPartie",
+                (id_joueur, difficulte, taille_grille)
             )
+            id_partie = cursor.fetchone()[0]
+            logger.debug(f"Partie créée: id_partie={id_partie}")
 
-        # Initialiser la pioche avec n cartes découvertes
-        tuiles = list(range(1, 64))  # IDs des tuiles disponibles
-        random.shuffle(tuiles)
-        cursor.execute(
-            "INSERT INTO Pioche (idP) VALUES (%s) ON CONFLICT DO NOTHING",
-            (id_partie,)
-        )
-        for tuile_id in tuiles[:taille_grille]:  # n cartes découvertes
-            cursor.execute(
-                "INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte) VALUES (%s, %s, 1)",
-                (id_partie, tuile_id)
-            )
-        for tuile_id in tuiles[taille_grille:]:  # Reste non découvert
-            cursor.execute(
-                "INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte) VALUES (%s, %s, 0)",
-                (id_partie, tuile_id)
-            )
-
-        connexion.commit()
-        return id_partie
+            connexion.commit()
+            logger.debug(f"Partie {id_partie} créée avec succès")
+            return id_partie
+    except Exception as e:
+        logger.error(f"Erreur création partie : {str(e)}", exc_info=True)
+        connexion.rollback()
+        raise
 
 def get_grille_by_partie(connexion, id_partie):
     query = """
@@ -415,3 +373,13 @@ def get_classement(connexion, taille, difficulte):
     total_joueurs = len(set(r['idjoueur'] for r in result))
     rang = next((i + 1 for i, r in enumerate(result) if r['idjoueur'] == SESSION['JOUEUR']['idjoueur']), total_joueurs + 1)
     return {'rang': rang, 'total_joueurs': total_joueurs}
+
+def get_partie(connexion, id_partie):
+    query = """
+        SELECT idPartie, date_Debut, etat, score, idJoueur, difficulte, tailleGrille
+        FROM Partie
+        WHERE idPartie = %s
+    """
+    result = execute_select_query(connexion, query, (id_partie,))
+    print(f"[DEBUG MODEL] Résultat get_partie pour id {id_partie}: {result}")
+    return result[0] if result else None
