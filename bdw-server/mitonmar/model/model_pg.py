@@ -77,20 +77,14 @@ def count_instances(connexion, nom_table):
     """
     return execute_select_query(connexion, query)'''
 def get_dernières_parties(connexion):
-    """
-    Récupère les 10 dernières parties terminées
-    """
     query = """
-        SELECT p.idPartie, p.score, j.pseudo, p.tailleGrille AS taille_grille, p.difficulte
+        SELECT p.idPartie, p.score, j.pseudo
         FROM Partie p
         JOIN Joueur j ON p.idJoueur = j.idJoueur
-        WHERE p.terminee = TRUE
-        ORDER BY p.idPartie DESC
+        ORDER BY p.date_Debut DESC
         LIMIT 10
     """
-    result = execute_select_query(connexion, query)
-    print(f"[DEBUG MODEL] Résultat get_dernières_parties: {result}")
-    return result
+    return execute_select_query(connexion, query)
 
 def count_parties_en_cours(connexion):
     """Compte les parties en cours"""
@@ -253,26 +247,7 @@ def get_parties_en_cours(connexion, id_joueur):
     """
     return execute_select_query(connexion, query, (id_joueur,))
 
-def create_partie(connexion, id_joueur, difficulte, taille_grille, niveau_contraintes):
-    logger.debug(f"Entrée dans create_partie: id_joueur={id_joueur}, difficulte={difficulte}, taille_grille={taille_grille}")
-    try:
-        with connexion.cursor() as cursor:
-            logger.debug("Insertion dans Partie")
-            cursor.execute(
-                "INSERT INTO Partie (date_Debut, etat, score, idJoueur, difficulte, tailleGrille) "
-                "VALUES (NOW(), 'En cours', 0, %s, %s, %s) RETURNING idPartie",
-                (id_joueur, difficulte, taille_grille)
-            )
-            id_partie = cursor.fetchone()[0]
-            logger.debug(f"Partie créée: id_partie={id_partie}")
 
-            connexion.commit()
-            logger.debug(f"Partie {id_partie} créée avec succès")
-            return id_partie
-    except Exception as e:
-        logger.error(f"Erreur création partie : {str(e)}", exc_info=True)
-        connexion.rollback()
-        raise
 
 def get_grille_by_partie(connexion, id_partie):
     query = """
@@ -376,10 +351,100 @@ def get_classement(connexion, taille, difficulte):
 
 def get_partie(connexion, id_partie):
     query = """
-        SELECT idPartie, date_Debut, etat, score, idJoueur, difficulte, tailleGrille
+        SELECT idPartie, date_Debut, etat, score, idJoueur, idGrille, num_ligne, num_colonne
         FROM Partie
         WHERE idPartie = %s
     """
-    result = execute_select_query(connexion, query, (id_partie,))
-    print(f"[DEBUG MODEL] Résultat get_partie pour id {id_partie}: {result}")
-    return result[0] if result else None
+    try:
+        result = execute_select_query(connexion, query, (id_partie,))
+        return result[0] if result else None
+    except Exception as e:
+        logger.error(f"Erreur get_partie : {str(e)}")
+        return None
+
+def create_partie(connexion, id_joueur, difficulte, taille_grille, niveau_contraintes):
+    logger.debug(f"Entrée dans create_partie: id_joueur={id_joueur}, difficulte={difficulte}, taille_grille={taille_grille}")
+    try:
+        with connexion.cursor() as cursor:
+            # Générer un idGrille
+            cursor.execute("SELECT MAX(idGrille) FROM Grille")
+            max_id = cursor.fetchone()[0]
+            id_grille = (max_id + 1) if max_id is not None else 1
+            logger.debug(f"idGrille: {id_grille}")
+
+            # Insérer dans Grille
+            cursor.execute(
+                "INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (%s, %s, %s)",
+                (id_grille, 0, 0)
+            )
+            logger.debug(f"Grille insérée: idGrille={id_grille}")
+
+            # Insérer dans Partie
+            cursor.execute(
+                "INSERT INTO Partie (date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) "
+                "VALUES (NOW()::varchar, 'En cours', 0, %s, %s, %s, %s) RETURNING idPartie",
+                (id_grille, 0, 0, id_joueur)
+            )
+            id_partie = cursor.fetchone()[0]
+            logger.debug(f"Partie créée: id_partie={id_partie}")
+
+            connexion.commit()
+            return id_partie
+    except Exception as e:
+        logger.error(f"Erreur création partie : {str(e)}", exc_info=True)
+        connexion.rollback()
+        raise
+
+def create_grille(connexion, id_partie, taille, contraintes):
+    try:
+        with connexion.cursor() as cursor:
+            # Création des lignes/colonnes de contraintes
+            for i in range(taille):
+                niveau = contraintes[i] if i < len(contraintes) else 'facile'
+                cursor.execute(
+                    "INSERT INTO Grille (idGrille, num_ligne, num_colonne, type_cellule, niveau) "
+                    "VALUES (%s, %s, 0, 'contrainte', %s)",
+                    (id_partie, i, niveau)
+                )
+                cursor.execute(
+                    "INSERT INTO Grille (idGrille, num_ligne, num_colonne, type_cellule, niveau) "
+                    "VALUES (%s, 0, %s, 'contrainte', %s)",
+                    (id_partie, i, niveau)
+                )
+            
+            # Création des cellules de jeu
+            for i in range(1, taille):
+                for j in range(1, taille):
+                    cursor.execute(
+                        "INSERT INTO Grille (idGrille, num_ligne, num_colonne, type_cellule) "
+                        "VALUES (%s, %s, %s, 'jeu')",
+                        (id_partie, i, j)
+                    )
+            
+            connexion.commit()
+            return True
+    except Exception as e:
+        connexion.rollback()
+        raise e
+
+def create_pioche(connexion, id_partie, taille):
+    try:
+        with connexion.cursor() as cursor:
+            # Récupération des tuiles disponibles
+            cursor.execute("SELECT idT FROM Tuile WHERE typeT = 'jeu'")
+            tuiles = [row[0] for row in cursor.fetchall()]
+            
+            # Création de la pioche avec 2*n tuiles de chaque type
+            for tuile_id in tuiles:
+                cursor.execute(
+                    "INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte) "
+                    "VALUES (%s, %s, %s)",
+                    (id_partie, tuile_id, 2 * taille)
+                )
+            
+            connexion.commit()
+            return True
+    except Exception as e:
+        connexion.rollback()
+        raise e
+

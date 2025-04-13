@@ -24,6 +24,11 @@ controleur = "controleurs/partie.py"
 template = "parties.html"
 
 [[routes]]
+url = "nouvelle-partie"
+controleur = "controleurs/partie.py"
+template = "parties.html"
+
+[[routes]]
 url = "jeu"
 controleur = "controleurs/jeu.py"
 template = "jeu.html"
