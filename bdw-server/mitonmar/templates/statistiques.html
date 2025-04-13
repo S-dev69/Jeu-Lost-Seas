@@ -2,8 +2,13 @@
 
 {% block main_content %}
 <div class="container">
-    <h2>Statistiques {% if SESSION['JOUEUR'] %}de {{ SESSION['JOUEUR'].pseudo }}{% endif %}</h2>
-    <table class="table">
+    <h2>Statistiques {% if SESSION['JOUEUR'] %}de {{ SESSION['JOUEUR'].pseudo }}{% else %}globales{% endif %}</h2>
+
+    {% if 'message' in REQUEST_VARS %}
+        <div class="alert alert-{{ REQUEST_VARS.message.type }}">{{ REQUEST_VARS.message.contenu }}</div>
+    {% endif %}
+
+    <table class="table table-striped">
         <thead>
             <tr>
                 <th>Métrique</th>
@@ -12,24 +17,50 @@
         </thead>
         <tbody>
             <tr>
-                <td>Nombre de parties jouées</td>
-                <td>{{ avg_parties_joueur }}</td>
+                <td>Nombre moyen de parties par joueur</td>
+                <td>{{ REQUEST_VARS.avg_parties_joueur|default(0) }}</td>
             </tr>
             <tr>
-                <td>Score maximum</td>
-                <td>{{ max_score_joueur }}</td>
+                <td>Joueur avec le score maximum</td>
+                <td>
+                    {% if REQUEST_VARS.max_score_joueur and REQUEST_VARS.max_score_joueur.pseudo != 'Aucun' %}
+                        {{ REQUEST_VARS.max_score_joueur.pseudo }} ({{ REQUEST_VARS.max_score_joueur.score }})
+                    {% else %}
+                        Aucun
+                    {% endif %}
+                </td>
             </tr>
             <tr>
-                <td>Score minimum</td>
-                <td>{{ min_score_joueur }}</td>
+                <td>Joueur avec le score minimum</td>
+                <td>
+                    {% if REQUEST_VARS.min_score_joueur and REQUEST_VARS.min_score_joueur.pseudo != 'Aucun' %}
+                        {{ REQUEST_VARS.min_score_joueur.pseudo }} ({{ REQUEST_VARS.min_score_joueur.score }})
+                    {% else %}
+                        Aucun
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td>Parties sans contraintes validées</td>
+                <td>
+                    {% if REQUEST_VARS.joueurs_sans_contraintes %}
+                        <ul>
+                        {% for item in REQUEST_VARS.joueurs_sans_contraintes %}
+                            <li>{{ item.pseudo }} : Partie #{{ item.idPartie }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        Aucune
+                    {% endif %}
+                </td>
             </tr>
             <tr>
                 <td>Score moyen par difficulté</td>
                 <td>
-                    {% if avg_score_par_difficulte %}
+                    {% if REQUEST_VARS.avg_score_par_difficulte %}
                         <ul>
-                        {% for diff in avg_score_par_difficulte %}
-                            <li>{{ diff.niveau }}: {{ diff.avg_score|round(2) }}</li>
+                        {% for diff in REQUEST_VARS.avg_score_par_difficulte %}
+                            <li>{{ diff.niveau }} : {{ diff.avg_score|round(2) }}</li>
                         {% endfor %}
                         </ul>
                     {% else %}

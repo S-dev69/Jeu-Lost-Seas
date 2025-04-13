@@ -2,97 +2,74 @@
 
 {% block main_content %}
 <div class="container">
-    <h2>Classements</h2>
+    <h2>Statistiques {% if SESSION['JOUEUR'] %}de {{ SESSION['JOUEUR'].pseudo }}{% else %}globales{% endif %}</h2>
 
-    <!-- Sélection du classement -->
-    <div class="card mb-4">
-        <div class="card-header bg-primary text-white">
-            <h3>Sélectionner un classement</h3>
-        </div>
-        <div class="card-body">
-            <form method="GET" action="/classements" class="row g-3">
-                <div class="col-md-9">
-                    <select name="idCl" class="form-select">
-                        <option value="">-- Choisir un classement --</option>
-                        {% for classement in REQUEST_VARS['classements'] %}
-                        <option value="{{ classement.idCl }}"
-                            {% if classement_selected and classement.idCl == classement_selected.idCl %}selected{% endif %}>
-                            {{ classement.nom }} ({{ classement.taille_grille_associee }}x{{ classement.taille_grille_associee }})
-                            - {{ classement.niveau }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <button type="submit" class="btn btn-success w-100">
-                        <i class="bi bi-search"></i> Afficher
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Détails du classement sélectionné -->
-    {% if classement_selected %}
-    <div class="card mb-4">
-        <div class="card-header bg-info text-white">
-            <div class="d-flex justify-content-between">
-                <h3>
-                    {{ classement_selected.nom }}
-                    <small class="fs-5">
-                        ({{ classement_selected.taille_grille_associee }}x{{ classement_selected.taille_grille_associee }})
-                    </small>
-                </h3>
-                <div>
-                    <span class="badge bg-{% if classement_selected.niveau == 'Facile' %}success{% else %}danger{% endif %}">
-                        Niveau: {{ classement_selected.niveau }}
-                    </span>
-                </div>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <strong>Créé le :</strong> {{ classement_selected.date_Creation }}
-                </div>
-                <div class="col-md-6">
-                    <strong>Dernière mise à jour :</strong> {{ classement_selected.date_mise_a_jour }}
-                </div>
-            </div>
-
-            <!-- Liste des joueurs -->
-            {% if joueurs_classement %}
-            <div class="table-responsive">
-                <table class="table table-striped table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Rang</th>
-                            <th>Joueur</th>
-                            <th>Pseudo</th>
-                            <th>Score</th>
-                            <th>Date</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for joueur in joueurs_classement %}
-                        <tr {% if joueur.is_current %}class="table-primary"{% endif %}>
-                            <td class="fw-bold">{{ joueur.rang }}</td>
-                            <td>{{ joueur.prenom }} {{ joueur.nom }}</td>
-                            <td>{{ joueur.pseudo }}</td>
-                            <td class="text-primary fw-bold">{{ joueur.score }}</td>
-                            <td>{{ joueur.date_fin }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="alert alert-warning">
-                Aucun joueur n'a encore participé à ce classement.
-            </div>
-            {% endif %}
-        </div>
-    </div>
+    {% if 'message' in REQUEST_VARS %}
+        <div class="alert alert-{{ REQUEST_VARS.message.type }}">{{ REQUEST_VARS.message.contenu }}</div>
     {% endif %}
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Métrique</th>
+                <th>Valeur</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Nombre moyen de parties par joueur</td>
+                <td>{{ avg_parties_joueur }}</td>
+            </tr>
+            <tr>
+                <td>Joueur avec le score maximum</td>
+                <td>
+                    {% if max_score_joueur.pseudo != 'Aucun' %}
+                        {{ max_score_joueur.pseudo }} ({{ max_score_joueur.score }})
+                    {% else %}
+                        Aucun
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td>Joueur avec le score minimum</td>
+                <td>
+                    {% if min_score_joueur.pseudo != 'Aucun' %}
+                        {{ min_score_joueur.pseudo }} ({{ min_score_joueur.score }})
+                    {% else %}
+                        Aucun
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td>Parties sans contraintes validées</td>
+                <td>
+                    {% if joueurs_sans_contraintes %}
+                        <ul>
+                        {% for item in joueurs_sans_contraintes %}
+                            <li>{{ item.pseudo }} : Partie #{{ item.idPartie }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        Aucune
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td>Score moyen par difficulté</td>
+                <td>
+                    {% if avg_score_par_difficulte %}
+                        <ul>
+                        {% for diff in avg_score_par_difficulte %}
+                            <li>{{ diff.niveau }} : {{ diff.avg_score|round(2) }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        Aucun
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
 </div>
+{% include 'message.html' %}
 {% endblock %}
