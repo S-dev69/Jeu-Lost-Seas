@@ -26,6 +26,7 @@ try:
         else:
             # 3. Chargement partie
             try:
+                print("[DEBUG] Chargement partie id_partie:", id_partie)
                 partie = get_partie(SESSION['CONNEXION'], id_partie)
                 print("[DEBUG] Partie:", partie)
                 if not partie:
@@ -39,6 +40,7 @@ try:
                     REQUEST_VARS['partie'] = partie
                     # 4. Chargement grille
                     try:
+                        print("[DEBUG] Chargement grille idgrille:", partie['idgrille'])
                         grille = get_grille_by_partie(SESSION['CONNEXION'], partie['idgrille'])
                         print("[DEBUG] Grille:", grille)
                         REQUEST_VARS['grille'] = grille

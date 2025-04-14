@@ -32,20 +32,22 @@ try:
                 n = int(POST['n']) if 'n' in POST and POST['n'].isdigit() else 5
                 difficulte = POST.get('difficulte', 'Facile')
                 niveau_contraintes = [difficulte.lower()] * (2 * n)
+                print("[DEBUG] Appel create_partie avec id_joueur:", id_joueur, "n:", n, "difficulte:", difficulte)
                 id_partie = create_partie(SESSION['CONNEXION'], id_joueur, difficulte, n, niveau_contraintes)
+                print("[DEBUG] create_partie retourné id_partie:", id_partie)
                 SESSION['current_partie'] = id_partie
-                print("[DEBUG] Partie créée, id_partie:", id_partie)
+                print("[DEBUG] SESSION['current_partie'] défini:", SESSION['current_partie'])
                 REQUEST_VARS['redirect'] = "/jeu"
                 add_message(SESSION, "success", f"Partie #{id_partie} créée.")
             except Exception as e:
                 print("[DEBUG] Erreur création partie:", str(e))
                 add_message(SESSION, "danger", f"Erreur création: {str(e)}")
+                SESSION['current_partie'] = None
 
         # 4. Reprise d'une partie
         if 'idPartie' in POST:
             print("[DEBUG] Tentative reprise partie, POST:", POST)
             try:
-                # Gérer si idPartie est une liste
                 id_partie_val = POST['idPartie']
                 if isinstance(id_partie_val, list):
                     id_partie_val = id_partie_val[0]

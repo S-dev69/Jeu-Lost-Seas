@@ -403,35 +403,35 @@ def get_partie(connexion, id_partie):
         return None
 
 def create_partie(connexion, id_joueur, difficulte, taille_grille, niveau_contraintes):
-    logger.debug(f"Entrée dans create_partie: id_joueur={id_joueur}, difficulte={difficulte}, taille_grille={taille_grille}")
+    print("[DEBUG MODEL] Entrée dans create_partie: id_joueur=", id_joueur, "difficulte=", difficulte, "taille_grille=", taille_grille)
     try:
         with connexion.cursor() as cursor:
             # Générer un idGrille
-            cursor.execute("SELECT MAX(idGrille) FROM Grille")
+            cursor.execute("SELECT MAX(idgrille) FROM Grille")
             max_id = cursor.fetchone()[0]
             id_grille = (max_id + 1) if max_id is not None else 1
-            logger.debug(f"idGrille: {id_grille}")
+            print("[DEBUG MODEL] idGrille généré:", id_grille)
 
             # Insérer dans Grille
             cursor.execute(
-                "INSERT INTO Grille (idGrille, num_ligne, num_colonne) VALUES (%s, %s, %s)",
+                "INSERT INTO Grille (idgrille, num_ligne, num_colonne) VALUES (%s, %s, %s)",
                 (id_grille, 0, 0)
             )
-            logger.debug(f"Grille insérée: idGrille={id_grille}")
+            print("[DEBUG MODEL] Grille insérée: idGrille=", id_grille)
 
             # Insérer dans Partie
             cursor.execute(
-                "INSERT INTO Partie (date_Debut, etat, score, idGrille, num_ligne, num_colonne, idJoueur) "
-                "VALUES (NOW()::varchar, 'En cours', 0, %s, %s, %s, %s) RETURNING idPartie",
+                "INSERT INTO Partie (date_debut, etat, score, idgrille, num_ligne, num_colonne, idjoueur) "
+                "VALUES (NOW(), 'En cours', 0, %s, %s, %s, %s) RETURNING idpartie",
                 (id_grille, 0, 0, id_joueur)
             )
             id_partie = cursor.fetchone()[0]
-            logger.debug(f"Partie créée: id_partie={id_partie}")
+            print("[DEBUG MODEL] Partie créée: id_partie=", id_partie)
 
             connexion.commit()
             return id_partie
     except Exception as e:
-        logger.error(f"Erreur création partie : {str(e)}", exc_info=True)
+        print("[DEBUG MODEL] Erreur création partie:", str(e))
         connexion.rollback()
         raise
 
