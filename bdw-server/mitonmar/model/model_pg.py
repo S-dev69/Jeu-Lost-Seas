@@ -289,21 +289,59 @@ def get_parties_en_cours(connexion, id_joueur):
 
 
 
-def get_grille_by_partie(connexion, id_partie):
-    query = """
-    SELECT g.idGrille, g.num_ligne, g.num_colonne, c.idT AS idc
-    FROM Grille g
-    LEFT JOIN Contient c ON g.idGrille = c.idGrille 
-        AND g.num_ligne = c.num_ligne 
-        AND g.num_colonne = c.num_colonne
-    WHERE g.idGrille = %s
-    """
-    result = execute_select_query(connexion, query, (id_partie,))
-    if result:
-        taille = max(max(r['num_ligne'], r['num_colonne']) for r in result) + 1
-        for r in result:
-            r['taille'] = taille
-    return result
+def get_grille_by_partie(connexion, id_grille):
+    print("[DEBUG MODEL] Chargement grille pour id_grille:", id_grille)
+    try:
+        with connexion.cursor() as cursor:
+            # Trouver la taille en comptant les lignes ou colonnes distinctes
+            cursor.execute(
+                "SELECT MAX(num_ligne) + 1 AS taille FROM Grille WHERE idgrille = %s",
+                (id_grille,)
+            )
+            result = cursor.fetchone()
+            if not result or result[0] is None:
+                print("[DEBUG MODEL] Grille non trouvée pour id_grille:", id_grille)
+                return []
+            taille = result[0]
+            print("[DEBUG MODEL] Taille calculée de la grille:", taille)
+            
+            # Créer une grille complète
+            grille = []
+            for i in range(taille):
+                for j in range(taille):
+                    cursor.execute(
+                        """
+                        SELECT g.idgrille, g.num_ligne, g.num_colonne, c.idT AS idc
+                        FROM Grille g
+                        LEFT JOIN Contient c ON g.idgrille = c.idgrille 
+                            AND g.num_ligne = c.num_ligne 
+                            AND g.num_colonne = c.num_colonne
+                        WHERE g.idgrille = %s AND g.num_ligne = %s AND g.num_colonne = %s
+                        """,
+                        (id_grille, i, j)
+                    )
+                    result = cursor.fetchone()
+                    if result:
+                        grille.append({
+                            'idgrille': result[0],
+                            'num_ligne': result[1],
+                            'num_colonne': result[2],
+                            'idc': result[3],
+                            'taille': taille
+                        })
+                    else:
+                        grille.append({
+                            'idgrille': id_grille,
+                            'num_ligne': i,
+                            'num_colonne': j,
+                            'idc': None,
+                            'taille': taille
+                        })
+            print("[DEBUG MODEL] Grille retournée:", grille)
+            return grille
+    except Exception as e:
+        print("[DEBUG MODEL] Erreur chargement grille:", str(e))
+        raise
 
 def get_pioche_by_partie(connexion, id_partie):
     query = """

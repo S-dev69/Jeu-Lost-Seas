@@ -24,10 +24,15 @@
                 {% for i in range(taille) %}
                     <tr>
                         {% for j in range(taille) %}
-                            {% set cellule = REQUEST_VARS.grille | selectattr("num_ligne", "equalto", i) | selectattr("num_colonne", "equalto", j) | first %}
-                            <td>
-                                {% if cellule and cellule.idc %}
-                                    Tuile #{{ cellule.idc }}
+                            {% set cellule = (REQUEST_VARS.grille | selectattr("num_ligne", "equalto", i) | selectattr("num_colonne", "equalto", j) | list) %}
+                            <td style="text-align: center; vertical-align: middle; width: 60px; height: 60px;">
+                                {% if cellule %}
+                                    {% set cellule = cellule[0] %}
+                                    {% if cellule.image %}
+                                        <img src="{{ url_for(cellule.image) }}" alt="Tuile {{ cellule.idc }}" style="max-width: 50px; max-height: 50px;">
+                                    {% else %}
+                                        Vide
+                                    {% endif %}
                                 {% else %}
                                     Vide
                                 {% endif %}

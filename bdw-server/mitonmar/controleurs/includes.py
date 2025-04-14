@@ -40,3 +40,4 @@ def redirect(url):
     }
     print(f"[DEBUG] Redirection vers: {url}")
     return RESPONSE
+

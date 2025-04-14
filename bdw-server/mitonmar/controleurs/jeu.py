@@ -1,5 +1,5 @@
 from model.model_pg import get_partie, get_grille_by_partie
-from controleurs.includes import add_message
+from controleurs.includes import add_message, get_static_path
 
 print("[DEBUG] Début exécution jeu.py")
 
@@ -42,7 +42,35 @@ try:
                     try:
                         print("[DEBUG] Chargement grille idgrille:", partie['idgrille'])
                         grille = get_grille_by_partie(SESSION['CONNEXION'], partie['idgrille'])
-                        print("[DEBUG] Grille:", grille)
+                        print("[DEBUG] Grille brute:", grille)
+                        # Vérifier la grille
+                        if grille:
+                            taille = grille[0]['taille']
+                            expected_cells = taille * taille
+                            actual_cells = len(grille)
+                            print("[DEBUG] Taille grille:", taille, "Cellules attendues:", expected_cells, "Cellules reçues:", actual_cells)
+                            if actual_cells != expected_cells:
+                                print("[DEBUG] Grille incomplète pour idgrille:", partie['idgrille'])
+                        else:
+                            print("[DEBUG] Grille vide pour idgrille:", partie['idgrille'])
+                        # Ajouter le chemin de l'image
+                        for cellule in grille:
+                            if cellule['idc'] is not None:
+                                id_tuile = cellule['idc']
+                                if 1 <= id_tuile <= 63:
+                                    filename = f"tj{id_tuile:02d}.png"
+                                elif 101 <= id_tuile <= 164:
+                                    filename = f"tc{id_tuile:03d}.png"
+                                else:
+                                    filename = None
+                                    print("[DEBUG] idc invalide:", id_tuile)
+                                cellule['image'] = get_static_path(filename) if filename else None
+                            else:
+                                cellule['image'] = None
+                            print("[DEBUG] Chemin image cellule [ligne={},col={}]: {}".format(
+                                cellule['num_ligne'], cellule['num_colonne'], cellule['image']
+                            ))
+                        print("[DEBUG] Grille avec images:", grille)
                         REQUEST_VARS['grille'] = grille
                     except Exception as e:
                         print("[DEBUG] Erreur grille:", str(e))
