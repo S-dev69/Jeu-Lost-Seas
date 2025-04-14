@@ -4,15 +4,41 @@
 <div class="container">
     <h2>Page de jeu</h2>
 
-    {% if 'message' in REQUEST_VARS %}
-        <div class="alert alert-{{ REQUEST_VARS.message.type }}">{{ REQUEST_VARS.message.contenu }}</div>
+    {% if SESSION['MESSAGES'] %}
+        {% for message in SESSION['MESSAGES'] %}
+            <div class="alert alert-{{ message.type }}">{{ message.contenu }}</div>
+        {% endfor %}
+        {% set _ = SESSION.__setitem__('MESSAGES', []) %}
     {% endif %}
 
-    {% if 'partie' in REQUEST_VARS %}
+    {% if REQUEST_VARS.partie %}
         <h3>Partie #{{ REQUEST_VARS.partie.idpartie }}</h3>
         <p>Joueur : {{ SESSION['JOUEUR'].pseudo }}</p>
         <p>État : {{ REQUEST_VARS.partie.etat }}</p>
         <p>Score : {{ REQUEST_VARS.partie.score }}</p>
+
+        {% if REQUEST_VARS.grille %}
+            <h4>Grille</h4>
+            <table class="table table-bordered">
+                {% set taille = REQUEST_VARS.grille[0].taille %}
+                {% for i in range(taille) %}
+                    <tr>
+                        {% for j in range(taille) %}
+                            {% set cellule = REQUEST_VARS.grille | selectattr("num_ligne", "equalto", i) | selectattr("num_colonne", "equalto", j) | first %}
+                            <td>
+                                {% if cellule and cellule.idc %}
+                                    Tuile #{{ cellule.idc }}
+                                {% else %}
+                                    Vide
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="alert alert-warning">Aucune grille chargée.</p>
+        {% endif %}
     {% else %}
         <p class="alert alert-danger">Erreur : aucune partie chargée.</p>
         <p>Vérifiez que la partie a été créée ou sélectionnée.</p>

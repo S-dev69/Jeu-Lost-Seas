@@ -1,37 +1,61 @@
-from model.model_pg import execute_select_query, get_partie
-import logging
+from model.model_pg import get_partie, get_grille_by_partie
+from controleurs.includes import add_message
 
-logging.basicConfig(level=logging.DEBUG)
-logger = logging.getLogger(__name__)
+print("[DEBUG] Début exécution jeu.py")
 
-def c_jeu(GET, POST, SESSION, REQUEST_VARS):
-    logger.debug("Entrée dans c_jeu")
-    logger.debug(f"GET: {GET}")
-    logger.debug(f"SESSION: {SESSION}")
-
+# 1. Vérification joueur
+try:
+    print("[DEBUG] SESSION initiale:", SESSION)
     if 'JOUEUR' not in SESSION or SESSION['JOUEUR'] is None:
-        logger.warning("Aucun joueur sélectionné, redirection vers /")
+        print("[DEBUG] Aucun joueur, redirection vers /")
         REQUEST_VARS['redirect'] = "/"
-        REQUEST_VARS['message'] = {'type': 'error', 'contenu': 'Aucun joueur sélectionné.'}
-        return 'accueil.html'
+        add_message(SESSION, "danger", "Aucun joueur sélectionné.")
+        REQUEST_VARS['partie'] = None
+        REQUEST_VARS['grille'] = None
+    else:
+        # 2. Vérification partie
+        id_partie = SESSION.get('current_partie')
+        print("[DEBUG] id_partie:", id_partie)
 
-    id_partie = SESSION.get('current_partie')
-    logger.debug(f"id_partie: {id_partie}")
+        if id_partie is None:
+            print("[DEBUG] Aucune partie sélectionnée")
+            add_message(SESSION, "danger", "Aucune partie sélectionnée.")
+            REQUEST_VARS['redirect'] = "/parties"
+            REQUEST_VARS['partie'] = None
+            REQUEST_VARS['grille'] = None
+        else:
+            # 3. Chargement partie
+            try:
+                partie = get_partie(SESSION['CONNEXION'], id_partie)
+                print("[DEBUG] Partie:", partie)
+                if not partie:
+                    print("[DEBUG] Partie introuvable:", id_partie)
+                    SESSION['current_partie'] = None
+                    add_message(SESSION, "danger", f"Partie #{id_partie} introuvable.")
+                    REQUEST_VARS['redirect'] = "/parties"
+                    REQUEST_VARS['partie'] = None
+                    REQUEST_VARS['grille'] = None
+                else:
+                    REQUEST_VARS['partie'] = partie
+                    # 4. Chargement grille
+                    try:
+                        grille = get_grille_by_partie(SESSION['CONNEXION'], partie['idgrille'])
+                        print("[DEBUG] Grille:", grille)
+                        REQUEST_VARS['grille'] = grille
+                    except Exception as e:
+                        print("[DEBUG] Erreur grille:", str(e))
+                        add_message(SESSION, "danger", f"Erreur grille: {str(e)}")
+                        REQUEST_VARS['grille'] = None
+            except Exception as e:
+                print("[DEBUG] Erreur partie:", str(e))
+                add_message(SESSION, "danger", f"Erreur partie: {str(e)}")
+                REQUEST_VARS['partie'] = None
+                REQUEST_VARS['grille'] = None
 
-    if id_partie is None:
-        logger.warning("Aucune partie sélectionnée")
-        REQUEST_VARS['message'] = {'type': 'error', 'contenu': 'Aucune partie sélectionnée.'}
-        return 'parties.html'
+except Exception as e:
+    print("[DEBUG] Erreur globale:", str(e))
+    add_message(SESSION, "danger", f"Erreur: {str(e)}")
+    REQUEST_VARS['partie'] = None
+    REQUEST_VARS['grille'] = None
 
-    partie = get_partie(SESSION['CONNEXION'], id_partie)
-    logger.debug(f"Partie: {partie}")
-
-    if not partie:
-        logger.error(f"Partie {id_partie} introuvable")
-        SESSION['current_partie'] = None
-        REQUEST_VARS['message'] = {'type': 'error', 'contenu': f'Partie #{id_partie} introuvable.'}
-        return 'parties.html'
-
-    REQUEST_VARS['partie'] = partie
-    logger.debug("Rendu de jeu.html")
-    return 'jeu.html'
+print("[DEBUG] Fin exécution jeu.py")

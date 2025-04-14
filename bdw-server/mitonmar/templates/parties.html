@@ -4,6 +4,13 @@
 <div class="container">
     <h2>Gestion des parties</h2>
 
+    {% if SESSION['MESSAGES'] %}
+        {% for message in SESSION['MESSAGES'] %}
+            <div class="alert alert-{{ message.type }}">{{ message.contenu }}</div>
+        {% endfor %}
+        {% set _ = SESSION.__setitem__('MESSAGES', []) %}
+    {% endif %}
+
     {% if not SESSION['JOUEUR'] %}
         <p class="error">Aucun joueur sélectionné. Veuillez sélectionner un joueur sur la <a href="/">page d'accueil</a>.</p>
     {% else %}
@@ -28,7 +35,7 @@
         </form>
 
         <h3 class="mt-5">Reprendre une partie en cours</h3>
-        {% if parties_en_cours %}
+        {% if REQUEST_VARS.parties_en_cours %}
             <table class="table table-striped">
                 <thead>
                     <tr>
@@ -39,14 +46,14 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for partie in parties_en_cours %}
+                    {% for partie in REQUEST_VARS.parties_en_cours %}
                     <tr>
-                        <td>{{ partie.idPartie }}</td>
+                        <td>{{ partie.idpartie }}</td>
                         <td>{{ partie.score }}</td>
                         <td>{{ partie.etat }}</td>
                         <td>
                             <form method="POST" action="/parties">
-                                <input type="hidden" name="idPartie" value="{{ partie.idPartie }}">
+                                <input type="hidden" name="idPartie" value="{{ partie.idpartie }}">
                                 <button type="submit" class="btn btn-info">Reprendre</button>
                             </form>
                         </td>
@@ -58,7 +65,5 @@
             <p>Aucune partie en cours pour {{ SESSION['JOUEUR'].pseudo }}.</p>
         {% endif %}
     {% endif %}
-
-    {% include 'message.html' %}
 </div>
 {% endblock %}
