@@ -5,7 +5,7 @@
     <h2>Page de jeu</h2>
 
     {% if 'message' in REQUEST_VARS %}
-        <div class="alert-{{ REQUEST_VARS.message.type }}">{{ REQUEST_VARS.message.contenu }}</div>
+        <div class="alert alert-{{ REQUEST_VARS.message.type }}">{{ REQUEST_VARS.message.contenu }}</div>
     {% endif %}
 
     {% if 'partie' in REQUEST_VARS %}
@@ -13,12 +13,10 @@
         <p>Joueur : {{ SESSION['JOUEUR'].pseudo }}</p>
         <p>État : {{ REQUEST_VARS.partie.etat }}</p>
         <p>Score : {{ REQUEST_VARS.partie.score }}</p>
-        <p>Difficulté : {{ REQUEST_VARS.partie.difficulte }}</p>
-        <p>Taille de la grille : {{ REQUEST_VARS.partie.taillegrille }}x{{ REQUEST_VARS.partie.taillegrille }}</p>
-        <p>(Grille et pioche non chargées pour ce test)</p>
     {% else %}
-        <p class="alert-error">Erreur : aucune partie chargée.</p>
-        <a href="/parties" class="btn-creer">Retour aux parties</a>
+        <p class="alert alert-danger">Erreur : aucune partie chargée.</p>
+        <p>Vérifiez que la partie a été créée ou sélectionnée.</p>
+        <a href="/parties" class="btn btn-primary">Retour aux parties</a>
     {% endif %}
 </div>
 {% endblock %}
