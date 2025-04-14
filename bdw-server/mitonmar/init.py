@@ -12,4 +12,5 @@ SESSION['HISTORIQUE'] = dict()
 SESSION['CURRENT_YEAR'] = datetime.now().year
 SESSION['JOUEUR'] = None
 SESSION['current_partie'] = None
+SESSION['CLASSEMENT'] = None  # Nouvelle variable pour le classement choisi
 logger.debug(f"SESSION initialisée: {SESSION}")

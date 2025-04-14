@@ -1,75 +1,79 @@
 {% extends "base.html" %}
 
 {% block main_content %}
+<style>
+    .wide-table {
+        width: 100%;
+        max-width: 1200px; /* Ajuster pour un tableau plus large */
+        margin: 0 auto;
+    }
+    .wide-table th, .wide-table td {
+        padding: 12px; /* Plus d'espace dans les cellules */
+        text-align: left;
+    }
+    .wide-table th {
+        background-color: #f8f9fa; /* Fond léger pour les en-têtes */
+    }
+</style>
+
 <div class="container">
-    <h2>Statistiques {% if SESSION['JOUEUR'] %}de {{ SESSION['JOUEUR'].pseudo }}{% else %}globales{% endif %}</h2>
+    <h2>Page des Classements</h2>
 
     {% if 'message' in REQUEST_VARS %}
         <div class="alert alert-{{ REQUEST_VARS.message.type }}">{{ REQUEST_VARS.message.contenu }}</div>
     {% endif %}
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Métrique</th>
-                <th>Valeur</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Nombre moyen de parties par joueur</td>
-                <td>{{ avg_parties_joueur }}</td>
-            </tr>
-            <tr>
-                <td>Joueur avec le score maximum</td>
-                <td>
-                    {% if max_score_joueur.pseudo != 'Aucun' %}
-                        {{ max_score_joueur.pseudo }} ({{ max_score_joueur.score }})
-                    {% else %}
-                        Aucun
-                    {% endif %}
-                </td>
-            </tr>
-            <tr>
-                <td>Joueur avec le score minimum</td>
-                <td>
-                    {% if min_score_joueur.pseudo != 'Aucun' %}
-                        {{ min_score_joueur.pseudo }} ({{ min_score_joueur.score }})
-                    {% else %}
-                        Aucun
-                    {% endif %}
-                </td>
-            </tr>
-            <tr>
-                <td>Parties sans contraintes validées</td>
-                <td>
-                    {% if joueurs_sans_contraintes %}
-                        <ul>
-                        {% for item in joueurs_sans_contraintes %}
-                            <li>{{ item.pseudo }} : Partie #{{ item.idPartie }}</li>
-                        {% endfor %}
-                        </ul>
-                    {% else %}
-                        Aucune
-                    {% endif %}
-                </td>
-            </tr>
-            <tr>
-                <td>Score moyen par difficulté</td>
-                <td>
-                    {% if avg_score_par_difficulte %}
-                        <ul>
-                        {% for diff in avg_score_par_difficulte %}
-                            <li>{{ diff.niveau }} : {{ diff.avg_score|round(2) }}</li>
-                        {% endfor %}
-                        </ul>
-                    {% else %}
-                        Aucun
-                    {% endif %}
-                </td>
-            </tr>
-        </tbody>
-    </table>
+    {% if REQUEST_VARS.selection_message %}
+        <div class="alert alert-info">{{ REQUEST_VARS.selection_message }}</div>
+    {% endif %}
+
+    <!-- Liste des classements -->
+    <h3>Choisir un classement</h3>
+    <form method="GET" action="/classements">
+        <select name="idCl" onchange="this.form.submit()" required>
+            <option value="" disabled selected>Sélectionner un classement</option>
+            {% for classement in REQUEST_VARS.classements %}
+                <option value="{{ classement.idcl }}"
+                        {% if REQUEST_VARS.classement_selected and REQUEST_VARS.classement_selected.idcl == classement.idcl %}selected{% endif %}>
+                    {{ classement.nom }} (Taille: {{ classement.taille_grille_associee }}, Niveau: {{ classement.niveau }})
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    <!-- Détails du classement sélectionné -->
+    {% if REQUEST_VARS.classement_selected %}
+        <h3>Détails du classement : {{ REQUEST_VARS.classement_selected.nom }}</h3>
+        <table class="table table-striped wide-table">
+            <thead>
+                <tr>
+                    <th>Rang</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Pseudo</th>
+                    <th>Score</th>
+                    <th>Date de la partie</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for joueur in REQUEST_VARS.joueurs_classement %}
+                    <tr {% if joueur.is_current %}class="table-primary"{% endif %}>
+                        <td>{{ joueur.rang }}</td>
+                        <td>{{ joueur.nom }}</td>
+                        <td>{{ joueur.prenom }}</td>
+                        <td>{{ joueur.pseudo }}</td>
+                        <td>{{ joueur.score }}</td>
+                        <td>{{ joueur.date_fin }}</td>
+                    </tr>
+                {% endfor %}
+                {% if not REQUEST_VARS.joueurs_classement %}
+                    <tr>
+                        <td colspan="6" style="text-align: center;">Aucun joueur dans ce classement.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    {% endif %}
 </div>
 {% include 'message.html' %}
 {% endblock %}

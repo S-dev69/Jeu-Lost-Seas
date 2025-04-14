@@ -141,29 +141,69 @@ def get_all_classements(connexion):
     FROM Classement
     ORDER BY nom
     """
-    return execute_select_query(connexion, query)
+    try:
+        result = execute_select_query(connexion, query)
+        logger.debug(f"[DEBUG] get_all_classements: {len(result)} classements récupérés: {result}")
+        return result
+    except Exception as e:
+        logger.error(f"[ERROR] get_all_classements failed: {str(e)}")
+        return []
 
 def get_classement_details(connexion, id_classement):
     """Récupère les détails d'un classement spécifique"""
     query = """
-    SELECT nom, taille_grille_associee, niveau, date_Creation, date_mise_a_jour
+    SELECT idCl, nom, taille_grille_associee, niveau, date_Creation, date_mise_a_jour
     FROM Classement
     WHERE idCl = %s
     """
-    result = execute_select_query(connexion, query, (id_classement,))
-    return result[0] if result else None
+    try:
+        result = execute_select_query(connexion, query, (id_classement,))
+        return result[0] if result else None
+    except Exception as e:
+        logger.error(f"Erreur get_classement_details: {str(e)}")
+        return None
 
 def get_joueurs_by_classement(connexion, id_classement):
-    """Récupère les joueurs d'un classement avec leurs scores"""
+    """
+    Récupère les joueurs associés à un classement spécifique avec leur rang, score et date.
+    """
     query = """
-    SELECT j.nom, j.prenom, j.pseudo, p.score, p.date_fin
+    SELECT 
+        j.idJoueur,
+        j.nom, 
+        j.prenom, 
+        j.pseudo, 
+        p.score, 
+        p.date_Debut AS date_fin,
+        RANK() OVER (ORDER BY p.score DESC, p.date_Debut ASC) AS rang
     FROM Partie p
     JOIN Joueur j ON p.idJoueur = j.idJoueur
-    WHERE p.idClassement = %s
-    ORDER BY p.score DESC, p.date_fin ASC
+    JOIN Classement c ON c.taille_grille_associee = p.n AND c.niveau = p.difficulte
+    WHERE p.etat = 'Terminée' AND c.idCl = %s
+    ORDER BY p.score DESC, p.date_Debut ASC
     """
-    return execute_select_query(connexion, query, (id_classement,))
-
+    try:
+        result = execute_select_query(connexion, query, (id_classement,))
+        logger.debug(f"[DEBUG] get_joueurs_by_classement idCl={id_classement}: {len(result)} joueurs récupérés: {result}")
+        return result
+    except Exception as e:
+        logger.error(f"Erreur get_joueurs_by_classement idCl={id_classement}: {str(e)}")
+        return []
+    
+def get_classements_summary(connexion):
+    """Récupère une liste de classements avec nom, taille de grille et niveau."""
+    query = """
+    SELECT idCl, nom, taille_grille_associee, niveau
+    FROM Classement
+    ORDER BY nom
+    """
+    try:
+        result = execute_select_query(connexion, query)
+        logger.debug(f"[DEBUG] get_classements_summary: {len(result)} classements récupérés")
+        return result
+    except Exception as e:
+        logger.error(f"Erreur get_classements_summary: {str(e)}")
+        return []
 # Fonctions pour la page des statistiques
 def get_avg_parties_par_joueur(connexion):
     """Calcule le nombre moyen de parties par joueur"""
