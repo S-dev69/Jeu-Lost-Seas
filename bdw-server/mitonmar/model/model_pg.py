@@ -288,12 +288,11 @@ def get_parties_en_cours(connexion, id_joueur):
     return execute_select_query(connexion, query, (id_joueur,))
 
 
-
 def get_grille_by_partie(connexion, id_grille):
     print("[DEBUG MODEL] Chargement grille pour id_grille:", id_grille)
     try:
         with connexion.cursor() as cursor:
-            # Trouver la taille en comptant les lignes ou colonnes distinctes
+            # Trouver la taille
             cursor.execute(
                 "SELECT MAX(num_ligne) + 1 AS taille FROM Grille WHERE idgrille = %s",
                 (id_grille,)
@@ -321,22 +320,21 @@ def get_grille_by_partie(connexion, id_grille):
                         (id_grille, i, j)
                     )
                     result = cursor.fetchone()
+                    cellule = {
+                        'idgrille': id_grille,
+                        'num_ligne': i,
+                        'num_colonne': j,
+                        'idc': None,
+                        'taille': taille
+                    }
                     if result:
-                        grille.append({
+                        cellule.update({
                             'idgrille': result[0],
                             'num_ligne': result[1],
                             'num_colonne': result[2],
-                            'idc': result[3],
-                            'taille': taille
+                            'idc': result[3]
                         })
-                    else:
-                        grille.append({
-                            'idgrille': id_grille,
-                            'num_ligne': i,
-                            'num_colonne': j,
-                            'idc': None,
-                            'taille': taille
-                        })
+                    grille.append(cellule)
             print("[DEBUG MODEL] Grille retournée:", grille)
             return grille
     except Exception as e:
@@ -441,7 +439,7 @@ def get_partie(connexion, id_partie):
         return None
 
 def create_partie(connexion, id_joueur, difficulte, taille_grille, niveau_contraintes):
-    print("[DEBUG MODEL] Entrée dans create_partie: id_joueur=", id_joueur, "difficulte=", difficulte, "taille_grille=", taille_grille)
+    print("[DEBUG MODEL] Entrée dans create_partie: id_joueur=", id_joueur, "difficulte=", difficulte, "taille_grille=", taille_grille, "niveau_contraintes=", niveau_contraintes)
     try:
         with connexion.cursor() as cursor:
             # Générer un idGrille
@@ -450,17 +448,74 @@ def create_partie(connexion, id_joueur, difficulte, taille_grille, niveau_contra
             id_grille = (max_id + 1) if max_id is not None else 1
             print("[DEBUG MODEL] idGrille généré:", id_grille)
 
-            # Insérer dans Grille
-            cursor.execute(
-                "INSERT INTO Grille (idgrille, num_ligne, num_colonne) VALUES (%s, %s, %s)",
-                (id_grille, 0, 0)
-            )
+            # Insérer toutes les cases dans Grille
+            for i in range(taille_grille):
+                for j in range(taille_grille):
+                    cursor.execute(
+                        "INSERT INTO Grille (idgrille, num_ligne, num_colonne) VALUES (%s, %s, %s)",
+                        (id_grille, i, j)
+                    )
             print("[DEBUG MODEL] Grille insérée: idGrille=", id_grille)
 
-            # Insérer dans Partie
+            # Récupérer les tuiles contraintes
             cursor.execute(
-                "INSERT INTO Partie (date_debut, etat, score, idgrille, num_ligne, num_colonne, idjoueur) "
-                "VALUES (NOW(), 'En cours', 0, %s, %s, %s, %s) RETURNING idpartie",
+                "SELECT idT FROM Tuile WHERE typeT = 'contrainte' AND idT BETWEEN 101 AND 164"
+            )
+            tuiles_contraintes = [row[0] for row in cursor.fetchall()]
+            if len(tuiles_contraintes) < 2 * taille_grille - 1:
+                print("[DEBUG MODEL] Pas assez de tuiles contraintes:", len(tuiles_contraintes))
+                raise ValueError("Nombre insuffisant de tuiles contraintes")
+            print("[DEBUG MODEL] Tuiles contraintes disponibles:", tuiles_contraintes)
+
+            # Supprimer toute tuile dans ligne 0 et colonne 0
+            cursor.execute(
+                """
+                DELETE FROM Contient
+                WHERE idgrille = %s AND (num_ligne = 0 OR num_colonne = 0)
+                """,
+                (id_grille,)
+            )
+            print("[DEBUG MODEL] Tuiles supprimées de ligne 0 et colonne 0")
+
+            # Placer les tuiles contraintes
+            random.shuffle(tuiles_contraintes)
+            positions_contraintes = [(0, j) for j in range(taille_grille)] + [(i, 0) for i in range(1, taille_grille)]
+            for idx, (i, j) in enumerate(positions_contraintes):
+                id_tuile = tuiles_contraintes[idx % len(tuiles_contraintes)]  # Réutiliser si manque de tuiles
+                cursor.execute(
+                    """
+                    INSERT INTO Contient (idgrille, num_ligne, num_colonne, idT)
+                    VALUES (%s, %s, %s, %s)
+                    ON CONFLICT DO NOTHING
+                    """,
+                    (id_grille, i, j, id_tuile)
+                )
+                print("[DEBUG MODEL] Tuile contrainte placée: idT=", id_tuile, "à position", (i, j))
+
+            # Placer des tuiles jeu ailleurs (ex. Facile)
+            if difficulte == 'Facile':
+                cursor.execute(
+                    "SELECT idT FROM Tuile WHERE typeT = 'jeu' AND idT BETWEEN 1 AND 63"
+                )
+                tuiles_jeu = [row[0] for row in cursor.fetchall()]
+                random.shuffle(tuiles_jeu)
+                i, j = random.randint(1, taille_grille-1), random.randint(1, taille_grille-1)
+                cursor.execute(
+                    """
+                    INSERT INTO Contient (idgrille, num_ligne, num_colonne, idT)
+                    VALUES (%s, %s, %s, %s)
+                    ON CONFLICT DO NOTHING
+                    """,
+                    (id_grille, i, j, tuiles_jeu[0])
+                )
+                print("[DEBUG MODEL] Tuile jeu placée: idT=", tuiles_jeu[0], "à position", (i, j))
+
+            # Insérer la partie
+            cursor.execute(
+                """
+                INSERT INTO Partie (date_debut, etat, score, idgrille, num_ligne, num_colonne, idjoueur)
+                VALUES (NOW(), 'En cours', 0, %s, %s, %s, %s) RETURNING idpartie
+                """,
                 (id_grille, 0, 0, id_joueur)
             )
             id_partie = cursor.fetchone()[0]
@@ -526,3 +581,64 @@ def create_pioche(connexion, id_partie, taille):
         connexion.rollback()
         raise e
 
+def corriger_contraintes_partie(connexion, id_partie):
+    print("[DEBUG MODEL] Correction contraintes pour id_partie:", id_partie)
+    try:
+        with connexion.cursor() as cursor:
+            # Récupérer idGrille
+            cursor.execute("SELECT idgrille FROM Partie WHERE idpartie = %s", (id_partie,))
+            id_grille = cursor.fetchone()
+            if not id_grille:
+                print("[DEBUG MODEL] Partie non trouvée:", id_partie)
+                return False
+            id_grille = id_grille[0]
+
+            # Trouver la taille
+            cursor.execute("SELECT MAX(num_ligne) + 1 FROM Grille WHERE idgrille = %s", (id_grille,))
+            taille = cursor.fetchone()[0]
+            if not taille:
+                print("[DEBUG MODEL] Grille non trouvée pour id_grille:", id_grille)
+                return False
+            print("[DEBUG MODEL] Taille grille:", taille)
+
+            # Récupérer tuiles contraintes
+            cursor.execute("SELECT idT FROM Tuile WHERE typeT = 'contrainte' AND idT BETWEEN 101 AND 164")
+            tuiles_contraintes = [row[0] for row in cursor.fetchall()]
+            if not tuiles_contraintes:
+                print("[DEBUG MODEL] Aucune tuile contrainte disponible")
+                return False
+            random.shuffle(tuiles_contraintes)
+            print("[DEBUG MODEL] Tuiles contraintes:", tuiles_contraintes)
+
+            # Supprimer tuiles incorrectes dans ligne 0/colonne 0
+            cursor.execute(
+                """
+                DELETE FROM Contient
+                WHERE idgrille = %s AND (num_ligne = 0 OR num_colonne = 0)
+                AND (idT IS NULL OR idT NOT BETWEEN 101 AND 164)
+                """,
+                (id_grille,)
+            )
+            print("[DEBUG MODEL] Tuiles incorrectes supprimées")
+
+            # Insérer tuiles contraintes
+            positions_contraintes = [(0, j) for j in range(taille)] + [(i, 0) for i in range(1, taille)]
+            for idx, (i, j) in enumerate(positions_contraintes):
+                id_tuile = tuiles_contraintes[idx % len(tuiles_contraintes)]
+                cursor.execute(
+                    """
+                    INSERT INTO Contient (idgrille, num_ligne, num_colonne, idT)
+                    VALUES (%s, %s, %s, %s)
+                    ON CONFLICT (idgrille, num_ligne, num_colonne) DO UPDATE
+                    SET idT = EXCLUDED.idT
+                    """,
+                    (id_grille, i, j, id_tuile)
+                )
+                print("[DEBUG MODEL] Tuile contrainte placée: idT=", id_tuile, "à", (i, j))
+
+            connexion.commit()
+            return True
+    except Exception as e:
+        print("[DEBUG MODEL] Erreur correction contraintes:", str(e))
+        connexion.rollback()
+        return False

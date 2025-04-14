@@ -1,4 +1,4 @@
-from model.model_pg import get_partie, get_grille_by_partie
+from model.model_pg import get_partie, get_grille_by_partie, corriger_contraintes_partie
 from controleurs.includes import add_message, get_static_path
 
 print("[DEBUG] Début exécution jeu.py")
@@ -38,7 +38,16 @@ try:
                     REQUEST_VARS['grille'] = None
                 else:
                     REQUEST_VARS['partie'] = partie
-                    # 4. Chargement grille
+                    # 4. Corriger les contraintes
+                    try:
+                        print("[DEBUG] Correction contraintes pour id_partie:", id_partie)
+                        if not corriger_contraintes_partie(SESSION['CONNEXION'], id_partie):
+                            print("[DEBUG] Échec correction contraintes")
+                            add_message(SESSION, "warning", "Impossible de corriger les contraintes de la grille.")
+                    except Exception as e:
+                        print("[DEBUG] Erreur correction contraintes:", str(e))
+                        add_message(SESSION, "danger", f"Erreur correction: {str(e)}")
+                    # 5. Chargement grille
                     try:
                         print("[DEBUG] Chargement grille idgrille:", partie['idgrille'])
                         grille = get_grille_by_partie(SESSION['CONNEXION'], partie['idgrille'])
@@ -51,6 +60,12 @@ try:
                             print("[DEBUG] Taille grille:", taille, "Cellules attendues:", expected_cells, "Cellules reçues:", actual_cells)
                             if actual_cells != expected_cells:
                                 print("[DEBUG] Grille incomplète pour idgrille:", partie['idgrille'])
+                            # Vérifier les tuiles contraintes
+                            contraintes_positions = [(0, j) for j in range(taille)] + [(i, 0) for i in range(1, taille)]
+                            for cellule in grille:
+                                pos = (cellule['num_ligne'], cellule['num_colonne'])
+                                if pos in contraintes_positions and cellule['idc'] is None:
+                                    print("[DEBUG] Aucune tuile à position contrainte [ligne={},col={}]".format(*pos))
                         else:
                             print("[DEBUG] Grille vide pour idgrille:", partie['idgrille'])
                         # Ajouter le chemin de l'image
