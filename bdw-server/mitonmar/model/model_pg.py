@@ -261,7 +261,7 @@ def get_avg_score_par_difficulte(connexion):
         logger.error(f"Colonne introuvable dans la table Partie: {str(e)}")
         return []
 
-# Fonctions pour la gestion des parties
+#partie
 def create_partie(connexion, id_joueur, difficulte, taille_grille):
     print("[DEBUG MODEL] Entrée dans create_partie: id_joueur=", id_joueur, "difficulte=", difficulte, "taille_grille=", taille_grille)
     try:
@@ -354,7 +354,16 @@ def create_partie(connexion, id_joueur, difficulte, taille_grille):
         print("[DEBUG MODEL] Erreur création partie:", str(e))
         connexion.rollback()
         raise
-    
+
+def get_parties_en_cours(connexion, id_joueur):
+    query = """
+        SELECT p.idPartie, p.score, p.etat
+        FROM Partie p
+        WHERE p.idJoueur = %s AND p.etat = 'En cours'
+    """
+    return execute_select_query(connexion, query, (id_joueur,))
+
+#jeu  
 def create_grille(connexion, id_grille, taille, difficulte):
     try:
         grille_query = """
@@ -393,14 +402,18 @@ def create_pioche(connexion, id_partie, taille):
             tuiles_jeu = [row[0] for row in cursor.fetchall()]
             print("[DEBUG MODEL] Tuiles de jeu récupérées:", len(tuiles_jeu))
 
-            # Insérer chaque tuile dans A_Pioche avec l'idP généré
-            for tuile_id in tuiles_jeu:
+            # Sélectionner aléatoirement 5 tuiles
+            tuiles_selectionnees = random.sample(tuiles_jeu, 5)
+            print("[DEBUG MODEL] Tuiles sélectionnées aléatoirement:", tuiles_selectionnees)
+
+            # Insérer chaque tuile sélectionnée dans A_Pioche avec l'idP généré
+            for tuile_id in tuiles_selectionnees:
                 cursor.execute(
                     """
                     INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte)
                     VALUES (%s, %s, %s)
                     """,
-                    (id_pioche, tuile_id, taille * 2)
+                    (id_pioche, tuile_id, 1)  # Chaque tuile a une quantité de 1
                 )
                 print("[DEBUG MODEL] Tuile insérée dans A_Pioche: idP=", id_pioche, "idT=", tuile_id)
 
@@ -485,14 +498,6 @@ def corriger_contraintes_partie(connexion, id_partie):
         connexion.rollback()
         return False
 
-def get_parties_en_cours(connexion, id_joueur):
-    query = """
-        SELECT p.idPartie, p.score, p.etat
-        FROM Partie p
-        WHERE p.idJoueur = %s AND p.etat = 'En cours'
-    """
-    return execute_select_query(connexion, query, (id_joueur,))
-
 def get_grille_by_partie(connexion, id_grille):
     print("[DEBUG MODEL] Chargement grille pour id_grille:", id_grille)
     try:
@@ -520,12 +525,10 @@ def get_grille_by_partie(connexion, id_grille):
             )
             tuiles = cursor.fetchall()
 
-            # Construire la grille
+            # Construire la grille complète (y compris les contraintes)
             grille = []
-            for i in range(taille):
-                for j in range(taille):
-                    # Calculer dimension pour la position (i,j)
-                    dimension_idx = (i * taille + j) + taille  # Décalage pour éviter les contraintes
+            for i in range(taille + 1):  # Inclure ligne 0 pour contraintes
+                for j in range(taille + 1):  # Inclure colonne 0 pour contraintes
                     cellule = {
                         'idgrille': id_grille,
                         'num_ligne': i,
@@ -533,15 +536,23 @@ def get_grille_by_partie(connexion, id_grille):
                         'idc': None,
                         'taille': taille
                     }
+                    # Chercher une tuile correspondant à cette position
                     for tuile in tuiles:
-                        if tuile[1] == dimension_idx:
+                        dimension_idx = tuile[1]
+                        # Contraintes de colonnes (dimension < taille)
+                        if i == 0 and j > 0 and dimension_idx == (j - 1):
                             cellule['idc'] = tuile[0]
                             break
-                        # Gérer les contraintes (dimension < taille pour colonnes, dimension entre taille et 2*taille pour lignes)
-                        if i == 0 and tuile[1] == j:
+                        # Contraintes de lignes (dimension entre taille et 2*taille)
+                        elif j == 0 and i > 0 and dimension_idx == (taille + i - 1):
                             cellule['idc'] = tuile[0]
-                        elif j == 0 and tuile[1] == (taille + i):
-                            cellule['idc'] = tuile[0]
+                            break
+                        # Cellules de jeu (dimension >= 2*taille)
+                        elif i > 0 and j > 0:
+                            expected_dimension = (2 * taille) + ((i - 1) * taille) + (j - 1)
+                            if dimension_idx == expected_dimension:
+                                cellule['idc'] = tuile[0]
+                                break
                     grille.append(cellule)
             print("[DEBUG MODEL] Grille retournée:", grille)
             return grille
@@ -558,6 +569,94 @@ def get_pioche_by_partie(connexion, id_partie):
     """
     result = execute_select_query(connexion, query, (id_partie,))
     return result if result else []
+
+def remplacer_tuile_pioche(connexion, id_partie, id_tuile_utilisee, pioche_idx):
+    """
+    Remplace une tuile utilisée dans la pioche par une nouvelle tuile aléatoire.
+    - id_partie : ID de la partie
+    - id_tuile_utilisee : ID de la tuile qui a été placée
+    - pioche_idx : Index de la tuile dans la pioche (1 à 5)
+    """
+    try:
+        with connexion.cursor() as cursor:
+            # Récupérer idP à partir de la table Pioche
+            cursor.execute(
+                """
+                SELECT idP FROM Pioche WHERE idPartie = %s
+                """,
+                (id_partie,)
+            )
+            result = cursor.fetchone()
+            if not result:
+                raise ValueError("Pioche introuvable pour cette partie.")
+            id_pioche = result[0]
+
+            # Décrémenter la quantité de la tuile utilisée
+            cursor.execute(
+                """
+                UPDATE A_Pioche
+                SET nb_tuiles_decouverte = nb_tuiles_decouverte - 1
+                WHERE idP = %s AND idT = %s
+                """,
+                (id_pioche, id_tuile_utilisee)
+            )
+
+            # Vérifier si la tuile est épuisée (nb_tuiles_decouverte = 0)
+            cursor.execute(
+                """
+                SELECT nb_tuiles_decouverte
+                FROM A_Pioche
+                WHERE idP = %s AND idT = %s
+                """,
+                (id_pioche, id_tuile_utilisee)
+            )
+            nb_tuiles = cursor.fetchone()[0]
+            if nb_tuiles == 0:
+                # Supprimer la tuile de la pioche
+                cursor.execute(
+                    """
+                    DELETE FROM A_Pioche
+                    WHERE idP = %s AND idT = %s
+                    """,
+                    (id_pioche, id_tuile_utilisee)
+                )
+
+                # Récupérer toutes les tuiles de jeu disponibles
+                cursor.execute(
+                    """
+                    SELECT idT FROM Tuile
+                    WHERE typeT = 'jeu' AND idT BETWEEN 1 AND 63
+                    AND idT NOT IN (
+                        SELECT idT FROM A_Pioche WHERE idP = %s
+                    )
+                    """,
+                    (id_pioche,)
+                )
+                tuiles_disponibles = [row[0] for row in cursor.fetchall()]
+                if not tuiles_disponibles:
+                    print("[DEBUG MODEL] Aucune tuile disponible pour remplacement")
+                    return False  # Plus de tuiles disponibles
+
+                # Sélectionner une nouvelle tuile aléatoire
+                nouvelle_tuile = random.choice(tuiles_disponibles)
+                print("[DEBUG MODEL] Nouvelle tuile sélectionnée:", nouvelle_tuile)
+
+                # Insérer la nouvelle tuile à la même position (pioche_idx)
+                cursor.execute(
+                    """
+                    INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (id_pioche, nouvelle_tuile, 1)
+                )
+                print("[DEBUG MODEL] Tuile remplacée: idT=", nouvelle_tuile, "à pioche_idx=", pioche_idx)
+
+            connexion.commit()
+            return True
+    except Exception as e:
+        print("[DEBUG MODEL] Erreur remplacement tuile pioche:", str(e))
+        connexion.rollback()
+        raise
 
 def placer_tuile(connexion, id_partie, ligne, colonne, index_tuile):
     try:
@@ -603,7 +702,7 @@ def placer_tuile(connexion, id_partie, ligne, colonne, index_tuile):
                 raise ValueError("Tuile non disponible dans la pioche.")
 
             # Calculer dimension pour la position (ligne, colonne)
-            dimension_idx = (ligne * taille + colonne) + taille  # Décalage pour éviter les contraintes
+            dimension_idx = (2 * taille) + ((ligne - 1) * taille) + (colonne - 1)
 
             # Vérifier si la cellule est vide
             cursor.execute(
@@ -629,23 +728,13 @@ def placer_tuile(connexion, id_partie, ligne, colonne, index_tuile):
                 (id_grille, index_tuile, dimension_idx)
             )
 
-            # Mettre à jour la pioche
-            cursor.execute(
-                """
-                UPDATE A_Pioche
-                SET nb_tuiles_decouverte = nb_tuiles_decouverte - 1
-                WHERE idP = %s AND idT = %s
-                """,
-                (id_pioche, index_tuile)
-            )
-
             # Vérifier si la grille est pleine
             cursor.execute(
                 """
                 SELECT COUNT(*) FROM Contient
                 WHERE idGrille = %s AND dimension >= %s AND dimension < %s
                 """,
-                (id_grille, taille, taille + (taille * taille))
+                (id_grille, 2 * taille, (2 * taille) + (taille * taille))
             )
             tuiles_jeu = cursor.fetchone()[0]
             if tuiles_jeu >= (taille * taille):
@@ -690,7 +779,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     colonne = dimension_idx
                     validations['colonnes'][colonne] = {'idT': id_tuile, 'valide': False}
                     # Calculer les dimensions correspondant à cette colonne
-                    dimension_start = taille + (taille * colonne)
+                    dimension_start = (2 * taille) + (taille * colonne)
                     dimension_end = dimension_start + taille
                     cursor.execute(
                         """
@@ -710,7 +799,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     ligne = dimension_idx - taille
                     validations['lignes'][ligne] = {'idT': id_tuile, 'valide': False}
                     # Calculer les dimensions correspondant à cette ligne
-                    dimension_positions = [taille + (i * taille) + ligne for i in range(taille)]
+                    dimension_positions = [(2 * taille) + (i * taille) + ligne for i in range(taille)]
                     cursor.execute(
                         """
                         SELECT COUNT(*) FROM Contient

@@ -24,69 +24,116 @@
                 <h4>Félicitations !</h4>
                 <p>Votre score final est : {{ REQUEST_VARS.score_final }}</p>
                 <p>Classement : {{ REQUEST_VARS.classement.rang }} / {{ REQUEST_VARS.classement.total_joueurs }}</p>
+                <!-- Affichage de la grille en fin de partie -->
+                <h4>Grille finale</h4>
+                <div class="d-flex">
+                    <div>
+                        <table class="table table-bordered game-grid">
+                            {% set taille = REQUEST_VARS.grille[0].taille %}
+                            {% for i in range(taille + 1) %}
+                                <tr>
+                                    {% for j in range(taille + 1) %}
+                                        {% set cellule = (REQUEST_VARS.grille | selectattr("num_ligne", "equalto", i) | selectattr("num_colonne", "equalto", j) | list) %}
+                                        <td class="{% if cellule and cellule[0].valide == True %}valid-constraint{% elif cellule and cellule[0].valide == False %}invalid-constraint{% endif %}">
+                                            {% if cellule %}
+                                                {% set cellule = cellule[0] %}
+                                                {% if cellule.image %}
+                                                    <img src="{{ url_for(cellule.image) }}" alt="Tuile {{ cellule.idc }}">
+                                                {% elif i == 0 and j == 0 %}
+                                                    <!-- Coin supérieur gauche vide -->
+                                                {% elif i == 0 %}
+                                                    <!-- En-tête de colonne -->
+                                                    {{ "ABCDE"[j-1] }}
+                                                {% elif j == 0 %}
+                                                    <!-- En-tête de ligne -->
+                                                    {{ i }}
+                                                {% else %}
+                                                    Vide
+                                                {% endif %}
+                                            {% else %}
+                                                Vide
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </div>
                 <a href="/parties" class="btn btn-primary">Retour aux parties</a>
             </div>
         {% endif %}
 
         {% if REQUEST_VARS.grille and REQUEST_VARS.partie.etat != 'Terminée' %}
-            <h4>Grille</h4>
-            <table class="table table-bordered" style="table-layout: fixed;">
-                {% set taille = REQUEST_VARS.grille[0].taille %}
-                {% for i in range(taille) %}
-                    <tr>
-                        {% for j in range(taille) %}
-                            {% set cellule = (REQUEST_VARS.grille | selectattr("num_ligne", "equalto", i) | selectattr("num_colonne", "equalto", j) | list) %}
-                            <td style="text-align: center; vertical-align: middle; width: 60px; height: 60px;{% if cellule and cellule[0].valide == True %} border: 2px solid green;{% elif cellule and cellule[0].valide == False %} opacity: 0.5;{% endif %}">
-                                {% if cellule %}
-                                    {% set cellule = cellule[0] %}
-                                    {% if cellule.image %}
-                                        <img src="{{ url_for(cellule.image) }}" alt="Tuile {{ cellule.idc }}" style="max-width: 50px; max-height: 50px;">
-                                    {% else %}
-                                        Vide
-                                    {% endif %}
-                                {% else %}
-                                    Vide
+            <div class="d-flex">
+                <!-- Pioche (placée en premier pour être à gauche) -->
+                {% if REQUEST_VARS.pioche %}
+                    <div class="me-4">
+                        <h4>Pioche</h4>
+                        <div class="d-flex flex-column game-pioche">
+                            {% for tuile in REQUEST_VARS.pioche %}
+                                {% if tuile.nb > 0 %}
+                                    <div class="card mb-2 draggable" draggable="true" data-tuile-id="{{ tuile.id }}" data-pioche-idx="{{ tuile.pioche_idx }}">
+                                        {% if tuile.image %}
+                                            <img src="{{ url_for(tuile.image) }}" class="card-img-top" alt="Tuile {{ tuile.id }}">
+                                        {% endif %}
+                                        <div class="card-body">
+                                            <p class="card-text">{{ tuile.pioche_idx }}</p>
+                                        </div>
+                                    </div>
                                 {% endif %}
-                            </td>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Grille (placée après pour être à droite) -->
+                <div>
+                    <h4>Grille</h4>
+                    <table class="table table-bordered game-grid">
+                        {% set taille = REQUEST_VARS.grille[0].taille %}
+                        {% for i in range(taille + 1) %}
+                            <tr>
+                                {% for j in range(taille + 1) %}
+                                    {% set cellule = (REQUEST_VARS.grille | selectattr("num_ligne", "equalto", i) | selectattr("num_colonne", "equalto", j) | list) %}
+                                    <td class="{% if cellule and cellule[0].valide == True %}valid-constraint{% elif cellule and cellule[0].valide == False %}invalid-constraint{% endif %}" 
+                                        {% if i > 0 and j > 0 and cellule and not cellule[0].image %} class="droppable" data-dimension="{{ cellule[0].dimension }}"{% endif %}>
+                                        {% if cellule %}
+                                            {% set cellule = cellule[0] %}
+                                            {% if cellule.image %}
+                                                <img src="{{ url_for(cellule.image) }}" alt="Tuile {{ cellule.idc }}">
+                                            {% elif i == 0 and j == 0 %}
+                                                <!-- Coin supérieur gauche vide -->
+                                            {% elif i == 0 %}
+                                                <!-- En-tête de colonne -->
+                                                {{ "ABCDE"[j-1] }}
+                                            {% elif j == 0 %}
+                                                <!-- En-tête de ligne -->
+                                                {{ i }}
+                                            {% else %}
+                                                Vide
+                                            {% endif %}
+                                        {% else %}
+                                            Vide
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
                         {% endfor %}
-                    </tr>
-                {% endfor %}
-            </table>
-
-            {% if REQUEST_VARS.pioche %}
-                <h4>Pioche</h4>
-                <div class="d-flex flex-wrap">
-                    {% for tuile in REQUEST_VARS.pioche %}
-                        {% if tuile.nb > 0 %}
-                            <div class="card m-2" style="width: 100px;">
-                                {% if tuile.image %}
-                                    <img src="{{ url_for(tuile.image) }}" class="card-img-top" alt="Tuile {{ tuile.id }}" style="max-width: 80px; max-height: 80px;">
-                                {% endif %}
-                                <div class="card-body">
-                                    <p class="card-text">ID: {{ tuile.id }}<br>Qté: {{ tuile.nb }}</p>
-                                </div>
-                            </div>
-                        {% endif %}
-                    {% endfor %}
+                    </table>
                 </div>
-            {% endif %}
-
-            <h4>Placer une tuile</h4>
-            <form method="POST" action="/jeu">
-                <div class="mb-3">
-                    <label for="dimension_idx" class="form-label">Position ({{ taille }} à {{ (taille * taille) + taille - 1 }}) :</label>
-                    <input type="number" name="dimension_idx" id="dimension_idx" min="{{ taille }}" max="{{ (taille * taille) + taille - 1 }}" required class="form-control w-25">
-                    <small class="form-text text-muted">Entrez un numéro de cellule (les contraintes occupent les positions 0 à {{ taille * 2 - 1 }}).</small>
-                </div>
-                <div class="mb-3">
-                    <label for="index_tuile" class="form-label">Index de la tuile :</label>
-                    <input type="number" name="index_tuile" id="index_tuile" min="1" max="63" required class="form-control w-25">
-                </div>
-                <button type="submit" name="placer_tuile" class="btn btn-success">Placer</button>
-            </form>
+            </div>
 
             <form method="POST" action="/jeu" class="mt-3">
                 <button type="submit" name="arreter_partie" class="btn btn-warning">Arrêter temporairement</button>
+            </form>
+
+            <!-- Formulaire caché pour envoyer les données du drag-and-drop -->
+            <form id="placerTuileForm" method="POST" action="/jeu" style="display: none;">
+                <input type="hidden" name="placer_tuile" value="1">
+                <input type="hidden" name="dimension_idx" id="dimension_idx">
+                <input type="hidden" name="index_tuile" id="index_tuile">
+                <input type="hidden" name="pioche_idx" id="pioche_idx">
             </form>
         {% else %}
             <p class="alert alert-warning">Aucune grille chargée ou partie terminée.</p>
@@ -97,4 +144,54 @@
         <a href="/parties" class="btn btn-primary">Retour aux parties</a>
     {% endif %}
 </div>
+
+<!-- Script JavaScript pour drag-and-drop -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion du drag-and-drop
+        const draggables = document.querySelectorAll('.draggable');
+        const droppables = document.querySelectorAll('.droppable');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('tuile_id', draggable.dataset.tuileId);
+                e.dataTransfer.setData('pioche_idx', draggable.dataset.piocheIdx);
+                draggable.style.opacity = '0.5';
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.style.opacity = '1';
+            });
+        });
+
+        droppables.forEach(droppable => {
+            droppable.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+
+            droppable.addEventListener('dragenter', (e) => {
+                e.preventDefault();
+                droppable.style.backgroundColor = 'lightgray';
+            });
+
+            droppable.addEventListener('dragleave', () => {
+                droppable.style.backgroundColor = '';
+            });
+
+            droppable.addEventListener('drop', (e) => {
+                e.preventDefault();
+                droppable.style.backgroundColor = '';
+                const tuileId = e.dataTransfer.getData('tuile_id');
+                const piocheIdx = e.dataTransfer.getData('pioche_idx');
+                const dimensionIdx = droppable.dataset.dimension;
+
+                // Remplir le formulaire caché et soumettre
+                document.getElementById('dimension_idx').value = dimensionIdx;
+                document.getElementById('index_tuile').value = tuileId;
+                document.getElementById('pioche_idx').value = piocheIdx;
+                document.getElementById('placerTuileForm').submit();
+            });
+        });
+    });
+</script>
 {% endblock %}

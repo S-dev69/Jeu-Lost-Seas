@@ -1,6 +1,6 @@
-DROP SCHEMA IF EXISTS données_jeuTest01;
-CREATE SCHEMA données_jeuTest01;
-SET search_path TO données_jeuTest01;
+DROP SCHEMA IF EXISTS données_jeu69;
+CREATE SCHEMA données_jeu69;
+SET search_path TO données_jeu69;
 
 /* Création de la table Grille */
 CREATE TABLE Grille (

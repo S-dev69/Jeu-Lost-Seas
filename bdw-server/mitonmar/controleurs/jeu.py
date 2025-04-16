@@ -1,4 +1,4 @@
-from model.model_pg import get_partie, get_grille_by_partie, placer_tuile, arreter_partie, get_pioche_by_partie, get_classement
+from model.model_pg import get_partie, get_grille_by_partie, placer_tuile, arreter_partie, get_pioche_by_partie, get_classement, remplacer_tuile_pioche
 from controleurs.includes import add_message, get_static_path
 
 print("[DEBUG] Début exécution jeu.py")
@@ -36,21 +36,24 @@ try:
                     print("[DEBUG] Erreur arrêt partie:", str(e))
                     add_message(SESSION, "danger", f"Erreur lors de l'arrêt: {str(e)}")
 
-            # Gestion du placement de tuile
+            # Gestion du placement de tuile via drag-and-drop
             elif POST and 'placer_tuile' in POST:
                 try:
                     dimension_idx = int(POST.get('dimension_idx'))
                     index_tuile = int(POST.get('index_tuile'))
-                    print("[DEBUG] Placement tuile: dimension_idx=", dimension_idx, "index_tuile=", index_tuile)
+                    pioche_idx = int(POST.get('pioche_idx'))  # Récupérer l'index de la pioche
+                    print("[DEBUG] Placement tuile: dimension_idx=", dimension_idx, "index_tuile=", index_tuile, "pioche_idx=", pioche_idx)
                     # Récupérer la taille de la grille pour calculer ligne et colonne
                     partie = get_partie(SESSION['CONNEXION'], id_partie)
                     taille = partie['n']
                     # Convertir dimension_idx en ligne et colonne
-                    dimension_idx -= taille  # Ajuster le décalage
-                    ligne = (dimension_idx // taille) + 1  # +1 car les contraintes occupent dimension 0 à 2n-1
+                    ligne = (dimension_idx // taille) + 1
                     colonne = (dimension_idx % taille) + 1
                     print("[DEBUG] Calcul ligne/colonne: ligne=", ligne, "colonne=", colonne)
+                    # Placer la tuile dans la grille
                     result = placer_tuile(SESSION['CONNEXION'], id_partie, ligne, colonne, index_tuile)
+                    # Remplacer la tuile dans la pioche
+                    remplacer_tuile_pioche(SESSION['CONNEXION'], id_partie, index_tuile, pioche_idx)
                     if result['complete']:
                         add_message(SESSION, "success", f"Félicitations ! Partie terminée avec un score de {result['score']} !")
                         REQUEST_VARS['score_final'] = result['score']
@@ -91,13 +94,13 @@ try:
                         print("[DEBUG] Grille brute:", grille)
                         if grille:
                             taille = grille[0]['taille']
-                            expected_cells = taille * taille
+                            expected_cells = (taille + 1) * (taille + 1)  # Inclut les contraintes
                             actual_cells = len(grille)
                             print("[DEBUG] Taille grille:", taille, "Cellules attendues:", expected_cells, "Cellules reçues:", actual_cells)
                             if actual_cells != expected_cells:
                                 print("[DEBUG] Grille incomplète pour idgrille:", partie['idgrille'])
                                 add_message(SESSION, "warning", "Grille incomplète.")
-                            # Ajouter les chemins d'images avec validation visuelle
+                            # Ajouter les chemins d'images avec validation visuelle et dimension
                             for cellule in grille:
                                 if cellule['idc'] is not None:
                                     id_tuile = cellule['idc']
@@ -110,15 +113,20 @@ try:
                                         print("[DEBUG] idc invalide:", id_tuile)
                                     cellule['image'] = get_static_path(filename) if filename else None
                                     # Ajouter indicateur pour contraintes validées
-                                    if 'validations' in REQUEST_VARS and cellule['num_ligne'] == 0:
-                                        cellule['valide'] = REQUEST_VARS['validations']['colonnes'].get(cellule['num_colonne'], {}).get('valide', False)
-                                    elif 'validations' in REQUEST_VARS and cellule['num_colonne'] == 0:
-                                        cellule['valide'] = REQUEST_VARS['validations']['lignes'].get(cellule['num_ligne'], {}).get('valide', False)
+                                    if 'validations' in REQUEST_VARS and cellule['num_ligne'] == 0 and cellule['num_colonne'] > 0:
+                                        cellule['valide'] = REQUEST_VARS['validations']['colonnes'].get(cellule['num_colonne'] - 1, {}).get('valide', False)
+                                    elif 'validations' in REQUEST_VARS and cellule['num_colonne'] == 0 and cellule['num_ligne'] > 0:
+                                        cellule['valide'] = REQUEST_VARS['validations']['lignes'].get(cellule['num_ligne'] - 1, {}).get('valide', False)
                                     else:
                                         cellule['valide'] = None
                                 else:
                                     cellule['image'] = None
                                     cellule['valide'] = None
+                                # Calculer la dimension pour drag-and-drop (uniquement pour cellules jouables)
+                                if cellule['num_ligne'] > 0 and cellule['num_colonne'] > 0:
+                                    cellule['dimension'] = (cellule['num_ligne'] - 1) * taille + (cellule['num_colonne'] - 1)
+                                else:
+                                    cellule['dimension'] = None
                                 print("[DEBUG] Chemin image cellule [ligne={},col={}]: {}".format(
                                     cellule['num_ligne'], cellule['num_colonne'], cellule['image']
                                 ))
@@ -132,8 +140,9 @@ try:
                         print("[DEBUG] Chargement pioche id_partie:", id_partie)
                         pioche = get_pioche_by_partie(SESSION['CONNEXION'], id_partie)
                         # Ajouter chemins d'images pour pioche
-                        for tuile in pioche:
+                        for idx, tuile in enumerate(pioche):
                             tuile['image'] = get_static_path(f"tj{tuile['id']:02d}.png") if 1 <= tuile['id'] <= 63 else None
+                            tuile['pioche_idx'] = idx + 1  # Ajouter un identifiant pour la pioche (1 à 5)
                         print("[DEBUG] Pioche:", pioche)
                         REQUEST_VARS['pioche'] = pioche
                     except Exception as e:
