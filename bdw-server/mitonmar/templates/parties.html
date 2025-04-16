@@ -17,7 +17,6 @@
         <h3>Joueur : {{ SESSION['JOUEUR'].pseudo }}</h3>
         
         <h3>Créer une nouvelle partie</h3>
-        <button onclick="document.getElementById('formCreer').style.display='block'" class="btn btn-primary">Créer une partie</button>
         <form method="POST" action="/parties" id="formCreer" class="mt-3">
             <div class="mb-3">
                 <label for="n" class="form-label">Taille de la grille (2 à 10) :</label>
