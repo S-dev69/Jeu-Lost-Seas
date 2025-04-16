@@ -39,22 +39,48 @@ try:
             # Gestion du placement de tuile via drag-and-drop
             elif POST and 'placer_tuile' in POST:
                 try:
-                    dimension_idx = int(POST.get('dimension_idx'))
-                    index_tuile = int(POST.get('index_tuile'))
-                    pioche_idx = int(POST.get('pioche_idx'))  # Récupérer l'index de la pioche
+                    # Récupérer les données du formulaire
+                    dimension_idx = POST.get('dimension_idx')
+                    index_tuile = POST.get('index_tuile')
+                    pioche_idx = POST.get('pioche_idx')
+
+                    # Validation des entrées
+                    if not dimension_idx or not index_tuile or not pioche_idx:
+                        raise ValueError("Données du formulaire manquantes.")
+
+                    dimension_idx = int(dimension_idx)
+                    index_tuile = int(index_tuile)
+                    pioche_idx = int(pioche_idx)
+
                     print("[DEBUG] Placement tuile: dimension_idx=", dimension_idx, "index_tuile=", index_tuile, "pioche_idx=", pioche_idx)
+
                     # Récupérer la taille de la grille pour calculer ligne et colonne
                     partie = get_partie(SESSION['CONNEXION'], id_partie)
+                    if not partie:
+                        raise ValueError("Partie introuvable.")
                     taille = partie['n']
-                    # Convertir dimension_idx en ligne et colonne
+                    print("[DEBUG] Taille de la grille:", taille)
+
+                    # Calculer ligne et colonne à partir de dimension_idx
                     ligne = (dimension_idx // taille) + 1
                     colonne = (dimension_idx % taille) + 1
                     print("[DEBUG] Calcul ligne/colonne: ligne=", ligne, "colonne=", colonne)
+
+                    # Vérifier que la position est dans la grille jouable
+                    if ligne < 1 or colonne < 1 or ligne > taille or colonne > taille:
+                        raise ValueError(f"Position invalide: ligne={ligne}, colonne={colonne} (taille={taille})")
+
                     # Placer la tuile dans la grille
+                    print("[DEBUG] Appel à placer_tuile")
                     result = placer_tuile(SESSION['CONNEXION'], id_partie, ligne, colonne, index_tuile)
+
                     # Remplacer la tuile dans la pioche
+                    print("[DEBUG] Appel à remplacer_tuile_pioche")
                     remplacer_tuile_pioche(SESSION['CONNEXION'], id_partie, index_tuile, pioche_idx)
+
+                    # Traiter le résultat
                     if result['complete']:
+                        print("[DEBUG] Partie terminée")
                         add_message(SESSION, "success", f"Félicitations ! Partie terminée avec un score de {result['score']} !")
                         REQUEST_VARS['score_final'] = result['score']
                         REQUEST_VARS['validations'] = result['validations']
@@ -63,12 +89,13 @@ try:
                         REQUEST_VARS['classement'] = {'rang': rang, 'total_joueurs': classement['total_joueurs']}
                         SESSION['current_partie'] = None  # Reset partie
                     else:
+                        print("[DEBUG] Tuile placée avec succès")
                         add_message(SESSION, "success", "Tuile placée avec succès.")
                 except ValueError as e:
-                    print("[DEBUG] Erreur placement tuile:", str(e))
+                    print("[DEBUG] Erreur placement tuile (ValueError):", str(e))
                     add_message(SESSION, "danger", f"Erreur: {str(e)}")
                 except Exception as e:
-                    print("[DEBUG] Erreur placement tuile:", str(e))
+                    print("[DEBUG] Erreur placement tuile (Exception):", str(e))
                     add_message(SESSION, "danger", f"Erreur inattendue: {str(e)}")
 
             # Chargement de la partie

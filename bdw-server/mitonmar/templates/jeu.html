@@ -66,28 +66,7 @@
 
         {% if REQUEST_VARS.grille and REQUEST_VARS.partie.etat != 'Terminée' %}
             <div class="d-flex">
-                <!-- Pioche (placée en premier pour être à gauche) -->
-                {% if REQUEST_VARS.pioche %}
-                    <div class="me-4">
-                        <h4>Pioche</h4>
-                        <div class="d-flex flex-column game-pioche">
-                            {% for tuile in REQUEST_VARS.pioche %}
-                                {% if tuile.nb > 0 %}
-                                    <div class="card mb-2 draggable" draggable="true" data-tuile-id="{{ tuile.id }}" data-pioche-idx="{{ tuile.pioche_idx }}">
-                                        {% if tuile.image %}
-                                            <img src="{{ url_for(tuile.image) }}" class="card-img-top" alt="Tuile {{ tuile.id }}">
-                                        {% endif %}
-                                        <div class="card-body">
-                                            <p class="card-text">{{ tuile.pioche_idx }}</p>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-                    </div>
-                {% endif %}
-
-                <!-- Grille (placée après pour être à droite) -->
+                <!-- Grille -->
                 <div>
                     <h4>Grille</h4>
                     <table class="table table-bordered game-grid">
@@ -96,8 +75,8 @@
                             <tr>
                                 {% for j in range(taille + 1) %}
                                     {% set cellule = (REQUEST_VARS.grille | selectattr("num_ligne", "equalto", i) | selectattr("num_colonne", "equalto", j) | list) %}
-                                    <td class="{% if cellule and cellule[0].valide == True %}valid-constraint{% elif cellule and cellule[0].valide == False %}invalid-constraint{% endif %}" 
-                                        {% if i > 0 and j > 0 and cellule and not cellule[0].image %} class="droppable" data-dimension="{{ cellule[0].dimension }}"{% endif %}>
+                                    <td {% if i > 0 and j > 0 and cellule and not cellule[0].image %}class="droppable" data-dimension="{{ cellule[0].dimension }}"{% endif %}
+                                        {% if cellule and cellule[0].valide == True %}class="valid-constraint"{% elif cellule and cellule[0].valide == False %}class="invalid-constraint"{% endif %}>
                                         {% if cellule %}
                                             {% set cellule = cellule[0] %}
                                             {% if cellule.image %}
@@ -122,6 +101,34 @@
                         {% endfor %}
                     </table>
                 </div>
+
+                <!-- Pioche -->
+                {% if REQUEST_VARS.pioche %}
+                    <div>
+                        <h4>Pioche</h4>
+                        <table class="game-pioche">
+                            {% for idx in range(5) %}
+                                <tr>
+                                    <td class="pioche-cell">
+                                        {% set tuile = (REQUEST_VARS.pioche | selectattr("pioche_idx", "equalto", idx + 1) | list) %}
+                                        {% if tuile and tuile[0].nb > 0 %}
+                                            <div class="card draggable" draggable="true" data-tuile-id="{{ tuile[0].id }}" data-pioche-idx="{{ tuile[0].pioche_idx }}">
+                                                {% if tuile[0].image %}
+                                                    <img src="{{ url_for(tuile[0].image) }}" class="card-img-top" alt="Tuile {{ tuile[0].id }}">
+                                                {% endif %}
+                                                <div class="card-body">
+                                                    <p class="card-text">{{ tuile[0].pioche_idx }}</p>
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <!-- Case vide -->
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                {% endif %}
             </div>
 
             <form method="POST" action="/jeu" class="mt-3">
@@ -152,44 +159,89 @@
         const draggables = document.querySelectorAll('.draggable');
         const droppables = document.querySelectorAll('.droppable');
 
+        console.log('Draggables found:', draggables.length);
+        console.log('Droppables found:', droppables.length);
+
         draggables.forEach(draggable => {
+            // Vérifier que les attributs data- existent
+            if (!draggable.dataset.tuileId || !draggable.dataset.piocheIdx) {
+                console.error('Draggable element missing data attributes:', draggable);
+                return;
+            }
+
             draggable.addEventListener('dragstart', (e) => {
+                console.log('Drag start:', draggable.dataset.tuileId, draggable.dataset.piocheIdx);
                 e.dataTransfer.setData('tuile_id', draggable.dataset.tuileId);
                 e.dataTransfer.setData('pioche_idx', draggable.dataset.piocheIdx);
                 draggable.style.opacity = '0.5';
             });
 
-            draggable.addEventListener('dragend', () => {
+            draggable.addEventListener('dragend', (e) => {
+                console.log('Drag end');
                 draggable.style.opacity = '1';
             });
         });
 
         droppables.forEach(droppable => {
+            // Vérifier que l'attribut data-dimension existe
+            if (!droppable.dataset.dimension) {
+                console.error('Droppable element missing data-dimension:', droppable);
+                return;
+            }
+
             droppable.addEventListener('dragover', (e) => {
                 e.preventDefault();
+                console.log('Drag over:', droppable.dataset.dimension);
             });
 
             droppable.addEventListener('dragenter', (e) => {
                 e.preventDefault();
+                console.log('Drag enter:', droppable.dataset.dimension);
                 droppable.style.backgroundColor = 'lightgray';
             });
 
-            droppable.addEventListener('dragleave', () => {
+            droppable.addEventListener('dragleave', (e) => {
+                console.log('Drag leave:', droppable.dataset.dimension);
                 droppable.style.backgroundColor = '';
             });
 
             droppable.addEventListener('drop', (e) => {
                 e.preventDefault();
+                console.log('Drop on:', droppable.dataset.dimension);
                 droppable.style.backgroundColor = '';
                 const tuileId = e.dataTransfer.getData('tuile_id');
                 const piocheIdx = e.dataTransfer.getData('pioche_idx');
                 const dimensionIdx = droppable.dataset.dimension;
 
-                // Remplir le formulaire caché et soumettre
+                console.log('Dropped data:', { tuileId, piocheIdx, dimensionIdx });
+
+                // Vérifier que les données sont valides
+                if (!tuileId || !piocheIdx || !dimensionIdx) {
+                    console.error('Missing data on drop:', { tuileId, piocheIdx, dimensionIdx });
+                    alert('Erreur : Données manquantes lors du placement de la tuile.');
+                    return;
+                }
+
+                // Remplir le formulaire caché
+                const form = document.getElementById('placerTuileForm');
+                if (!form) {
+                    console.error('Form not found:', form);
+                    alert('Erreur : Formulaire de placement introuvable.');
+                    return;
+                }
+
                 document.getElementById('dimension_idx').value = dimensionIdx;
                 document.getElementById('index_tuile').value = tuileId;
                 document.getElementById('pioche_idx').value = piocheIdx;
-                document.getElementById('placerTuileForm').submit();
+
+                // Soumettre le formulaire
+                try {
+                    form.submit();
+                    console.log('Form submitted');
+                } catch (error) {
+                    console.error('Form submission failed:', error);
+                    alert('Erreur lors du placement de la tuile. Veuillez réessayer.');
+                }
             });
         });
     });
