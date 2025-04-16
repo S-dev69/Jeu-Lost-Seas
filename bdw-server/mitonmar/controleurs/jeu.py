@@ -1,9 +1,8 @@
-from model.model_pg import get_partie, get_grille_by_partie
-from controleurs.includes import add_message
+from model.model_pg import get_partie, get_grille_by_partie, placer_tuile, arreter_partie, get_pioche_by_partie, get_classement
+from controleurs.includes import add_message, get_static_path
 
 print("[DEBUG] Début exécution jeu.py")
 
-# 1. Vérification joueur
 try:
     print("[DEBUG] SESSION initiale:", SESSION)
     if 'JOUEUR' not in SESSION or SESSION['JOUEUR'] is None:
@@ -12,8 +11,8 @@ try:
         add_message(SESSION, "danger", "Aucun joueur sélectionné.")
         REQUEST_VARS['partie'] = None
         REQUEST_VARS['grille'] = None
+        REQUEST_VARS['pioche'] = None
     else:
-        # 2. Vérification partie
         id_partie = SESSION.get('current_partie')
         print("[DEBUG] id_partie:", id_partie)
 
@@ -23,8 +22,53 @@ try:
             REQUEST_VARS['redirect'] = "/parties"
             REQUEST_VARS['partie'] = None
             REQUEST_VARS['grille'] = None
+            REQUEST_VARS['pioche'] = None
         else:
-            # 3. Chargement partie
+            # Gestion de l'arrêt temporaire
+            if POST and 'arreter_partie' in POST:
+                try:
+                    print("[DEBUG] Arrêt temporaire de la partie:", id_partie)
+                    arreter_partie(SESSION['CONNEXION'], id_partie)
+                    SESSION['current_partie'] = None
+                    add_message(SESSION, "success", "Partie arrêtée temporairement.")
+                    REQUEST_VARS['redirect'] = "/"
+                except Exception as e:
+                    print("[DEBUG] Erreur arrêt partie:", str(e))
+                    add_message(SESSION, "danger", f"Erreur lors de l'arrêt: {str(e)}")
+
+            # Gestion du placement de tuile
+            elif POST and 'placer_tuile' in POST:
+                try:
+                    dimension_idx = int(POST.get('dimension_idx'))
+                    index_tuile = int(POST.get('index_tuile'))
+                    print("[DEBUG] Placement tuile: dimension_idx=", dimension_idx, "index_tuile=", index_tuile)
+                    # Récupérer la taille de la grille pour calculer ligne et colonne
+                    partie = get_partie(SESSION['CONNEXION'], id_partie)
+                    taille = partie['n']
+                    # Convertir dimension_idx en ligne et colonne
+                    dimension_idx -= taille  # Ajuster le décalage
+                    ligne = (dimension_idx // taille) + 1  # +1 car les contraintes occupent dimension 0 à 2n-1
+                    colonne = (dimension_idx % taille) + 1
+                    print("[DEBUG] Calcul ligne/colonne: ligne=", ligne, "colonne=", colonne)
+                    result = placer_tuile(SESSION['CONNEXION'], id_partie, ligne, colonne, index_tuile)
+                    if result['complete']:
+                        add_message(SESSION, "success", f"Félicitations ! Partie terminée avec un score de {result['score']} !")
+                        REQUEST_VARS['score_final'] = result['score']
+                        REQUEST_VARS['validations'] = result['validations']
+                        classement = get_classement(SESSION['CONNEXION'], SESSION['partie']['n'], SESSION['partie']['difficulte'])
+                        rang = next((i + 1 for i, r in enumerate(classement['scores']) if r['idjoueur'] == SESSION['JOUEUR']['idjoueur']), classement['total_joueurs'] + 1)
+                        REQUEST_VARS['classement'] = {'rang': rang, 'total_joueurs': classement['total_joueurs']}
+                        SESSION['current_partie'] = None  # Reset partie
+                    else:
+                        add_message(SESSION, "success", "Tuile placée avec succès.")
+                except ValueError as e:
+                    print("[DEBUG] Erreur placement tuile:", str(e))
+                    add_message(SESSION, "danger", f"Erreur: {str(e)}")
+                except Exception as e:
+                    print("[DEBUG] Erreur placement tuile:", str(e))
+                    add_message(SESSION, "danger", f"Erreur inattendue: {str(e)}")
+
+            # Chargement de la partie
             try:
                 print("[DEBUG] Chargement partie id_partie:", id_partie)
                 partie = get_partie(SESSION['CONNEXION'], id_partie)
@@ -36,28 +80,78 @@ try:
                     REQUEST_VARS['redirect'] = "/parties"
                     REQUEST_VARS['partie'] = None
                     REQUEST_VARS['grille'] = None
+                    REQUEST_VARS['pioche'] = None
                 else:
+                    SESSION['partie'] = partie
                     REQUEST_VARS['partie'] = partie
-                    # 4. Chargement grille
+                    # Chargement de la grille
                     try:
                         print("[DEBUG] Chargement grille idgrille:", partie['idgrille'])
                         grille = get_grille_by_partie(SESSION['CONNEXION'], partie['idgrille'])
-                        print("[DEBUG] Grille:", grille)
+                        print("[DEBUG] Grille brute:", grille)
+                        if grille:
+                            taille = grille[0]['taille']
+                            expected_cells = taille * taille
+                            actual_cells = len(grille)
+                            print("[DEBUG] Taille grille:", taille, "Cellules attendues:", expected_cells, "Cellules reçues:", actual_cells)
+                            if actual_cells != expected_cells:
+                                print("[DEBUG] Grille incomplète pour idgrille:", partie['idgrille'])
+                                add_message(SESSION, "warning", "Grille incomplète.")
+                            # Ajouter les chemins d'images avec validation visuelle
+                            for cellule in grille:
+                                if cellule['idc'] is not None:
+                                    id_tuile = cellule['idc']
+                                    if 1 <= id_tuile <= 63:
+                                        filename = f"tj{id_tuile:02d}.png"
+                                    elif 101 <= id_tuile <= 164:
+                                        filename = f"tc{id_tuile:03d}.png"
+                                    else:
+                                        filename = None
+                                        print("[DEBUG] idc invalide:", id_tuile)
+                                    cellule['image'] = get_static_path(filename) if filename else None
+                                    # Ajouter indicateur pour contraintes validées
+                                    if 'validations' in REQUEST_VARS and cellule['num_ligne'] == 0:
+                                        cellule['valide'] = REQUEST_VARS['validations']['colonnes'].get(cellule['num_colonne'], {}).get('valide', False)
+                                    elif 'validations' in REQUEST_VARS and cellule['num_colonne'] == 0:
+                                        cellule['valide'] = REQUEST_VARS['validations']['lignes'].get(cellule['num_ligne'], {}).get('valide', False)
+                                    else:
+                                        cellule['valide'] = None
+                                else:
+                                    cellule['image'] = None
+                                    cellule['valide'] = None
+                                print("[DEBUG] Chemin image cellule [ligne={},col={}]: {}".format(
+                                    cellule['num_ligne'], cellule['num_colonne'], cellule['image']
+                                ))
                         REQUEST_VARS['grille'] = grille
                     except Exception as e:
                         print("[DEBUG] Erreur grille:", str(e))
                         add_message(SESSION, "danger", f"Erreur grille: {str(e)}")
                         REQUEST_VARS['grille'] = None
+                    # Chargement de la pioche
+                    try:
+                        print("[DEBUG] Chargement pioche id_partie:", id_partie)
+                        pioche = get_pioche_by_partie(SESSION['CONNEXION'], id_partie)
+                        # Ajouter chemins d'images pour pioche
+                        for tuile in pioche:
+                            tuile['image'] = get_static_path(f"tj{tuile['id']:02d}.png") if 1 <= tuile['id'] <= 63 else None
+                        print("[DEBUG] Pioche:", pioche)
+                        REQUEST_VARS['pioche'] = pioche
+                    except Exception as e:
+                        print("[DEBUG] Erreur pioche:", str(e))
+                        add_message(SESSION, "danger", f"Erreur pioche: {str(e)}")
+                        REQUEST_VARS['pioche'] = None
             except Exception as e:
                 print("[DEBUG] Erreur partie:", str(e))
                 add_message(SESSION, "danger", f"Erreur partie: {str(e)}")
                 REQUEST_VARS['partie'] = None
                 REQUEST_VARS['grille'] = None
+                REQUEST_VARS['pioche'] = None
 
 except Exception as e:
     print("[DEBUG] Erreur globale:", str(e))
     add_message(SESSION, "danger", f"Erreur: {str(e)}")
     REQUEST_VARS['partie'] = None
     REQUEST_VARS['grille'] = None
+    REQUEST_VARS['pioche'] = None
 
 print("[DEBUG] Fin exécution jeu.py")

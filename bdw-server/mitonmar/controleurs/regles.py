@@ -11,24 +11,24 @@ taille_grille = get_grid_size(SESSION['CONNEXION'], 1)
 if taille_grille:
     REQUEST_VARS['taille_grille'] = taille_grille
 else:
-    REQUEST_VARS['taille_grille'] = 5  # Valeur par défaut si erreur
-    REQUEST_VARS.update(format_message("Erreur lors de la récupération de la taille de la grille.", "alert-error"))
+    REQUEST_VARS['taille_grille'] = 5  # Valeur par défaut
+    REQUEST_VARS.update(format_message("Erreur : grille non trouvée ou non initialisée pour idGrille=1.", "alert-error"))
 
-# Récupération aléatoire d'une tuile de jeu et d'une tuile de contrainte
+# Récupération aléatoire des tuiles
 random_tiles = get_random_tiles(SESSION['CONNEXION'])
 if random_tiles:
     REQUEST_VARS['tile1'] = get_static_path(random_tiles['tj'])  # Tuile de jeu
     REQUEST_VARS['tile2'] = get_static_path(random_tiles['tc'])  # Tuile de contrainte
 else:
-    REQUEST_VARS['tile1'] = get_static_path('tj01.png')  # Tuile de jeu par défaut
-    REQUEST_VARS['tile2'] = get_static_path('tc101.png')  # Tuile de contrainte par défaut
+    REQUEST_VARS['tile1'] = get_static_path('tj01.png')  # Tuile par défaut
+    REQUEST_VARS['tile2'] = get_static_path('tc101.png')  # Tuile par défaut
     REQUEST_VARS.update(format_message("Erreur lors de la récupération des tuiles aléatoires.", "alert-error"))
 
-# Log pour vérifier les chemins générés
+# Log des chemins
 print("tile1 path (jeu):", REQUEST_VARS['tile1'])
 print("tile2 path (contrainte):", REQUEST_VARS['tile2'])
 
-# Gestion de la génération d'un fichier temporaire si demandé
+# Génération d'un fichier temporaire si demandé
 if POST and 'bouton_generer' in POST:
     filepath = mkstemp(suffix='.txt', dir=SESSION['DIR_HISTORIQUE'])[1]
     with open(filepath, 'w') as fp:

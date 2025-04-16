@@ -1,50 +1,62 @@
 import random
-import psycopg2
+import psycopg
+from psycopg import sql
+from psycopg.rows import dict_row
 from logzero import logger
-
-# Fonctions génériques pour les requêtes SQL
-import logging
-logger = logging.getLogger(__name__)
+from datetime import datetime
 
 # Fonctions utilitaires pour les requêtes SQL
 def execute_select_query(connexion, query, params=None):
-    with connexion.cursor() as cursor:
-        cursor.execute(query, params or ())
-        return [dict(zip([col[0] for col in cursor.description], row)) for row in cursor.fetchall()]
+    try:
+        with connexion.cursor() as cursor:
+            cursor.execute(query, params)
+            columns = [desc[0] for desc in cursor.description]
+            return [dict(zip(columns, row)) for row in cursor.fetchall()]
+    except psycopg.Error as e:
+        logger.error(f"Erreur lors de l'exécution de la requête SELECT: {str(e)}")
+        return []
 
 def execute_insert_query(connexion, query, params=None):
-    with connexion.cursor() as cursor:
-        cursor.execute(query, params or ())
-        if "RETURNING" in query.upper():
-            return cursor.fetchone()
-        connexion.commit()
+    try:
+        with connexion.cursor() as cursor:
+            cursor.execute(query, params)
+            if "RETURNING" in query.upper():
+                columns = [desc[0] for desc in cursor.description]
+                return [dict(zip(columns, row)) for row in cursor.fetchall()]
+            connexion.commit()
+            return True
+    except psycopg.Error as e:
+        connexion.rollback()
+        logger.error(f"Erreur lors de l'exécution de la requête INSERT: {str(e)}")
+        raise e
 
 def execute_other_query(connexion, query, params=None):
-    """
-    Méthode générique pour exécuter une requête UPDATE ou DELETE.
-    Args:
-        connexion: Objet de connexion à la base de données (psycopg2.connection)
-        query: Requête SQL à exécuter
-        params: Paramètres pour la requête (optionnel)
-    Returns:
-        Nombre de lignes affectées ou None en cas d'erreur
-    """
     try:
         with connexion.cursor() as cursor:
             cursor.execute(query, params)
             result = cursor.rowcount
             connexion.commit()
             return result
-    except psycopg2.Error as e:
+    except psycopg.Error as e:
         logger.error(f"Erreur lors de l'exécution de la requête: {str(e)}")
         return None
 
+def incrementeId(connexion, nom_id, table):
+    try:
+        with connexion.cursor() as cur:
+            requete = f"SELECT MAX({nom_id}) FROM {table}"
+            cur.execute(requete)
+            id = cur.fetchone()[0]
+            if id is None:
+                id = 1
+            else:
+                id += 1
+            return id
+    except Exception as e:
+        print(f"Erreur lors de l'incrémentation de l'id : {e}")
+        return None
+
 # Fonctions pour la page d'accueil
-'''def get_joueur(connexion, id_joueur):
-    """Récupère un joueur spécifique par son idJoueur"""
-    query = "SELECT idjoueur AS idJoueur, nom, prenom, pseudo FROM Joueur WHERE idjoueur = %s"
-    result = execute_select_query(connexion, query, (id_joueur,))
-    return result[0] if result else None'''
 def get_joueur(connexion, id_joueur):
     query = "SELECT idjoueur AS idJoueur, nom, prenom, pseudo FROM Joueur WHERE idjoueur = %s"
     result = execute_select_query(connexion, query, (id_joueur,))
@@ -52,79 +64,61 @@ def get_joueur(connexion, id_joueur):
     return result[0] if result else None
 
 def get_instances(connexion, nom_table):
-    """Retourne toutes les instances d'une table donnée"""
     if nom_table.lower() == 'joueur':
-        query = "SELECT idjoueur AS idJoueur, nom, prenom, pseudo FROM joueur"
+        query = "SELECT idjoueur AS idJoueur, nom, prenom, pseudo FROM Joueur"
     else:
         query = f"SELECT * FROM {nom_table}"
     return execute_select_query(connexion, query)
 
 def count_instances(connexion, nom_table):
-    """Compte le nombre d'instances dans une table donnée"""
     query = f"SELECT COUNT(*) AS nb FROM {nom_table}"
     result = execute_select_query(connexion, query)
     return result[0]['nb'] if result else 0
 
-'''def get_dernières_parties(connexion):
-    """Récupère les 5 dernières parties terminées"""
-    query = """
-    SELECT p.idPartie, p.score, j.pseudo, p.n AS taille_grille, p.difficulte
-    FROM Partie p
-    JOIN Joueur j ON p.idJoueur = j.idJoueur
-    WHERE p.etat = 'Terminée'
-    ORDER BY p.idPartie DESC
-    LIMIT 5
-    """
-    return execute_select_query(connexion, query)'''
 def get_dernières_parties(connexion):
     query = """
-        SELECT p.idPartie, p.score, j.pseudo
+        SELECT p.idPartie, p.score, j.pseudo, g.dimension AS taille_grille, g.niveau AS difficulte
         FROM Partie p
         JOIN Joueur j ON p.idJoueur = j.idJoueur
-        ORDER BY p.date_Debut DESC
+        JOIN Grille g ON p.idgrille = g.idgrille
+        WHERE p.etat = 'Terminée'
+        ORDER BY p.date_debut DESC
         LIMIT 10
     """
     return execute_select_query(connexion, query)
 
 def count_parties_en_cours(connexion):
-    """Compte les parties en cours"""
     query = "SELECT COUNT(*) AS nb FROM Partie WHERE etat = 'En cours'"
     result = execute_select_query(connexion, query)
     return result[0]['nb'] if result else 0
 
 # Fonctions pour la page des règles
 def get_grid_size(connexion, id_grille):
-    """
-    Récupère la taille maximale de la grille pour un idGrille donné.
-    """
     query = """
-    SELECT MAX(num_ligne) + 1 AS max_lignes, MAX(num_colonne) + 1 AS max_colonnes
-    FROM Grille
-    WHERE idGrille = %s
+        SELECT dimension
+        FROM Grille
+        WHERE idGrille = %s
     """
     result = execute_select_query(connexion, query, (id_grille,))
-    if result and result[0]['max_lignes'] and result[0]['max_colonnes']:
-        return max(result[0]['max_lignes'], result[0]['max_colonnes'])
+    if result and result[0]['dimension']:
+        return result[0]['dimension']
     logger.warning(f"Aucune grille trouvée pour idGrille={id_grille}")
     return None
 
 def get_random_tiles(connexion):
-    """
-    Récupère aléatoirement une tuile de jeu et une tuile de contrainte.
-    """
     query_tj = """
-    SELECT fichierT
-    FROM Tuile
-    WHERE typeT = 'jeu'
-    ORDER BY RANDOM()
-    LIMIT 1
+        SELECT fichierT
+        FROM Tuile
+        WHERE typeT = 'jeu'
+        ORDER BY RANDOM()
+        LIMIT 1
     """
     query_tc = """
-    SELECT fichierT
-    FROM Tuile
-    WHERE typeT = 'contrainte'
-    ORDER BY RANDOM()
-    LIMIT 1
+        SELECT fichierT
+        FROM Tuile
+        WHERE typeT = 'contrainte'
+        ORDER BY RANDOM()
+        LIMIT 1
     """
     tj_result = execute_select_query(connexion, query_tj)
     tc_result = execute_select_query(connexion, query_tc)
@@ -135,26 +129,24 @@ def get_random_tiles(connexion):
 
 # Fonctions pour la page des classements
 def get_all_classements(connexion):
-    """Récupère tous les classements disponibles"""
     query = """
-    SELECT idCl, nom, taille_grille_associee, niveau
-    FROM Classement
-    ORDER BY nom
+        SELECT idCl, nom, taille_grille_associee, niveau
+        FROM Classement
+        ORDER BY nom
     """
     try:
         result = execute_select_query(connexion, query)
-        logger.debug(f"[DEBUG] get_all_classements: {len(result)} classements récupérés: {result}")
+        logger.debug(f"[DEBUG] get_all_classements: {len(result)} classements récupérés")
         return result
     except Exception as e:
         logger.error(f"[ERROR] get_all_classements failed: {str(e)}")
         return []
 
 def get_classement_details(connexion, id_classement):
-    """Récupère les détails d'un classement spécifique"""
     query = """
-    SELECT idCl, nom, taille_grille_associee, niveau, date_Creation, date_mise_a_jour
-    FROM Classement
-    WHERE idCl = %s
+        SELECT idCl, nom, taille_grille_associee, niveau, date_Creation, date_mise_a_jour
+        FROM Classement
+        WHERE idCl = %s
     """
     try:
         result = execute_select_query(connexion, query, (id_classement,))
@@ -164,38 +156,34 @@ def get_classement_details(connexion, id_classement):
         return None
 
 def get_joueurs_by_classement(connexion, id_classement):
-    """
-    Récupère les joueurs associés à un classement spécifique avec leur rang, score et date.
-    """
     query = """
-    SELECT 
-        j.idJoueur,
-        j.nom, 
-        j.prenom, 
-        j.pseudo, 
-        p.score, 
-        p.date_Debut AS date_fin,
-        RANK() OVER (ORDER BY p.score DESC, p.date_Debut ASC) AS rang
-    FROM Partie p
-    JOIN Joueur j ON p.idJoueur = j.idJoueur
-    JOIN Classement c ON c.taille_grille_associee = p.n AND c.niveau = p.difficulte
-    WHERE p.etat = 'Terminée' AND c.idCl = %s
-    ORDER BY p.score DESC, p.date_Debut ASC
+        SELECT 
+            j.idJoueur,
+            j.nom, 
+            j.prenom, 
+            j.pseudo, 
+            p.score, 
+            p.date_debut AS date_fin,
+            RANK() OVER (ORDER BY p.score DESC, p.date_debut ASC) AS rang
+        FROM Partie p
+        JOIN Joueur j ON p.idJoueur = j.idJoueur
+        JOIN Classement c ON c.taille_grille_associee = p.n AND c.niveau = p.difficulte
+        WHERE p.etat = 'Terminée' AND c.idCl = %s
+        ORDER BY p.score DESC, p.date_debut ASC
     """
     try:
         result = execute_select_query(connexion, query, (id_classement,))
-        logger.debug(f"[DEBUG] get_joueurs_by_classement idCl={id_classement}: {len(result)} joueurs récupérés: {result}")
+        logger.debug(f"[DEBUG] get_joueurs_by_classement idCl={id_classement}: {len(result)} joueurs récupérés")
         return result
     except Exception as e:
         logger.error(f"Erreur get_joueurs_by_classement idCl={id_classement}: {str(e)}")
         return []
-    
+
 def get_classements_summary(connexion):
-    """Récupère une liste de classements avec nom, taille de grille et niveau."""
     query = """
-    SELECT idCl, nom, taille_grille_associee, niveau
-    FROM Classement
-    ORDER BY nom
+        SELECT idCl, nom, taille_grille_associee, niveau
+        FROM Classement
+        ORDER BY nom
     """
     try:
         result = execute_select_query(connexion, query)
@@ -204,287 +192,617 @@ def get_classements_summary(connexion):
     except Exception as e:
         logger.error(f"Erreur get_classements_summary: {str(e)}")
         return []
+
 # Fonctions pour la page des statistiques
 def get_avg_parties_par_joueur(connexion):
-    """Calcule le nombre moyen de parties par joueur"""
     query = """
-    SELECT COALESCE(AVG(nb_parties), 0) AS avg
-    FROM (
-        SELECT j.idJoueur, COUNT(p.idPartie) AS nb_parties
-        FROM Joueur j
-        LEFT JOIN Partie p ON j.idJoueur = p.idJoueur
-        GROUP BY j.idJoueur
-    ) AS parties_par_joueur
+        SELECT COALESCE(AVG(nb_parties), 0) AS avg
+        FROM (
+            SELECT j.idJoueur, COUNT(p.idPartie) AS nb_parties
+            FROM Joueur j
+            LEFT JOIN Partie p ON j.idJoueur = p.idJoueur
+            GROUP BY j.idJoueur
+        ) AS parties_par_joueur
     """
     result = execute_select_query(connexion, query)
     return result if result else []
 
 def get_joueur_max_score(connexion):
-    """Récupère le joueur avec le score le plus élevé"""
     query = """
-    SELECT j.idJoueur, j.nom, j.prenom, j.pseudo, MAX(p.score) AS max_score
-    FROM Joueur j
-    JOIN Partie p ON j.idJoueur = p.idJoueur
-    GROUP BY j.idJoueur, j.nom, j.prenom, j.pseudo
-    ORDER BY max_score DESC
-    LIMIT 1
+        SELECT j.idJoueur, j.nom, j.prenom, j.pseudo, MAX(p.score) AS max_score
+        FROM Joueur j
+        JOIN Partie p ON j.idJoueur = p.idJoueur
+        GROUP BY j.idJoueur, j.nom, j.prenom, j.pseudo
+        ORDER BY max_score DESC
+        LIMIT 1
     """
     result = execute_select_query(connexion, query)
     return result if result else []
 
 def get_joueur_min_score(connexion):
-    """Récupère le joueur avec le score le plus bas"""
     query = """
-    SELECT j.idJoueur, j.nom, j.prenom, j.pseudo, MIN(p.score) AS min_score
-    FROM Joueur j
-    JOIN Partie p ON j.idJoueur = p.idJoueur
-    GROUP BY j.idJoueur, j.nom, j.prenom, j.pseudo
-    ORDER BY min_score ASC
-    LIMIT 1
+        SELECT j.idJoueur, j.nom, j.prenom, j.pseudo, MIN(p.score) AS min_score
+        FROM Joueur j
+        JOIN Partie p ON j.idJoueur = p.idJoueur
+        GROUP BY j.idJoueur, j.nom, j.prenom, j.pseudo
+        ORDER BY min_score ASC
+        LIMIT 1
     """
     result = execute_select_query(connexion, query)
     return result if result else []
 
 def get_joueurs_sans_contraintes(connexion):
-    """Récupère les joueurs et parties sans contraintes validées"""
     query = """
-    SELECT j.idJoueur, j.nom, j.prenom, j.pseudo, p.idPartie, p.score
-    FROM Joueur j
-    JOIN Partie p ON j.idJoueur = p.idJoueur
-    LEFT JOIN Contient ct ON ct.idGrille = p.idGrille 
-        AND ct.num_ligne = p.num_ligne 
-        AND ct.num_colonne = p.num_colonne
-    LEFT JOIN A_Pour_Element ape ON ape.idT = ct.idT
-    LEFT JOIN Concerne cc ON cc.idE = ape.idE
-    WHERE p.etat = 'Terminée'
-    GROUP BY j.idJoueur, j.nom, j.prenom, j.pseudo, p.idPartie, p.score
-    HAVING COUNT(CASE WHEN cc.nb_instances_element > 0 THEN 1 END) = 0
+        SELECT j.idJoueur, j.nom, j.prenom, j.pseudo, p.idPartie, p.score
+        FROM Joueur j
+        JOIN Partie p ON j.idJoueur = p.idJoueur
+        LEFT JOIN Contient ct ON ct.idGrille = p.idGrille
+        LEFT JOIN A_Pour_Element ape ON ape.idT = ct.idT
+        LEFT JOIN Concerne cc ON cc.idE = ape.idE
+        WHERE p.etat = 'Terminée'
+        GROUP BY j.idJoueur, j.nom, j.prenom, j.pseudo, p.idPartie, p.score
+        HAVING COUNT(CASE WHEN cc.nb_instances_element > 0 THEN 1 END) = 0
     """
     return execute_select_query(connexion, query)
 
 def get_avg_score_par_difficulte(connexion):
-    """Calcule le score moyen par niveau de difficulté"""
     query = """
-    SELECT p.difficulte AS niveau, COALESCE(AVG(p.score), 0) AS avg_score
-    FROM Partie p
-    WHERE p.etat = 'Terminée'
-    GROUP BY p.difficulte
-    ORDER BY p.difficulte
+        SELECT g.niveau AS niveau, COALESCE(AVG(p.score), 0) AS avg_score
+        FROM Partie p
+        JOIN Grille g ON p.idgrille = g.idgrille
+        WHERE p.etat = 'Terminée'
+        GROUP BY g.niveau
+        ORDER BY g.niveau
     """
     try:
         result = execute_select_query(connexion, query)
         return result if result else []
-    except psycopg2.errors.UndefinedColumn as e:
+    except psycopg.Error as e:
         logger.error(f"Colonne introuvable dans la table Partie: {str(e)}")
         return []
 
-# Partie
-def get_parties_en_cours(connexion, id_joueur):
-    query = """
-        SELECT p.idPartie, p.score, p.etat
-        FROM Partie p
-        WHERE p.idJoueur = %s AND p.etat = 'En cours';
-    """
-    return execute_select_query(connexion, query, (id_joueur,))
-
-
-
-def get_grille_by_partie(connexion, id_partie):
-    query = """
-    SELECT g.idGrille, g.num_ligne, g.num_colonne, c.idT AS idc
-    FROM Grille g
-    LEFT JOIN Contient c ON g.idGrille = c.idGrille 
-        AND g.num_ligne = c.num_ligne 
-        AND g.num_colonne = c.num_colonne
-    WHERE g.idGrille = %s
-    """
-    result = execute_select_query(connexion, query, (id_partie,))
-    if result:
-        taille = max(max(r['num_ligne'], r['num_colonne']) for r in result) + 1
-        for r in result:
-            r['taille'] = taille
-    return result
-
-def get_pioche_by_partie(connexion, id_partie):
-    query = """
-    SELECT idT AS id, nb_tuiles_decouverte AS nb
-    FROM A_Pioche
-    WHERE idP = %s
-    """
-    result = execute_select_query(connexion, query, (id_partie,))
-    return result if result else []
-
-# Jeu
-def placer_tuile(connexion, id_partie, ligne, colonne, index_tuile):
-    try:
-        # Vérifier si la tuile est disponible dans la pioche
-        query_check = """
-        SELECT nb_tuiles_decouverte
-        FROM A_Pioche
-        WHERE idP = %s AND idT = %s
-        """
-        result = execute_select_query(connexion, query_check, (id_partie, index_tuile))
-        if not result or result[0]['nb_tuiles_decouverte'] <= 0:
-            raise ValueError("Tuile non disponible dans la pioche.")
-
-        # Placer la tuile sur la grille
-        query = """
-        INSERT INTO Contient (idT, idGrille, num_ligne, num_colonne)
-        VALUES (%s, %s, %s, %s)
-        ON CONFLICT (idGrille, num_ligne, num_colonne) DO UPDATE SET idT = %s
-        """
-        execute_insert_query(connexion, query, (index_tuile, id_partie, ligne, colonne, index_tuile))
-
-        # Mettre à jour la pioche
-        query_pioche = """
-        UPDATE A_Pioche
-        SET nb_tuiles_decouverte = nb_tuiles_decouverte - 1
-        WHERE idP = %s AND idT = %s
-        """
-        execute_insert_query(connexion, query_pioche, (id_partie, index_tuile))
-    except Exception as e:
-        logger.error(f"Erreur lors du placement de la tuile : {str(e)}")
-        raise e
-
-def arreter_partie(connexion, id_partie):
-    query = """
-    UPDATE Partie SET etat = 'Arrêtée' WHERE idPartie = %s
-    """
-    execute_insert_query(connexion, query, (id_partie,))
-
-def cloturer_partie(connexion, id_partie, grille_2d, contraintes_lignes, contraintes_colonnes):
-    taille = len(grille_2d)
-    score = 0
-    validations = {'lignes': contraintes_lignes, 'colonnes': contraintes_colonnes}
-
-    for i in range(1, taille - 1):
-        if validations['lignes'][i] and any(grille_2d[i][j] != ' ' for j in range(1, taille - 1)):
-            validations['lignes'][i]['valide'] = True
-            score += 1
-        elif validations['lignes'][i]:
-            validations['lignes'][i]['valide'] = False
-        
-        if validations['colonnes'][i] and any(grille_2d[j][i] != ' ' for j in range(1, taille - 1)):
-            validations['colonnes'][i]['valide'] = True
-            score += 1
-        elif validations['colonnes'][i]:
-            validations['colonnes'][i]['valide'] = False
-
-    query = """
-    UPDATE Partie SET etat = 'Terminée', score = %s WHERE idPartie = %s
-    """
-    execute_insert_query(connexion, query, (score, id_partie))
-
-    return score, validations
-
-def get_classement(connexion, taille, difficulte):
-    query = """
-    SELECT p.idJoueur, p.score
-    FROM Partie p
-    WHERE p.etat = 'Terminée'
-    ORDER BY p.score DESC
-    """
-    result = execute_select_query(connexion, query)
-    total_joueurs = len(set(r['idjoueur'] for r in result))
-    rang = next((i + 1 for i, r in enumerate(result) if r['idjoueur'] == SESSION['JOUEUR']['idjoueur']), total_joueurs + 1)
-    return {'rang': rang, 'total_joueurs': total_joueurs}
-
-def get_partie(connexion, id_partie):
-    query = """
-        SELECT idPartie, date_Debut, etat, score, idJoueur, idGrille, num_ligne, num_colonne
-        FROM Partie
-        WHERE idPartie = %s
-    """
-    try:
-        result = execute_select_query(connexion, query, (id_partie,))
-        return result[0] if result else None
-    except Exception as e:
-        logger.error(f"Erreur get_partie : {str(e)}")
-        return None
-
-def create_partie(connexion, id_joueur, difficulte, taille_grille, niveau_contraintes):
+# Fonctions pour la gestion des parties
+def create_partie(connexion, id_joueur, difficulte, taille_grille):
     print("[DEBUG MODEL] Entrée dans create_partie: id_joueur=", id_joueur, "difficulte=", difficulte, "taille_grille=", taille_grille)
     try:
+        # Valider les entrées
+        if not isinstance(taille_grille, int) or taille_grille < 2 or taille_grille > 10:
+            raise ValueError("Taille de grille invalide. Doit être entre 2 et 10.")
+        if difficulte not in ['Facile', 'Moyen', 'Difficile']:
+            raise ValueError("Difficulté invalide. Doit être 'Facile', 'Moyen' ou 'Difficile'.")
+
+        # Générer idGrille
+        id_grille = incrementeId(connexion, 'idgrille', 'Grille')
+        if id_grille is None:
+            raise ValueError("Échec de la génération de l'ID de grille.")
+        print("[DEBUG MODEL] idGrille généré:", id_grille)
+
+        # Insérer Grille
+        grille_query = """
+            INSERT INTO Grille (idgrille, dimension, niveau)
+            VALUES (%s, %s, %s)
+        """
+        execute_insert_query(connexion, grille_query, (id_grille, taille_grille, difficulte.lower()))
+        print("[DEBUG MODEL] Grille insérée: idGrille=", id_grille)
+
+        # Sélectionner les tuiles de contrainte (sans filtre niveau)
         with connexion.cursor() as cursor:
-            # Générer un idGrille
-            cursor.execute("SELECT MAX(idgrille) FROM Grille")
-            max_id = cursor.fetchone()[0]
-            id_grille = (max_id + 1) if max_id is not None else 1
-            print("[DEBUG MODEL] idGrille généré:", id_grille)
-
-            # Insérer dans Grille
             cursor.execute(
-                "INSERT INTO Grille (idgrille, num_ligne, num_colonne) VALUES (%s, %s, %s)",
-                (id_grille, 0, 0)
+                "SELECT idT FROM Tuile WHERE typeT = 'contrainte' AND idT BETWEEN 101 AND 164"
             )
-            print("[DEBUG MODEL] Grille insérée: idGrille=", id_grille)
+            tuiles_contraintes = [row[0] for row in cursor.fetchall()]
+            print("[DEBUG MODEL] Tuiles contraintes disponibles:", len(tuiles_contraintes))
 
-            # Insérer dans Partie
-            cursor.execute(
-                "INSERT INTO Partie (date_debut, etat, score, idgrille, num_ligne, num_colonne, idjoueur) "
-                "VALUES (NOW(), 'En cours', 0, %s, %s, %s, %s) RETURNING idpartie",
-                (id_grille, 0, 0, id_joueur)
-            )
-            id_partie = cursor.fetchone()[0]
-            print("[DEBUG MODEL] Partie créée: id_partie=", id_partie)
+            # Vérifier si assez de tuiles
+            if len(tuiles_contraintes) < taille_grille * 2:
+                raise ValueError(f"Pas assez de tuiles contraintes disponibles: {len(tuiles_contraintes)} trouvées, {taille_grille * 2} requises")
+            
+            # Sélectionner aléatoirement les tuiles nécessaires
+            tuiles_selectionnees = random.sample(tuiles_contraintes, taille_grille * 2)
+            random.shuffle(tuiles_selectionnees)
+            print("[DEBUG MODEL] Tuiles sélectionnées:", tuiles_selectionnees)
 
-            connexion.commit()
-            return id_partie
+            # Placer les tuiles de contrainte (n pour colonnes, n pour lignes)
+            for idx in range(taille_grille):
+                id_tuile = tuiles_selectionnees[idx]
+                dimension_idx = idx  # Index pour les colonnes
+                cursor.execute(
+                    """
+                    INSERT INTO Contient (idgrille, idT, dimension)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (id_grille, id_tuile, dimension_idx)
+                )
+                print("[DEBUG MODEL] Tuile contrainte placée (colonne): idT=", id_tuile, "à dimension=", dimension_idx)
+            
+            for idx in range(taille_grille):
+                id_tuile = tuiles_selectionnees[taille_grille + idx]
+                dimension_idx = taille_grille + idx  # Index pour les lignes
+                cursor.execute(
+                    """
+                    INSERT INTO Contient (idgrille, idT, dimension)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (id_grille, id_tuile, dimension_idx)
+                )
+                print("[DEBUG MODEL] Tuile contrainte placée (ligne): idT=", id_tuile, "à dimension=", dimension_idx)
+
+        # Créer Partie
+        now = datetime.now()
+        date_partie = now.strftime("%Y-%m-%d")
+        id_partie = incrementeId(connexion, 'idpartie', 'Partie')
+        if id_partie is None:
+            raise ValueError("Échec de la génération de l'ID de partie.")
+        partie_query = """
+            INSERT INTO Partie (idpartie, date_debut, etat, score, idgrille, idjoueur)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING idpartie
+        """
+        result = execute_insert_query(connexion, partie_query, (
+            id_partie, date_partie, 'En cours', 0, id_grille, id_joueur
+        ))
+        id_partie = result[0]['idpartie'] if result else None
+        if id_partie is None:
+            raise ValueError("Échec de la création de la partie.")
+        print("[DEBUG MODEL] Partie créée: id_partie=", id_partie)
+
+        # Créer pioche
+        create_pioche(connexion, id_partie, taille_grille)
+
+        return id_partie
     except Exception as e:
         print("[DEBUG MODEL] Erreur création partie:", str(e))
         connexion.rollback()
         raise
-
-def create_grille(connexion, id_partie, taille, contraintes):
+    
+def create_grille(connexion, id_grille, taille, difficulte):
     try:
-        with connexion.cursor() as cursor:
-            # Création des lignes/colonnes de contraintes
-            for i in range(taille):
-                niveau = contraintes[i] if i < len(contraintes) else 'facile'
-                cursor.execute(
-                    "INSERT INTO Grille (idGrille, num_ligne, num_colonne, type_cellule, niveau) "
-                    "VALUES (%s, %s, 0, 'contrainte', %s)",
-                    (id_partie, i, niveau)
-                )
-                cursor.execute(
-                    "INSERT INTO Grille (idGrille, num_ligne, num_colonne, type_cellule, niveau) "
-                    "VALUES (%s, 0, %s, 'contrainte', %s)",
-                    (id_partie, i, niveau)
-                )
-            
-            # Création des cellules de jeu
-            for i in range(1, taille):
-                for j in range(1, taille):
-                    cursor.execute(
-                        "INSERT INTO Grille (idGrille, num_ligne, num_colonne, type_cellule) "
-                        "VALUES (%s, %s, %s, 'jeu')",
-                        (id_partie, i, j)
-                    )
-            
-            connexion.commit()
-            return True
+        grille_query = """
+            INSERT INTO Grille (idgrille, dimension, niveau)
+            VALUES (%s, %s, %s)
+        """
+        execute_insert_query(connexion, grille_query, (id_grille, taille, difficulte.lower()))
+        print("[DEBUG MODEL] Grille créée: idGrille=", id_grille)
+        return True
     except Exception as e:
+        logger.error(f"Erreur lors de la création de la grille: {str(e)}")
         connexion.rollback()
         raise e
 
 def create_pioche(connexion, id_partie, taille):
     try:
         with connexion.cursor() as cursor:
-            # Récupération des tuiles disponibles
-            cursor.execute("SELECT idT FROM Tuile WHERE typeT = 'jeu'")
-            tuiles = [row[0] for row in cursor.fetchall()]
-            
-            # Création de la pioche avec 2*n tuiles de chaque type
-            for tuile_id in tuiles:
+            # Générer un idP unique pour la table Pioche
+            id_pioche = incrementeId(connexion, 'idP', 'Pioche')
+            if id_pioche is None:
+                raise ValueError("Échec de la génération de l'ID de pioche.")
+            print("[DEBUG MODEL] idP généré:", id_pioche)
+
+            # Insérer une entrée dans la table Pioche associée à id_partie
+            pioche_query = """
+                INSERT INTO Pioche (idP, idPartie)
+                VALUES (%s, %s)
+            """
+            cursor.execute(pioche_query, (id_pioche, id_partie))
+            print("[DEBUG MODEL] Pioche insérée: idP=", id_pioche, "idPartie=", id_partie)
+
+            # Récupérer toutes les tuiles de jeu
+            cursor.execute(
+                "SELECT idT FROM Tuile WHERE typeT = 'jeu' AND idT BETWEEN 1 AND 63"
+            )
+            tuiles_jeu = [row[0] for row in cursor.fetchall()]
+            print("[DEBUG MODEL] Tuiles de jeu récupérées:", len(tuiles_jeu))
+
+            # Insérer chaque tuile dans A_Pioche avec l'idP généré
+            for tuile_id in tuiles_jeu:
                 cursor.execute(
-                    "INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte) "
-                    "VALUES (%s, %s, %s)",
-                    (id_partie, tuile_id, 2 * taille)
+                    """
+                    INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (id_pioche, tuile_id, taille * 2)
                 )
-            
+                print("[DEBUG MODEL] Tuile insérée dans A_Pioche: idP=", id_pioche, "idT=", tuile_id)
+
+            print("[DEBUG MODEL] Pioche créée pour idPartie=", id_partie)
             connexion.commit()
             return True
     except Exception as e:
+        logger.error(f"Erreur lors de la création de la pioche: {str(e)}")
         connexion.rollback()
         raise e
 
+def corriger_contraintes_partie(connexion, id_partie):
+    print("[DEBUG MODEL] Correction contraintes pour id_partie:", id_partie)
+    try:
+        with connexion.cursor() as cursor:
+            # Retrieve idGrille and difficulte
+            cursor.execute("SELECT idgrille, difficulte FROM Partie WHERE idpartie = %s", (id_partie,))
+            result = cursor.fetchone()
+            if not result:
+                print("[DEBUG MODEL] Partie non trouvée:", id_partie)
+                return False
+            id_grille, difficulte = result
+
+            # Retrieve dimension
+            cursor.execute("SELECT dimension FROM Grille WHERE idgrille = %s", (id_grille,))
+            taille = cursor.fetchone()[0]
+            if not taille:
+                print("[DEBUG MODEL] Grille non trouvée pour id_grille:", id_grille)
+                return False
+            print("[DEBUG MODEL] Taille grille:", taille)
+
+            # Retrieve constraint tiles
+            cursor.execute(
+                "SELECT idT FROM Tuile WHERE typeT = 'contrainte' AND idT BETWEEN 101 AND 164"
+            )
+            tuiles_contraintes = [row[0] for row in cursor.fetchall()]
+            if not tuiles_contraintes:
+                print("[DEBUG MODEL] Aucune tuile contrainte disponible")
+                return False
+            random.shuffle(tuiles_contraintes)
+            print("[DEBUG MODEL] Tuiles contraintes:", tuiles_contraintes)
+
+            # Delete existing constraint tiles (where dimension indicates constraints)
+            cursor.execute(
+                """
+                DELETE FROM Contient
+                WHERE idgrille = %s AND dimension < %s
+                """,
+                (id_grille, taille * 2)  # Constraints have dimension < 2 * taille
+            )
+            print("[DEBUG MODEL] Tuiles contraintes supprimées")
+
+            # Insert new constraint tiles
+            for idx in range(taille):
+                id_tuile = tuiles_contraintes[idx]
+                dimension_idx = idx  # Index pour les colonnes
+                cursor.execute(
+                    """
+                    INSERT INTO Contient (idgrille, idT, dimension)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (id_grille, id_tuile, dimension_idx)
+                )
+                print("[DEBUG MODEL] Tuile contrainte placée (colonne): idT=", id_tuile, "à dimension=", dimension_idx)
+            
+            for idx in range(taille):
+                id_tuile = tuiles_contraintes[taille + idx]
+                dimension_idx = taille + idx  # Index pour les lignes
+                cursor.execute(
+                    """
+                    INSERT INTO Contient (idgrille, idT, dimension)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (id_grille, id_tuile, dimension_idx)
+                )
+                print("[DEBUG MODEL] Tuile contrainte placée (ligne): idT=", id_tuile, "à dimension=", dimension_idx)
+
+            connexion.commit()
+            return True
+    except Exception as e:
+        print("[DEBUG MODEL] Erreur correction contraintes:", str(e))
+        connexion.rollback()
+        return False
+
+def get_parties_en_cours(connexion, id_joueur):
+    query = """
+        SELECT p.idPartie, p.score, p.etat
+        FROM Partie p
+        WHERE p.idJoueur = %s AND p.etat = 'En cours'
+    """
+    return execute_select_query(connexion, query, (id_joueur,))
+
+def get_grille_by_partie(connexion, id_grille):
+    print("[DEBUG MODEL] Chargement grille pour id_grille:", id_grille)
+    try:
+        with connexion.cursor() as cursor:
+            # Récupérer la dimension
+            cursor.execute(
+                "SELECT dimension FROM Grille WHERE idgrille = %s",
+                (id_grille,)
+            )
+            result = cursor.fetchone()
+            if not result or result[0] is None:
+                print("[DEBUG MODEL] Grille non trouvée pour id_grille:", id_grille)
+                return []
+            taille = result[0]
+            print("[DEBUG MODEL] Dimension de la grille:", taille)
+
+            # Récupérer les tuiles
+            cursor.execute(
+                """
+                SELECT c.idT AS idc, c.dimension
+                FROM Contient c
+                WHERE c.idGrille = %s
+                """,
+                (id_grille,)
+            )
+            tuiles = cursor.fetchall()
+
+            # Construire la grille
+            grille = []
+            for i in range(taille):
+                for j in range(taille):
+                    # Calculer dimension pour la position (i,j)
+                    dimension_idx = (i * taille + j) + taille  # Décalage pour éviter les contraintes
+                    cellule = {
+                        'idgrille': id_grille,
+                        'num_ligne': i,
+                        'num_colonne': j,
+                        'idc': None,
+                        'taille': taille
+                    }
+                    for tuile in tuiles:
+                        if tuile[1] == dimension_idx:
+                            cellule['idc'] = tuile[0]
+                            break
+                        # Gérer les contraintes (dimension < taille pour colonnes, dimension entre taille et 2*taille pour lignes)
+                        if i == 0 and tuile[1] == j:
+                            cellule['idc'] = tuile[0]
+                        elif j == 0 and tuile[1] == (taille + i):
+                            cellule['idc'] = tuile[0]
+                    grille.append(cellule)
+            print("[DEBUG MODEL] Grille retournée:", grille)
+            return grille
+    except Exception as e:
+        print("[DEBUG MODEL] Erreur chargement grille:", str(e))
+        raise
+
+def get_pioche_by_partie(connexion, id_partie):
+    query = """
+        SELECT ap.idT AS id, ap.nb_tuiles_decouverte AS nb
+        FROM A_Pioche ap
+        JOIN Pioche p ON ap.idP = p.idP
+        WHERE p.idPartie = %s
+    """
+    result = execute_select_query(connexion, query, (id_partie,))
+    return result if result else []
+
+def placer_tuile(connexion, id_partie, ligne, colonne, index_tuile):
+    try:
+        with connexion.cursor() as cursor:
+            # Récupérer idGrille et taille
+            cursor.execute(
+                """
+                SELECT p.idgrille, g.dimension AS n
+                FROM Partie p
+                JOIN Grille g ON p.idgrille = g.idgrille
+                WHERE p.idpartie = %s
+                """,
+                (id_partie,)
+            )
+            result = cursor.fetchone()
+            if not result:
+                raise ValueError("Partie introuvable.")
+            id_grille, taille = result
+
+            # Récupérer idP à partir de la table Pioche
+            cursor.execute(
+                """
+                SELECT idP FROM Pioche WHERE idPartie = %s
+                """,
+                (id_partie,)
+            )
+            result = cursor.fetchone()
+            if not result:
+                raise ValueError("Pioche introuvable pour cette partie.")
+            id_pioche = result[0]
+
+            # Vérifier la pioche
+            cursor.execute(
+                """
+                SELECT nb_tuiles_decouverte
+                FROM A_Pioche
+                WHERE idP = %s AND idT = %s
+                """,
+                (id_pioche, index_tuile)
+            )
+            result = cursor.fetchone()
+            if not result or result[0] <= 0:
+                raise ValueError("Tuile non disponible dans la pioche.")
+
+            # Calculer dimension pour la position (ligne, colonne)
+            dimension_idx = (ligne * taille + colonne) + taille  # Décalage pour éviter les contraintes
+
+            # Vérifier si la cellule est vide
+            cursor.execute(
+                """
+                SELECT idT FROM Contient
+                WHERE idGrille = %s AND dimension = %s
+                """,
+                (id_grille, dimension_idx)
+            )
+            if cursor.fetchone():
+                raise ValueError("Cellule déjà occupée.")
+
+            # Vérifier si la position est valide (pas sur une contrainte)
+            if ligne == 0 or colonne == 0:
+                raise ValueError("Impossible de placer une tuile sur une contrainte.")
+
+            # Placer la tuile
+            cursor.execute(
+                """
+                INSERT INTO Contient (idgrille, idT, dimension)
+                VALUES (%s, %s, %s)
+                """,
+                (id_grille, index_tuile, dimension_idx)
+            )
+
+            # Mettre à jour la pioche
+            cursor.execute(
+                """
+                UPDATE A_Pioche
+                SET nb_tuiles_decouverte = nb_tuiles_decouverte - 1
+                WHERE idP = %s AND idT = %s
+                """,
+                (id_pioche, index_tuile)
+            )
+
+            # Vérifier si la grille est pleine
+            cursor.execute(
+                """
+                SELECT COUNT(*) FROM Contient
+                WHERE idGrille = %s AND dimension >= %s AND dimension < %s
+                """,
+                (id_grille, taille, taille + (taille * taille))
+            )
+            tuiles_jeu = cursor.fetchone()[0]
+            if tuiles_jeu >= (taille * taille):
+                print("[DEBUG MODEL] Grille pleine, déclenchement clôture")
+                score, validations = cloturer_partie(connexion, id_partie, id_grille, taille)
+                return {'complete': True, 'score': score, 'validations': validations}
+            
+            connexion.commit()
+            return {'complete': False}
+    except Exception as e:
+        logger.error(f"Erreur lors du placement de la tuile: {str(e)}")
+        connexion.rollback()
+        raise
+
+def arreter_partie(connexion, id_partie):
+    query = """
+        UPDATE Partie SET etat = 'Arrêtée' WHERE idPartie = %s
+    """
+    execute_insert_query(connexion, query, (id_partie,))
+
+def cloturer_partie(connexion, id_partie, id_grille, taille):
+    print("[DEBUG MODEL] Clôture partie id_partie:", id_partie)
+    try:
+        with connexion.cursor() as cursor:
+            # Retrieve constraint tiles
+            cursor.execute(
+                """
+                SELECT idT, dimension
+                FROM Contient
+                WHERE idGrille = %s AND dimension < %s
+                """,
+                (id_grille, taille * 2)  # Constraints have dimension < 2 * taille
+            )
+            contraintes = cursor.fetchall()
+            validations = {'lignes': {}, 'colonnes': {}}
+            score = 0
+
+            # Validate constraints
+            for c in contraintes:
+                id_tuile, dimension_idx = c
+                if dimension_idx < taille:  # Contraintes de colonnes
+                    colonne = dimension_idx
+                    validations['colonnes'][colonne] = {'idT': id_tuile, 'valide': False}
+                    # Calculer les dimensions correspondant à cette colonne
+                    dimension_start = taille + (taille * colonne)
+                    dimension_end = dimension_start + taille
+                    cursor.execute(
+                        """
+                        SELECT COUNT(*) FROM Contient
+                        WHERE idGrille = %s AND dimension >= %s AND dimension < %s AND idT IN (
+                            SELECT idT FROM A_Pour_Element WHERE idE IN (
+                                SELECT idE FROM Concerne WHERE idT = %s
+                            )
+                        )
+                        """,
+                        (id_grille, dimension_start, dimension_end, id_tuile)
+                    )
+                    if cursor.fetchone()[0] >= 1:
+                        validations['colonnes'][colonne]['valide'] = True
+                        score += 1
+                else:  # Contraintes de lignes
+                    ligne = dimension_idx - taille
+                    validations['lignes'][ligne] = {'idT': id_tuile, 'valide': False}
+                    # Calculer les dimensions correspondant à cette ligne
+                    dimension_positions = [taille + (i * taille) + ligne for i in range(taille)]
+                    cursor.execute(
+                        """
+                        SELECT COUNT(*) FROM Contient
+                        WHERE idGrille = %s AND dimension = ANY(%s) AND idT IN (
+                            SELECT idT FROM A_Pour_Element WHERE idE IN (
+                                SELECT idE FROM Concerne WHERE idT = %s
+                            )
+                        )
+                        """,
+                        (id_grille, dimension_positions, id_tuile)
+                    )
+                    if cursor.fetchone()[0] >= 1:
+                        validations['lignes'][ligne]['valide'] = True
+                        score += 1
+
+            # Update Partie
+            cursor.execute(
+                """
+                UPDATE Partie
+                SET etat = 'Terminée', score = %s
+                WHERE idPartie = %s
+                """,
+                (score, id_partie)
+            )
+
+            # Update Classement
+            cursor.execute(
+                """
+                SELECT g.dimension, g.niveau
+                FROM Partie p
+                JOIN Grille g ON p.idgrille = g.idgrille
+                WHERE p.idPartie = %s
+                """,
+                (id_partie,)
+            )
+            taille_grille, difficulte = cursor.fetchone()
+            cursor.execute(
+                """
+                INSERT INTO Classement (nom, taille_grille_associee, niveau)
+                VALUES (%s, %s, %s)
+                ON CONFLICT DO NOTHING
+                """,
+                (f"Classement_{taille_grille}_{difficulte}", taille_grille, difficulte)
+            )
+            connexion.commit()
+            return score, validations
+    except Exception as e:
+        print("[DEBUG MODEL] Erreur clôture partie:", str(e))
+        connexion.rollback()
+        raise
+
+def get_classement(connexion, taille, difficulte):
+    query = """
+        SELECT p.idJoueur, p.score
+        FROM Partie p
+        JOIN Grille g ON p.idgrille = g.idgrille
+        WHERE p.etat = 'Terminée' AND g.dimension = %s AND g.niveau = %s
+        ORDER BY p.score DESC
+    """
+    result = execute_select_query(connexion, query, (taille, difficulte.lower()))
+    total_joueurs = len(set(r['idjoueur'] for r in result))
+    return {'total_joueurs': total_joueurs, 'scores': result}
+
+def get_partie(connexion, id_partie):
+    query = """
+        SELECT 
+            p.idpartie AS idPartie, 
+            p.date_debut, 
+            p.etat, 
+            p.score, 
+            p.idjoueur AS idJoueur, 
+            p.idgrille AS idGrille, 
+            g.dimension AS n, 
+            g.niveau AS difficulte,
+            g.dimension,
+            g.niveau
+        FROM Partie p
+        JOIN Grille g ON p.idgrille = g.idgrille
+        WHERE p.idpartie = %s
+    """
+    try:
+        result = execute_select_query(connexion, query, (id_partie,))
+        if result:
+            grille_query = """
+                SELECT c.idt AS idTuile, c.dimension
+                FROM Contient c
+                WHERE c.idgrille = %s
+            """
+            grille_result = execute_select_query(connexion, grille_query, (result[0]['idgrille'],))
+            result[0]['grille'] = grille_result
+            return result[0]
+        return None
+    except Exception as e:
+        logger.error(f"Erreur get_partie: {str(e)}")
+        return None
