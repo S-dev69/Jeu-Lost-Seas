@@ -1,4 +1,4 @@
-from model.model_pg import get_partie, get_grille_by_partie, placer_tuile, arreter_partie, get_pioche_by_partie, get_classement, remplacer_tuile_pioche
+from model.model_pg import get_partie, get_grille_by_partie, recharger_tuile, arreter_partie, get_pioche_by_partie, get_classement
 from controleurs.includes import add_message, get_static_path
 
 print("[DEBUG] Début exécution jeu.py")
@@ -44,6 +44,14 @@ try:
                     index_tuile = POST.get('index_tuile')
                     pioche_idx = POST.get('pioche_idx')
 
+                    # Si les valeurs sont des listes, prendre le premier élément
+                    if isinstance(dimension_idx, list):
+                        dimension_idx = dimension_idx[0]
+                    if isinstance(index_tuile, list):
+                        index_tuile = index_tuile[0]
+                    if isinstance(pioche_idx, list):
+                        pioche_idx = pioche_idx[0]
+
                     # Validation des entrées
                     if not dimension_idx or not index_tuile or not pioche_idx:
                         raise ValueError("Données du formulaire manquantes.")
@@ -70,16 +78,15 @@ try:
                     if ligne < 1 or colonne < 1 or ligne > taille or colonne > taille:
                         raise ValueError(f"Position invalide: ligne={ligne}, colonne={colonne} (taille={taille})")
 
-                    # Placer la tuile dans la grille
-                    print("[DEBUG] Appel à placer_tuile")
-                    result = placer_tuile(SESSION['CONNEXION'], id_partie, ligne, colonne, index_tuile)
-
-                    # Remplacer la tuile dans la pioche
-                    print("[DEBUG] Appel à remplacer_tuile_pioche")
-                    remplacer_tuile_pioche(SESSION['CONNEXION'], id_partie, index_tuile, pioche_idx)
+                    # Placer la tuile et recharger la pioche
+                    print("[DEBUG] Appel à recharger_tuile")
+                    result = recharger_tuile(SESSION['CONNEXION'], id_partie, ligne, colonne, index_tuile, pioche_idx)
 
                     # Traiter le résultat
-                    if result['complete']:
+                    if result.get('no_tiles_available'):
+                        print("[DEBUG] Aucune tuile disponible pour remplacement")
+                        add_message(SESSION, "warning", "Aucune tuile disponible pour remplacer dans la pioche.")
+                    elif result['complete']:
                         print("[DEBUG] Partie terminée")
                         add_message(SESSION, "success", f"Félicitations ! Partie terminée avec un score de {result['score']} !")
                         REQUEST_VARS['score_final'] = result['score']

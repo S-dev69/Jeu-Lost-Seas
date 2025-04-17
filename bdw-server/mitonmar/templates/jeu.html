@@ -6,7 +6,12 @@
 
     {% if SESSION['MESSAGES'] %}
         {% for message in SESSION['MESSAGES'] %}
-            <div class="alert alert-{{ message.type }}">{{ message.contenu }}</div>
+            <div class="alert alert-{{ message.type }}">
+                {{ message.contenu }}
+                {% if message.type == 'warning' and message.contenu == 'Aucune tuile disponible pour remplacer dans la pioche.' %}
+                    <p><strong>Note :</strong> La pioche est épuisée. Continuez à jouer avec les tuiles restantes ou arrêtez la partie.</p>
+                {% endif %}
+            </div>
         {% endfor %}
         {% set _ = SESSION.__setitem__('MESSAGES', []) %}
     {% endif %}
@@ -158,6 +163,7 @@
         // Gestion du drag-and-drop
         const draggables = document.querySelectorAll('.draggable');
         const droppables = document.querySelectorAll('.droppable');
+        let isSubmitting = false;
 
         console.log('Draggables found:', draggables.length);
         console.log('Droppables found:', droppables.length);
@@ -207,6 +213,11 @@
 
             droppable.addEventListener('drop', (e) => {
                 e.preventDefault();
+                if (isSubmitting) {
+                    console.log('Submission already in progress');
+                    return;
+                }
+                isSubmitting = true;
                 console.log('Drop on:', droppable.dataset.dimension);
                 droppable.style.backgroundColor = '';
                 const tuileId = e.dataTransfer.getData('tuile_id');
@@ -219,6 +230,7 @@
                 if (!tuileId || !piocheIdx || !dimensionIdx) {
                     console.error('Missing data on drop:', { tuileId, piocheIdx, dimensionIdx });
                     alert('Erreur : Données manquantes lors du placement de la tuile.');
+                    isSubmitting = false;
                     return;
                 }
 
@@ -227,6 +239,7 @@
                 if (!form) {
                     console.error('Form not found:', form);
                     alert('Erreur : Formulaire de placement introuvable.');
+                    isSubmitting = false;
                     return;
                 }
 
@@ -241,6 +254,8 @@
                 } catch (error) {
                     console.error('Form submission failed:', error);
                     alert('Erreur lors du placement de la tuile. Veuillez réessayer.');
+                } finally {
+                    isSubmitting = false;
                 }
             });
         });
