@@ -86,15 +86,16 @@ try:
                     if result.get('no_tiles_available'):
                         print("[DEBUG] Aucune tuile disponible pour remplacement")
                         add_message(SESSION, "warning", "Aucune tuile disponible pour remplacer dans la pioche.")
-                    elif result['complete']:
-                        print("[DEBUG] Partie terminée")
+                    elif result.get('complete'):
+                        print("[DEBUG] Partie terminée avec score:", result.get('score'))
                         add_message(SESSION, "success", f"Félicitations ! Partie terminée avec un score de {result['score']} !")
-                        REQUEST_VARS['score_final'] = result['score']
-                        REQUEST_VARS['validations'] = result['validations']
+                        REQUEST_VARS['score_final'] = result.get('score', 0)
+                        REQUEST_VARS['validations'] = result.get('validations', {'lignes': {}, 'colonnes': {}})
+                        print("[DEBUG] Validations transmises:", REQUEST_VARS['validations'])
                         classement = get_classement(SESSION['CONNEXION'], SESSION['partie']['n'], SESSION['partie']['difficulte'])
                         rang = next((i + 1 for i, r in enumerate(classement['scores']) if r['idjoueur'] == SESSION['JOUEUR']['idjoueur']), classement['total_joueurs'] + 1)
                         REQUEST_VARS['classement'] = {'rang': rang, 'total_joueurs': classement['total_joueurs']}
-                        SESSION['current_partie'] = None  # Reset partie
+                        SESSION['current_partie'] = None  # Réinitialiser la partie
                     else:
                         print("[DEBUG] Tuile placée avec succès")
                         add_message(SESSION, "success", "Tuile placée avec succès.")
@@ -134,7 +135,7 @@ try:
                             if actual_cells != expected_cells:
                                 print("[DEBUG] Grille incomplète pour idgrille:", partie['idgrille'])
                                 add_message(SESSION, "warning", "Grille incomplète.")
-                            # Ajouter les chemins d'images avec validation visuelle et dimension
+                            # Ajouter les chemins d'images et validation visuelle
                             for cellule in grille:
                                 if cellule['idc'] is not None:
                                     id_tuile = cellule['idc']
@@ -147,16 +148,23 @@ try:
                                         print("[DEBUG] idc invalide:", id_tuile)
                                     cellule['image'] = get_static_path(filename) if filename else None
                                     # Ajouter indicateur pour contraintes validées
-                                    if 'validations' in REQUEST_VARS and cellule['num_ligne'] == 0 and cellule['num_colonne'] > 0:
-                                        cellule['valide'] = REQUEST_VARS['validations']['colonnes'].get(cellule['num_colonne'] - 1, {}).get('valide', False)
-                                    elif 'validations' in REQUEST_VARS and cellule['num_colonne'] == 0 and cellule['num_ligne'] > 0:
-                                        cellule['valide'] = REQUEST_VARS['validations']['lignes'].get(cellule['num_ligne'] - 1, {}).get('valide', False)
+                                    if 'validations' in REQUEST_VARS and REQUEST_VARS['validations']:
+                                        if cellule['num_ligne'] == 0 and cellule['num_colonne'] > 0:
+                                            # Contrainte de colonne
+                                            col_idx = cellule['num_colonne'] - 1
+                                            cellule['valide'] = REQUEST_VARS['validations']['colonnes'].get(col_idx, {}).get('valide', False)
+                                        elif cellule['num_colonne'] == 0 and cellule['num_ligne'] > 0:
+                                            # Contrainte de ligne
+                                            ligne_idx = cellule['num_ligne'] - 1
+                                            cellule['valide'] = REQUEST_VARS['validations']['lignes'].get(ligne_idx, {}).get('valide', False)
+                                        else:
+                                            cellule['valide'] = None
                                     else:
                                         cellule['valide'] = None
                                 else:
                                     cellule['image'] = None
                                     cellule['valide'] = None
-                                # Calculer la dimension pour drag-and-drop (uniquement pour cellules jouables)
+                                # Calculer la dimension pour drag-and-drop
                                 if cellule['num_ligne'] > 0 and cellule['num_colonne'] > 0:
                                     cellule['dimension'] = (cellule['num_ligne'] - 1) * taille + (cellule['num_colonne'] - 1)
                                 else:
@@ -176,7 +184,7 @@ try:
                         # Ajouter chemins d'images pour pioche
                         for idx, tuile in enumerate(pioche):
                             tuile['image'] = get_static_path(f"tj{tuile['id']:02d}.png") if 1 <= tuile['id'] <= 63 else None
-                            tuile['pioche_idx'] = idx + 1  # Ajouter un identifiant pour la pioche (1 à 5)
+                            tuile['pioche_idx'] = idx + 1  # Identifiant de pioche (1 à 5)
                         print("[DEBUG] Pioche:", pioche)
                         REQUEST_VARS['pioche'] = pioche
                     except Exception as e:

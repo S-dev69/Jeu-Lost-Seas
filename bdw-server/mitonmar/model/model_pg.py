@@ -1633,101 +1633,6 @@ def arreter_partie(connexion, id_partie):
     """
     execute_insert_query(connexion, query, (id_partie,))
 
-def cloturer_partie(connexion, id_partie, id_grille, taille):
-    print("[DEBUG MODEL] Clôture partie id_partie:", id_partie)
-    try:
-        with connexion.cursor() as cursor:
-            # Retrieve constraint tiles
-            cursor.execute(
-                """
-                SELECT idT, dimension
-                FROM Contient
-                WHERE idGrille = %s AND dimension < %s
-                """,
-                (id_grille, taille * 2)  # Constraints have dimension < 2 * taille
-            )
-            contraintes = cursor.fetchall()
-            validations = {'lignes': {}, 'colonnes': {}}
-            score = 0
-
-            # Validate constraints
-            for c in contraintes:
-                id_tuile, dimension_idx = c
-                if dimension_idx < taille:  # Contraintes de colonnes
-                    colonne = dimension_idx
-                    validations['colonnes'][colonne] = {'idT': id_tuile, 'valide': False}
-                    # Calculer les dimensions correspondant à cette colonne
-                    dimension_start = (2 * taille) + (taille * colonne)
-                    dimension_end = dimension_start + taille
-                    cursor.execute(
-                        """
-                        SELECT COUNT(*) FROM Contient
-                        WHERE idGrille = %s AND dimension >= %s AND dimension < %s AND idT IN (
-                            SELECT idT FROM A_Pour_Element WHERE idE IN (
-                                SELECT idE FROM Concerne WHERE idT = %s
-                            )
-                        )
-                        """,
-                        (id_grille, dimension_start, dimension_end, id_tuile)
-                    )
-                    if cursor.fetchone()[0] >= 1:
-                        validations['colonnes'][colonne]['valide'] = True
-                        score += 1
-                else:  # Contraintes de lignes
-                    ligne = dimension_idx - taille
-                    validations['lignes'][ligne] = {'idT': id_tuile, 'valide': False}
-                    # Calculer les dimensions correspondant à cette ligne
-                    dimension_positions = [(2 * taille) + (i * taille) + ligne for i in range(taille)]
-                    cursor.execute(
-                        """
-                        SELECT COUNT(*) FROM Contient
-                        WHERE idGrille = %s AND dimension = ANY(%s) AND idT IN (
-                            SELECT idT FROM A_Pour_Element WHERE idE IN (
-                                SELECT idE FROM Concerne WHERE idT = %s
-                            )
-                        )
-                        """,
-                        (id_grille, dimension_positions, id_tuile)
-                    )
-                    if cursor.fetchone()[0] >= 1:
-                        validations['lignes'][ligne]['valide'] = True
-                        score += 1
-
-            # Update Partie
-            cursor.execute(
-                """
-                UPDATE Partie
-                SET etat = 'Terminée', score = %s
-                WHERE idPartie = %s
-                """,
-                (score, id_partie)
-            )
-
-            # Update Classement
-            cursor.execute(
-                """
-                SELECT g.dimension, g.niveau
-                FROM Partie p
-                JOIN Grille g ON p.idgrille = g.idgrille
-                WHERE p.idPartie = %s
-                """,
-                (id_partie,)
-            )
-            taille_grille, difficulte = cursor.fetchone()
-            cursor.execute(
-                """
-                INSERT INTO Classement (nom, taille_grille_associee, niveau)
-                VALUES (%s, %s, %s)
-                ON CONFLICT DO NOTHING
-                """,
-                (f"Classement_{taille_grille}_{difficulte}", taille_grille, difficulte)
-            )
-            connexion.commit()
-            return score, validations
-    except Exception as e:
-        print("[DEBUG MODEL] Erreur clôture partie:", str(e))
-        connexion.rollback()
-        raise
 
 def get_classement(connexion, taille, difficulte):
     query = """
@@ -1773,3 +1678,215 @@ def get_partie(connexion, id_partie):
     except Exception as e:
         logger.error(f"Erreur get_partie: {str(e)}")
         return None
+
+# Prédicats pour les contraintes
+def contrainte_elements_presents_absents(contrainte_dict, distribution):
+    """
+    Vérifie la présence/absence d'éléments.
+    """
+    for element, condition in contrainte_dict.items():
+        if condition is True and (element not in distribution or distribution[element] == 0):
+            print(f"[DEBUG] Échec: {element} requis mais absent ou à 0 ({distribution.get(element, 0)})")
+            return False
+        if condition is False and element in distribution and distribution[element] > 0:
+            print(f"[DEBUG] Échec: {element} interdit mais présent ({distribution[element]})")
+            return False
+    return True
+
+def contrainte_element_majoritaire(contrainte_dict, distribution):
+    """
+    Vérifie si un élément est majoritaire.
+    """
+    element = list(contrainte_dict.keys())[0]
+    if element not in distribution or distribution[element] == 0:
+        print(f"[DEBUG] Échec: {element} majoritaire requis mais absent")
+        return False
+    max_count = distribution[element]
+    for el, count in distribution.items():
+        if el != element and count >= max_count:
+            print(f"[DEBUG] Échec: {element} ({max_count}) n'est pas majoritaire, {el} a {count}")
+            return False
+    return True
+
+def contrainte_nb_elts_exact(contrainte_dict, distribution):
+    """
+    Vérifie le nombre total d'éléments.
+    """
+    required_count = contrainte_dict['Nb_Elts_Exact']
+    total_count = sum(distribution.values())
+    print(f"[DEBUG] Vérification Nb_Elts_Exact: requis={required_count}, total={total_count}")
+    return total_count == required_count
+
+def contrainte_nb_diff_elts(contrainte_dict, distribution):
+    """
+    Vérifie le nombre d'éléments distincts.
+    """
+    required_distinct = contrainte_dict['Nb_Diff_Elts']
+    distinct_count = len([el for el, count in distribution.items() if count > 0])
+    print(f"[DEBUG] Vérification Nb_Diff_Elts: requis={required_distinct}, distinct={distinct_count}")
+    return distinct_count == required_distinct
+
+def contrainte_nb_elt_fix_exact(contrainte_dict, distribution):
+    """
+    Vérifie si un élément apparaît un nombre exact de fois.
+    """
+    element, required_count = contrainte_dict['Nb_Elt_Fix_Exact']
+    actual_count = distribution.get(element, 0)
+    print(f"[DEBUG] Vérification Nb_Elt_Fix_Exact: {element} requis={required_count}, actuel={actual_count}")
+    return actual_count == required_count
+
+def cloturer_partie(connexion, id_partie, id_grille, taille):
+    print("[DEBUG MODEL] Clôture partie id_partie:", id_partie)
+    try:
+        with connexion.cursor() as cursor:
+            # Récupérer les contraintes (dimension < 2 * taille)
+            cursor.execute(
+                """
+                SELECT idT, dimension
+                FROM Contient
+                WHERE idGrille = %s AND dimension < %s
+                """,
+                (id_grille, taille * 2)
+            )
+            contraintes = cursor.fetchall()
+            print("[DEBUG MODEL] Contraintes trouvées:", contraintes)
+            validations = {'lignes': {}, 'colonnes': {}}
+            score = 0
+
+            # Éléments possibles
+            elements = ['kraken', 'dragon', 'maelstrom', 'epave', 'sable', 'rocher']
+
+            for id_tuile, dimension_idx in contraintes:
+                # Récupérer la contrainte
+                cursor.execute(
+                    """
+                    SELECT idE, nb_instances_element
+                    FROM Concerne
+                    WHERE idContrainte = %s
+                    """,
+                    (id_tuile,)
+                )
+                contrainte_data = cursor.fetchall()
+                print("[DEBUG MODEL] Données contrainte idT={} : {}".format(id_tuile, contrainte_data))
+                contrainte_dict = {}
+
+                # Interpréter la contrainte
+                if len(contrainte_data) == 1 and contrainte_data[0][1] is None:
+                    # Contrainte majoritaire
+                    contrainte_dict = {contrainte_data[0][0]: None}
+                elif len(contrainte_data) == 1:
+                    # Contrainte de type nombre
+                    id_e, nb = contrainte_data[0]
+                    if id_e == 'Nb_Elts_Exact':
+                        contrainte_dict = {'Nb_Elts_Exact': nb}
+                    elif id_e == 'Nb_Diff_Elts':
+                        contrainte_dict = {'Nb_Diff_Elts': nb}
+                    elif id_e == 'Nb_Elt_Fix_Exact':
+                        # Supposons que nb est de la forme "element:count"
+                        try:
+                            element, count = nb.split(':')
+                            contrainte_dict = {'Nb_Elt_Fix_Exact': (element, int(count))}
+                        except ValueError:
+                            print(f"[DEBUG MODEL] Format invalide pour Nb_Elt_Fix_Exact: {nb}")
+                            continue
+                else:
+                    # Contrainte présence/absence
+                    contrainte_dict = {id_e: nb > 0 if nb is not None else None for id_e, nb in contrainte_data}
+
+                # Agréger les éléments pour la ligne/colonne
+                distribution = {el: 0 for el in elements}
+                if dimension_idx < taille:  # Colonne
+                    colonne = dimension_idx
+                    dimension_start = (2 * taille) + (taille * colonne)
+                    dimension_end = dimension_start + taille
+                    cursor.execute(
+                        """
+                        SELECT ape.idE, COALESCE(SUM(ape.nb_instances), 0) AS total
+                        FROM Contient c
+                        JOIN A_Pour_Element ape ON c.idT = ape.idT
+                        WHERE c.idGrille = %s AND c.dimension >= %s AND c.dimension < %s
+                        GROUP BY ape.idE
+                        """,
+                        (id_grille, dimension_start, dimension_end)
+                    )
+                else:  # Ligne
+                    ligne = dimension_idx - taille
+                    dimension_positions = [(2 * taille) + (i * taille) + ligne for i in range(taille)]
+                    cursor.execute(
+                        """
+                        SELECT ape.idE, COALESCE(SUM(ape.nb_instances), 0) AS total
+                        FROM Contient c
+                        JOIN A_Pour_Element ape ON c.idT = ape.idT
+                        WHERE c.idGrille = %s AND c.dimension = ANY(%s)
+                        GROUP BY ape.idE
+                        """,
+                        (id_grille, dimension_positions)
+                    )
+
+                for row in cursor.fetchall():
+                    if row[0] in elements:
+                        distribution[row[0]] = row[1]
+
+                print("[DEBUG MODEL] idT={} Contrainte={} Distribution={}".format(id_tuile, contrainte_dict, distribution))
+
+                # Appliquer le prédicat
+                is_valid = False
+                if len(contrainte_dict) == 1 and list(contrainte_dict.values())[0] is None:
+                    is_valid = contrainte_element_majoritaire(contrainte_dict, distribution)
+                elif 'Nb_Elts_Exact' in contrainte_dict:
+                    is_valid = contrainte_nb_elts_exact(contrainte_dict, distribution)
+                elif 'Nb_Diff_Elts' in contrainte_dict:
+                    is_valid = contrainte_nb_diff_elts(contrainte_dict, distribution)
+                elif 'Nb_Elt_Fix_Exact' in contrainte_dict:
+                    is_valid = contrainte_nb_elt_fix_exact(contrainte_dict, distribution)
+                else:
+                    is_valid = contrainte_elements_presents_absents(contrainte_dict, distribution)
+
+                print("[DEBUG MODEL] Validation idT={} : {}".format(id_tuile, is_valid))
+
+                # Stocker la validation
+                if dimension_idx < taille:
+                    validations['colonnes'][colonne] = {'idT': id_tuile, 'valide': is_valid}
+                else:
+                    validations['lignes'][ligne] = {'idT': id_tuile, 'valide': is_valid}
+
+                if is_valid:
+                    score += 1
+
+            # Mettre à jour la partie
+            cursor.execute(
+                """
+                UPDATE Partie
+                SET etat = 'Terminée', score = %s
+                WHERE idPartie = %s
+                """,
+                (score, id_partie)
+            )
+
+            # Mettre à jour le classement
+            cursor.execute(
+                """
+                SELECT g.dimension, g.niveau
+                FROM Partie p
+                JOIN Grille g ON p.idgrille = g.idgrille
+                WHERE p.idPartie = %s
+                """,
+                (id_partie,)
+            )
+            taille_grille, difficulte = cursor.fetchone()
+            cursor.execute(
+                """
+                INSERT INTO Classement (nom, taille_grille_associee, niveau)
+                VALUES (%s, %s, %s)
+                ON CONFLICT DO NOTHING
+                """,
+                (f"Classement_{taille_grille}_{difficulte}", taille_grille, difficulte)
+            )
+
+            connexion.commit()
+            print("[DEBUG MODEL] Score final:", score, "Validations:", validations)
+            return score, validations
+    except Exception as e:
+        print("[DEBUG MODEL] Erreur clôture partie:", str(e))
+        connexion.rollback()
+        raise
