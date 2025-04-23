@@ -503,69 +503,70 @@ CREATE TABLE Tuile_Contrainte (
     FOREIGN KEY (idContrainte) REFERENCES Contrainte(idContrainte)
 );
 
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (101, 'Facile', 4, 1);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (102, 'Facile', 4, 2);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (103, 'Facile', 4, 3);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (104, 'Facile', 4, 4);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (105, 'Facile', 4, 5);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (106, 'Facile', 4, 6);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (107, 'Facile', 5, 7);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (108, 'Facile', 5, 8);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (109, 'Facile', 5, 9);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (110, 'Facile', 5, 10);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (111, 'Facile', 5, 11);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (112, 'Facile', 5, 12);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (113, 'Difficile', 8, 13);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (114, 'Difficile', 8, 14);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (115, 'Difficile', 8, 15);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (116, 'Difficile', 8, 16);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (117, 'Facile', 5, 17);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (118, 'Facile', 5, 18);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (119, 'Facile', 5, 19);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (120, 'Facile', 5, 20);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (121, 'Facile', 5, 21);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (122, 'Facile', 5, 22);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (123, 'Facile', 6, 23);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (124, 'Facile', 6, 24);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (125, 'Facile', 6, 25);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (126, 'Facile', 6, 26);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (127, 'Facile', 6, 27);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (128, 'Facile', 6, 28);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (129, 'Facile', 6, 29);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (130, 'Facile', 6, 30);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (131, 'Facile', 6, 31);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (132, 'Facile', 6, 32);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (133, 'Facile', 6, 33);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (134, 'Facile', 6, 34);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (135, 'Difficile', 8, 35);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (136, 'Difficile', 8, 36);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (137, 'Difficile', 8, 37);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (138, 'Difficile', 8, 38);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (139, 'Difficile', 8, 39);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (140, 'Difficile', 8, 40);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (141, 'Difficile', 7, 41);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (142, 'Difficile', 7, 42);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (143, 'Difficile', 7, 43);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (144, 'Difficile', 7, 44);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (145, 'Facile', 4, 45);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (146, 'Facile', 4, 46);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (147, 'Facile', 4, 47);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (148, 'Facile', 4, 48);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (149, 'Facile', 4, 49);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (150, 'Facile', 4, 50);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (151, 'Difficile', 8, 51);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (152, 'Difficile', 10, 52);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (153, 'Difficile', 11, 53);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (154, 'Difficile', 11, 54);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (155, 'Difficile', 11, 55);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (156, 'Difficile', 11, 56);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (157, 'Difficile', 11, 57);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (158, 'Difficile', 11, 58);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (159, 'Difficile', 11, 59);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (160, 'Facile', 5, 60);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (161, 'Facile', 5, 61);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (162, 'Difficile', 12, 62);
-INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (163, 'Difficile', 13, 63);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (101, 'Facile', 4, 101);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (102, 'Facile', 4, 102);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (103, 'Facile', 4, 103);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (104, 'Facile', 4, 104);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (105, 'Facile', 4, 105);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (106, 'Facile', 4, 106);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (107, 'Facile', 5, 107);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (108, 'Facile', 5, 108);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (109, 'Facile', 5, 109);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (110, 'Facile', 5, 110);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (111, 'Facile', 5, 111);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (112, 'Facile', 5, 112);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (113, 'Difficile', 8, 113);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (114, 'Difficile', 8, 114);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (115, 'Difficile', 8, 115);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (116, 'Difficile', 8, 116);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (117, 'Facile', 5, 117);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (118, 'Facile', 5, 118);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (119, 'Facile', 5, 119);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (120, 'Facile', 5, 120);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (121, 'Facile', 5, 121);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (122, 'Facile', 5, 122);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (123, 'Facile', 6, 123);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (124, 'Facile', 6, 124);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (125, 'Facile', 6, 125);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (126, 'Facile', 6, 126);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (127, 'Facile', 6, 127);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (128, 'Facile', 6, 128);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (129, 'Facile', 6, 129);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (130, 'Facile', 6, 130);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (131, 'Facile', 6, 131);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (132, 'Facile', 6, 132);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (133, 'Facile', 6, 133);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (134, 'Facile', 6, 134);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (135, 'Difficile', 8, 135);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (136, 'Difficile', 8, 136);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (137, 'Difficile', 8, 137);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (138, 'Difficile', 8, 138);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (139, 'Difficile', 8, 139);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (140, 'Difficile', 8, 140);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (141, 'Difficile', 7, 141);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (142, 'Difficile', 7, 142);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (143, 'Difficile', 7, 143);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (144, 'Difficile', 7, 144);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (145, 'Facile', 4, 145);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (146, 'Facile', 4, 146);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (147, 'Facile', 4, 147);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (148, 'Facile', 4, 148);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (149, 'Facile', 4, 149);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (150, 'Facile', 4, 150);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (151, 'Difficile', 8, 151);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (152, 'Difficile', 10, 152);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (153, 'Difficile', 11, 153);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (154, 'Difficile', 11, 154);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (155, 'Difficile', 11, 155);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (156, 'Difficile', 11, 156);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (157, 'Difficile', 11, 157);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (158, 'Difficile', 11, 158);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (159, 'Difficile', 11, 159);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (160, 'Facile', 5, 160);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (161, 'Facile', 5, 161);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (162, 'Difficile', 12, 162);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (163, 'Difficile', 13, 163);
+INSERT INTO Tuile_Contrainte (idContrainte, niveau, nb_points, idT) VALUES (164, 'Difficile', 14, 164);
 
 
 
@@ -676,7 +677,7 @@ CREATE TABLE Contient (
     idT INTEGER,
     idGrille INTEGER,
     dimension INTEGER,
-    PRIMARY KEY (idT, idGrille),
+    PRIMARY KEY (idGrille, dimension),
     FOREIGN KEY (idGrille) REFERENCES Grille(idGrille),
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
 );

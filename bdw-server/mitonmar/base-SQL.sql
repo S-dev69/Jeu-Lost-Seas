@@ -125,7 +125,7 @@ CREATE TABLE Contient (
     idT INTEGER,
     idGrille INTEGER,
     dimension INTEGER,
-    PRIMARY KEY (idT, idGrille),
+    PRIMARY KEY (idGrille, dimension),
     FOREIGN KEY (idGrille) REFERENCES Grille(idGrille),
     FOREIGN KEY (idT) REFERENCES Tuile(idT)
 );
