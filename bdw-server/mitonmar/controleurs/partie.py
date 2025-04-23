@@ -33,7 +33,7 @@ try:
             print("[DEBUG] Tentative création partie, POST:", POST)
             try:
                 # Extraire et valider les données du formulaire
-                difficulte = POST.get('difficulte', 'Facile')
+                difficulte = POST.get('Difficulte', 'Facile')
                 if isinstance(difficulte, list):
                     difficulte = difficulte[0]
                 
@@ -44,6 +44,8 @@ try:
                 taille = int(n_raw) if n_raw.isdigit() else 5
                 if taille < 2 or taille > 10:
                     raise ValueError("Taille de grille doit être entre 2 et 10")
+                if difficulte == 'Difficile' and taille > 9:
+                    raise ValueError("Pour le niveau Difficile, la taille de la grille doit être au maximum 9")
                 
                 print("[DEBUG] Données formulaire: difficulte=", difficulte, "taille=", taille)
                 add_message(SESSION, "success", "Les données ont bien été envoyées.")

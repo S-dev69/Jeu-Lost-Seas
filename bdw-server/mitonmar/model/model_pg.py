@@ -268,8 +268,8 @@ def create_partie(connexion, id_joueur, difficulte, taille_grille):
         # Valider les entrées
         if not isinstance(taille_grille, int) or taille_grille < 2 or taille_grille > 10:
             raise ValueError("Taille de grille invalide. Doit être entre 2 et 10.")
-        if difficulte not in ['Facile', 'Moyen', 'Difficile']:
-            raise ValueError("Difficulté invalide. Doit être 'Facile', 'Moyen' ou 'Difficile'.")
+        if difficulte not in ['Facile','Difficile']:
+            raise ValueError("Difficulté invalide. Doit être 'Facile' ou 'Difficile'.")
 
         # Générer idGrille
         id_grille = incrementeId(connexion, 'idgrille', 'Grille')
@@ -285,17 +285,23 @@ def create_partie(connexion, id_joueur, difficulte, taille_grille):
         execute_insert_query(connexion, grille_query, (id_grille, taille_grille, difficulte.lower()))
         print("[DEBUG MODEL] Grille insérée: idGrille=", id_grille)
 
-        # Sélectionner les tuiles de contrainte (sans filtre niveau)
+        # Sélectionner les tuiles de contrainte correspondant au niveau de difficulté
         with connexion.cursor() as cursor:
             cursor.execute(
-                "SELECT idT FROM Tuile WHERE typeT = 'contrainte' AND idT BETWEEN 101 AND 164"
+                """
+                SELECT t.idT 
+                FROM Tuile t
+                JOIN Tuile_Contrainte tc ON t.idT = tc.idT
+                WHERE t.typeT = 'contrainte' AND t.idT BETWEEN 101 AND 164 AND tc.niveau = %s
+                """,
+                (difficulte,)  # Filtrer par le niveau de difficulté
             )
             tuiles_contraintes = [row[0] for row in cursor.fetchall()]
-            print("[DEBUG MODEL] Tuiles contraintes disponibles:", len(tuiles_contraintes))
+            print("[DEBUG MODEL] Tuiles contraintes disponibles (niveau {}): {}".format(difficulte, len(tuiles_contraintes)))
 
             # Vérifier si assez de tuiles
             if len(tuiles_contraintes) < taille_grille * 2:
-                raise ValueError(f"Pas assez de tuiles contraintes disponibles: {len(tuiles_contraintes)} trouvées, {taille_grille * 2} requises")
+                raise ValueError(f"Pas assez de tuiles contraintes disponibles pour le niveau {difficulte}: {len(tuiles_contraintes)} trouvées, {taille_grille * 2} requises")
             
             # Sélectionner aléatoirement les tuiles nécessaires
             tuiles_selectionnees = random.sample(tuiles_contraintes, taille_grille * 2)
