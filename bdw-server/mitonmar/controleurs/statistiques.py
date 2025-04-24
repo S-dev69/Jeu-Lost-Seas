@@ -2,7 +2,7 @@ from model.model_pg import (
     get_avg_parties_per_joueur,
     get_joueur_with_max_score,
     get_joueur_with_min_score,
-    get_parties_without_contraintes,
+    get_parties_without_contraintes,  # Note : cette fonction retourne maintenant un entier
     get_avg_score_by_difficulty
 )
 from controleurs.includes import add_activity, add_message, get_current_joueur
@@ -16,7 +16,7 @@ add_activity(SESSION['HISTORIQUE'], "Accès à la page des statistiques")
 REQUEST_VARS['avg_parties_joueur'] = 0
 REQUEST_VARS['max_score_joueur'] = {'pseudo': 'Aucun', 'score': 0}
 REQUEST_VARS['min_score_joueur'] = {'pseudo': 'Aucun', 'score': 0}
-REQUEST_VARS['joueurs_sans_contraintes'] = []
+REQUEST_VARS['nb_parties_sans_contraintes'] = 0  # Nouvelle clé pour le nombre
 REQUEST_VARS['avg_score_par_difficulte'] = []
 REQUEST_VARS['error_message'] = None
 
@@ -60,15 +60,15 @@ else:
         REQUEST_VARS['error_message'] = f"Erreur score min : {str(e)}"
         print("[DEBUG] Erreur score min:", str(e))
 
-    # 2.4. Parties sans contraintes validées
+    # 2.4. Nombre de parties sans contraintes validées
     try:
         result = get_parties_without_contraintes(SESSION['CONNEXION'])
-        REQUEST_VARS['joueurs_sans_contraintes'] = result if result else []
-        print("[DEBUG] Parties sans contraintes:", REQUEST_VARS['joueurs_sans_contraintes'])
+        REQUEST_VARS['nb_parties_sans_contraintes'] = result  # Stocke le nombre directement
+        print("[DEBUG] Nombre de parties sans contraintes:", REQUEST_VARS['nb_parties_sans_contraintes'])
     except Exception as e:
-        add_message(SESSION, "danger", f"Erreur parties sans contraintes : {str(e)}")
-        REQUEST_VARS['error_message'] = f"Erreur parties sans contraintes : {str(e)}"
-        print("[DEBUG] Erreur parties sans contraintes:", str(e))
+        add_message(SESSION, "danger", f"Erreur nombre de parties sans contraintes : {str(e)}")
+        REQUEST_VARS['error_message'] = f"Erreur nombre de parties sans contraintes : {str(e)}"
+        print("[DEBUG] Erreur nombre de parties sans contraintes:", str(e))
 
     # 2.5. Score moyen par difficulté
     try:

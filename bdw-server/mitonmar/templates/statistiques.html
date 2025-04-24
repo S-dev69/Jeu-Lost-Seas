@@ -2,7 +2,7 @@
 
 {% block main_content %}
 <div class="container">
-    <h2>Statistiques </h2>
+    <h2>Statistiques {% if SESSION['JOUEUR'] %}de {{ SESSION['JOUEUR'].pseudo }}{% else %}globales{% endif %}</h2>
 
     {% if 'message' in REQUEST_VARS %}
         <div class="alert alert-{{ REQUEST_VARS.message.type }}">{{ REQUEST_VARS.message.contenu }}</div>
@@ -41,17 +41,9 @@
                 </td>
             </tr>
             <tr>
-                <td class="metric-column">Parties sans contraintes validées</td>
+                <td class="metric-column">Nombre de parties sans contraintes validées</td>
                 <td class="value-column">
-                    {% if REQUEST_VARS.joueurs_sans_contraintes %}
-                        <ul>
-                        {% for item in REQUEST_VARS.joueurs_sans_contraintes %}
-                            <li>{{ item.pseudo }} : Partie #{{ item.idPartie|default("N/A") }}</li>
-                        {% endfor %}
-                        </ul>
-                    {% else %}
-                        Aucune
-                    {% endif %}
+                    {{ REQUEST_VARS.nb_parties_sans_contraintes|default(0) }}
                 </td>
             </tr>
             <tr>

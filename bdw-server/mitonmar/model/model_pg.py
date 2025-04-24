@@ -211,15 +211,11 @@ def get_avg_parties_per_joueur(connexion):
         raise Exception(f"Erreur récupération moyenne parties par joueur: {str(e)}")
 
 def get_joueur_with_max_score(connexion):
-    """
-    Récupère le joueur ayant le score maximum (toutes grilles confondues).
-    """
     try:
         query = """
             SELECT j.pseudo, COALESCE(p.score, 0) AS score
             FROM Partie p
             JOIN Joueur j ON p.idJoueur = j.idJoueur
-            WHERE p.etat = 'Terminée'
             ORDER BY p.score DESC
             LIMIT 1
         """
@@ -228,15 +224,11 @@ def get_joueur_with_max_score(connexion):
         raise Exception(f"Erreur récupération joueur score max: {str(e)}")
 
 def get_joueur_with_min_score(connexion):
-    """
-    Récupère le joueur ayant le score minimum (toutes grilles confondues).
-    """
     try:
-        query禁止:query = """
+        query = """
             SELECT j.pseudo, COALESCE(p.score, 0) AS score
             FROM Partie p
             JOIN Joueur j ON p.idJoueur = j.idJoueur
-            WHERE p.etat = 'Terminée'
             ORDER BY p.score ASC
             LIMIT 1
         """
@@ -246,18 +238,19 @@ def get_joueur_with_min_score(connexion):
 
 def get_parties_without_contraintes(connexion):
     """
-    Récupère les parties où aucune contrainte n'a été validée (score = 0).
+    Récupère le nombre de parties où aucune contrainte n'a été validée (score = 0).
     """
     try:
         query = """
-            SELECT j.pseudo, p.idPartie
+            SELECT COUNT(*) AS count
             FROM Partie p
             JOIN Joueur j ON p.idJoueur = j.idJoueur
             WHERE p.score = 0 AND p.etat = 'Terminée'
         """
-        return execute_select_query(connexion, query)
+        result = execute_select_query(connexion, query)
+        return result[0]['count'] if result else 0
     except Exception as e:
-        raise Exception(f"Erreur récupération parties sans contraintes: {str(e)}")
+        raise Exception(f"Erreur récupération nombre de parties sans contraintes: {str(e)}")
 
 def get_avg_score_by_difficulty(connexion):
     """
