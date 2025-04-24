@@ -1,4 +1,3 @@
-/* Réinitialisation et police par défaut */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -6,7 +5,6 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* Corps de la page */
 body {
     background-color: #f8f9fa;
     color: #495057;
@@ -17,7 +15,6 @@ body {
     flex-direction: column;
 }
 
-/* Header */
 header {
     background-color: #343a40;
     color: white;
@@ -77,7 +74,6 @@ header strong {
     margin-right: auto;
 }
 
-/* Conteneur central élargi avec ombre */
 #div-central {
     display: block;
     margin: 2rem auto;
@@ -88,7 +84,6 @@ header strong {
     flex-grow: 1;
 }
 
-/* Main */
 main {
     background-color: #ffffff;
     padding: 2rem;
@@ -107,7 +102,6 @@ main p {
     color: #495057;
 }
 
-/* Footer fixé en bas */
 footer {
     background-color: #6c757d;
     color: white;
@@ -122,7 +116,6 @@ footer {
     margin-top: auto;
 }
 
-/* Alertes */
 .alert-error {
     padding: 1rem;
     margin: 1.5rem 0;
@@ -150,7 +143,6 @@ footer {
     background-color: #fff3cd;
 }
 
-/* Tableau */
 #tab_res_rech {
     width: 100%;
     border-collapse: collapse;
@@ -178,14 +170,12 @@ footer {
     background-color: #f9f9f9;
 }
 
-/* Classe utilitaire */
 .fond-jaune {
     background-color: #fff3cd;
     border: 1px solid #ffeeba;
     border-radius: 0.25rem;
 }
 
-/* Alignement des tuiles dans regles.html */
 .rules-tiles {
     display: flex;
     flex-direction: column;
@@ -198,7 +188,6 @@ footer {
     height: auto;
 }
 
-/* Styles pour la grille et la pioche */
 .game-grid {
     border-collapse: collapse;
     margin-bottom: 1rem;
@@ -265,7 +254,6 @@ footer {
     margin: 0;
 }
 
-/* Ensure grid and pioche are side by side */
 .d-flex {
     display: flex !important;
     flex-direction: row !important;
@@ -274,31 +262,101 @@ footer {
     gap: 1rem;
 }
 
-/* Adjust for smaller screens */
+.btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 0.25rem;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    cursor: pointer;
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+    border: 1px solid #28a745;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+    transform: translateY(-2px);
+}
+
+.btn-info {
+    background-color: #17a2b8;
+    color: white;
+    border: 1px solid #17a2b8;
+}
+
+.btn-info:hover {
+    background-color: #138496;
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+    border: 1px solid #007bff;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+}
+
+.btn-replay {
+    background-color: #ffc107;
+    color: #212529;
+    border: 1px solid #ffc107;
+}
+
+.btn-replay:hover {
+    background-color: #e0a800;
+    transform: translateY(-2px);
+}
+
+.game-grid td {
+    width: 70px; 
+    height: 70px;
+}
+
+.game-grid td img {
+    max-width: 60px;
+    max-height: 60px;
+}
+
+.game-pioche .pioche-cell {
+    width: 80px; 
+    height: 80px;
+}
+
+.game-pioche .pioche-cell .card img {
+    max-width: 60px; 
+    max-height: 60px;
+}
+
 @media (max-width: 768px) {
-    .d-flex {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-    }
     .game-grid td {
-        width: 50px;
-        height: 50px;
-    }
-    .game-grid td img {
-        max-width: 40px;
-        max-height: 40px;
-    }
-    .game-pioche .pioche-cell {
         width: 60px;
         height: 60px;
     }
+    .game-grid td img {
+        max-width: 50px;
+        max-height: 50px;
+    }
+    .game-pioche .pioche-cell {
+        width: 70px;
+        height: 70px;
+    }
     .game-pioche .pioche-cell .card img {
-        max-width: 40px;
-        max-height: 40px;
+        max-width: 50px;
+        max-height: 50px;
     }
 }
 
-/* Styles spécifiques pour le tableau des statistiques */
 .stats-table {
     width: 100%;
     border-collapse: collapse;
@@ -308,7 +366,7 @@ footer {
 
 .stats-table th,
 .stats-table td {
-    padding: 1rem 1.5rem; /* Augmentation du padding pour plus d'espace */
+    padding: 1rem 1.5rem; 
     border: 1px solid #dee2e6;
     text-align: left;
     vertical-align: top;

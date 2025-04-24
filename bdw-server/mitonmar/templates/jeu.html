@@ -45,12 +45,11 @@
                                                 {% if cellule.image %}
                                                     <img src="{{ url_for(cellule.image) }}" alt="Tuile {{ cellule.idc }}">
                                                 {% elif i == 0 and j == 0 %}
-                                                    <!-- Coin supérieur gauche vide -->
+                                                    
                                                 {% elif i == 0 %}
-                                                    <!-- En-tête de colonne -->
+                                                    
                                                     {{ "ABCDE"[j-1] }}
                                                 {% elif j == 0 %}
-                                                    <!-- En-tête de ligne -->
                                                     {{ i }}
                                                 {% else %}
                                                     Vide
@@ -66,6 +65,10 @@
                     </div>
                 </div>
                 <a href="/parties" class="btn btn-primary">Retour aux parties</a>
+                <form method="POST" action="/jeu">
+                    <input type="hidden" name="reinitialiser_grille" value="1">
+                    <button type="submit" class="btn btn-replay">Rejouer</button>
+                </form>
             </div>
         {% endif %}
 
@@ -81,7 +84,7 @@
                                 {% for j in range(taille + 1) %}
                                     {% set cellule = (REQUEST_VARS.grille | selectattr("num_ligne", "equalto", i) | selectattr("num_colonne", "equalto", j) | list) %}
                                     <td {% if i > 0 and j > 0 and cellule and not cellule[0].image %}class="droppable" data-dimension="{{ cellule[0].dimension }}"{% endif %}
-                                        {% if cellule and cellule[0].valide == True %}class="valid-constraint"{% elif cellule and cellule[0].valide == False %}class="invalid-constraint"{% endif %}>
+                                        {% if cellule and cellule[0].valide == True %}class="valid-constraint"{% elif cellule and cellule[0].valide == False %}invalid-constraint{% endif %}>
                                         {% if cellule %}
                                             {% set cellule = cellule[0] %}
                                             {% if cellule.image %}
@@ -126,7 +129,7 @@
                                                 </div>
                                             </div>
                                         {% else %}
-
+                                            <!-- Cellule vide si aucune tuile -->
                                         {% endif %}
                                     </td>
                                 </tr>

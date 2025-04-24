@@ -5,7 +5,8 @@ from psycopg.rows import dict_row
 from logzero import logger
 from datetime import datetime
 
-# Fonctions utilitaires pour les requêtes SQL
+# Fonctions utilitaires
+
 def execute_select_query(connexion, query, params=None):
     try:
         with connexion.cursor() as cursor:
@@ -56,7 +57,8 @@ def incrementeId(connexion, nom_id, table):
         print(f"Erreur lors de l'incrémentation de l'id : {e}")
         return None
 
-# Fonctions pour la page d'accueil
+# accueil
+
 def get_joueur(connexion, id_joueur):
     query = "SELECT idjoueur AS idJoueur, nom, prenom, pseudo FROM Joueur WHERE idjoueur = %s"
     result = execute_select_query(connexion, query, (id_joueur,))
@@ -92,7 +94,8 @@ def count_parties_en_cours(connexion):
     result = execute_select_query(connexion, query)
     return result[0]['nb'] if result else 0
 
-# Fonctions pour la page des règles
+# règles
+
 def get_grid_size(connexion, id_grille):
     query = """
         SELECT dimension
@@ -127,7 +130,8 @@ def get_random_tiles(connexion):
     logger.warning(f"Aucune tuile trouvée: tj={tj_result}, tc={tc_result}")
     return None
 
-# Fonctions pour la page des classements
+# classements
+
 def get_all_classements(connexion):
     query = """
         SELECT idCl, nom, taille_grille_associee, niveau
@@ -194,7 +198,7 @@ def get_classements_summary(connexion):
         logger.error(f"Erreur get_classements_summary: {str(e)}")
         return []
 
-# Fonctions pour la page des statistiques
+# statistiques
 def get_avg_parties_per_joueur(connexion):
     """
     Calcule le nombre moyen de parties par joueur.
@@ -269,105 +273,6 @@ def get_avg_score_by_difficulty(connexion):
         raise Exception(f"Erreur récupération score moyen par difficulté: {str(e)}")
 
 #partie
-'''def create_partie(connexion, id_joueur, difficulte, taille_grille):
-    print("[DEBUG MODEL] Entrée dans create_partie: id_joueur=", id_joueur, "difficulte=", difficulte, "taille_grille=", taille_grille)
-    try:
-        # Valider les entrées
-        if not isinstance(taille_grille, int) or taille_grille < 2 or taille_grille > 10:
-            raise ValueError("Taille de grille invalide. Doit être entre 2 et 10.")
-        if difficulte not in ['Facile', 'Difficile']:
-            raise ValueError("Difficulté invalide. Doit être 'Facile' ou 'Difficile'.")
-
-        # Générer idGrille
-        id_grille = incrementeId(connexion, 'idgrille', 'Grille')
-        if id_grille is None:
-            raise ValueError("Échec de la génération de l'ID de grille.")
-        print("[DEBUG MODEL] idGrille généré:", id_grille)
-
-        # Insérer Grille
-        grille_query = """
-            INSERT INTO Grille (idgrille, dimension, niveau)
-            VALUES (%s, %s, %s)
-        """
-        execute_insert_query(connexion, grille_query, (id_grille, taille_grille, difficulte.lower()))
-        print("[DEBUG MODEL] Grille insérée: idGrille=", id_grille)
-
-        # Sélectionner les tuiles de contrainte correspondant au niveau de difficulté
-        with connexion.cursor() as cursor:
-            cursor.execute(
-                """
-                SELECT t.idT 
-                FROM Tuile t
-                JOIN Tuile_Contrainte tc ON t.idT = tc.idT
-                WHERE t.typeT = 'contrainte' AND t.idT BETWEEN 101 AND 164 AND tc.niveau = %s
-                """,
-                (difficulte,)
-            )
-            tuiles_contraintes = [row[0] for row in cursor.fetchall()]
-            print("[DEBUG MODEL] Difficulté passée à la requête:", difficulte)
-            print("[DEBUG MODEL] Tuiles contraintes récupérées (niveau {}): {}".format(difficulte, tuiles_contraintes))
-
-            # Vérifier si assez de tuiles
-            if len(tuiles_contraintes) < taille_grille * 2:
-                raise ValueError(f"Pas assez de tuiles contraintes disponibles pour le niveau {difficulte}: {len(tuiles_contraintes)} trouvées, {taille_grille * 2} requises")
-            
-            # Sélectionner aléatoirement les tuiles nécessaires
-            tuiles_selectionnees = random.sample(tuiles_contraintes, taille_grille * 2)
-            random.shuffle(tuiles_selectionnees)
-            print("[DEBUG MODEL] Tuiles contraintes sélectionnées:", tuiles_selectionnees)
-
-            # Placer les tuiles de contrainte
-            for idx in range(taille_grille):
-                id_tuile = tuiles_selectionnees[idx]
-                dimension_idx = idx
-                cursor.execute(
-                    """
-                    INSERT INTO Contient (idgrille, idT, dimension)
-                    VALUES (%s, %s, %s)
-                    """,
-                    (id_grille, id_tuile, dimension_idx)
-                )
-                print("[DEBUG MODEL] Tuile contrainte placée (colonne): idT=", id_tuile, "à dimension=", dimension_idx)
-            
-            for idx in range(taille_grille):
-                id_tuile = tuiles_selectionnees[taille_grille + idx]
-                dimension_idx = taille_grille + idx
-                cursor.execute(
-                    """
-                    INSERT INTO Contient (idgrille, idT, dimension)
-                    VALUES (%s, %s, %s)
-                    """,
-                    (id_grille, id_tuile, dimension_idx)
-                )
-                print("[DEBUG MODEL] Tuile contrainte placée (ligne): idT=", id_tuile, "à dimension=", dimension_idx)
-
-        # Créer Partie
-        now = datetime.now()
-        date_partie = now.strftime("%Y-%m-%d")
-        id_partie = incrementeId(connexion, 'idpartie', 'Partie')
-        if id_partie is None:
-            raise ValueError("Échec de la génération de l'ID de partie.")
-        partie_query = """
-            INSERT INTO Partie (idpartie, date_debut, etat, score, idgrille, idjoueur)
-            VALUES (%s, %s, %s, %s, %s, %s)
-            RETURNING idpartie
-        """
-        result = execute_insert_query(connexion, partie_query, (
-            id_partie, date_partie, 'En cours', 0, id_grille, id_joueur
-        ))
-        id_partie = result[0]['idpartie'] if result else None
-        if id_partie is None:
-            raise ValueError("Échec de la création de la partie.")
-        print("[DEBUG MODEL] Partie créée: id_partie=", id_partie)
-
-        # Créer pioche
-        create_pioche(connexion, id_partie, taille_grille)
-
-        return id_partie
-    except Exception as e:
-        print("[DEBUG MODEL] Erreur création partie:", str(e))
-        connexion.rollback()
-        raise'''
 
 def create_partie(connexion, id_joueur, difficulte, taille_grille):
     print("[DEBUG MODEL] Entrée dans create_partie: id_joueur=", id_joueur, "difficulte=", difficulte, "taille_grille=", taille_grille)
@@ -511,12 +416,11 @@ def get_parties_by_joueur(connexion, id_joueur):
             cursor.execute(query, (id_joueur,))
             result = cursor.fetchall()
             
-            # Convertir en liste de dictionnaires
             parties = [
                 {
                     'id_partie': row[0],
                     'id_classement': row[1],
-                    'date_fin': row[2],  # Utilise date_debut comme date_fin, ou ajoute une colonne date_fin si nécessaire
+                    'date_fin': row[2],  
                     'score': row[3]
                 }
                 for row in result
@@ -576,7 +480,7 @@ def create_pioche(connexion, id_partie, taille):
                     INSERT INTO A_Pioche (idP, idT, nb_tuiles_decouverte)
                     VALUES (%s, %s, %s)
                     """,
-                    (id_pioche, tuile_id, 1)  # Chaque tuile a une quantité de 1
+                    (id_pioche, tuile_id, 1)  
                 )
                 print("[DEBUG MODEL] Tuile insérée dans A_Pioche: idP=", id_pioche, "idT=", tuile_id)
 
@@ -592,7 +496,6 @@ def corriger_contraintes_partie(connexion, id_partie):
     print("[DEBUG MODEL] Correction contraintes pour id_partie:", id_partie)
     try:
         with connexion.cursor() as cursor:
-            # Retrieve idGrille and difficulte
             cursor.execute("SELECT idgrille, difficulte FROM Partie WHERE idpartie = %s", (id_partie,))
             result = cursor.fetchone()
             if not result:
@@ -600,7 +503,6 @@ def corriger_contraintes_partie(connexion, id_partie):
                 return False
             id_grille, difficulte = result
 
-            # Retrieve dimension
             cursor.execute("SELECT dimension FROM Grille WHERE idgrille = %s", (id_grille,))
             taille = cursor.fetchone()[0]
             if not taille:
@@ -608,7 +510,6 @@ def corriger_contraintes_partie(connexion, id_partie):
                 return False
             print("[DEBUG MODEL] Taille grille:", taille)
 
-            # Retrieve constraint tiles
             cursor.execute(
                 "SELECT idT FROM Tuile WHERE typeT = 'contrainte' AND idT BETWEEN 101 AND 164"
             )
@@ -619,20 +520,18 @@ def corriger_contraintes_partie(connexion, id_partie):
             random.shuffle(tuiles_contraintes)
             print("[DEBUG MODEL] Tuiles contraintes:", tuiles_contraintes)
 
-            # Delete existing constraint tiles (where dimension indicates constraints)
             cursor.execute(
                 """
                 DELETE FROM Contient
                 WHERE idgrille = %s AND dimension < %s
                 """,
-                (id_grille, taille * 2)  # Constraints have dimension < 2 * taille
+                (id_grille, taille * 2)  
             )
             print("[DEBUG MODEL] Tuiles contraintes supprimées")
 
-            # Insert new constraint tiles
             for idx in range(taille):
                 id_tuile = tuiles_contraintes[idx]
-                dimension_idx = idx  # Index pour les colonnes
+                dimension_idx = idx  
                 cursor.execute(
                     """
                     INSERT INTO Contient (idgrille, idT, dimension)
@@ -644,7 +543,7 @@ def corriger_contraintes_partie(connexion, id_partie):
             
             for idx in range(taille):
                 id_tuile = tuiles_contraintes[taille + idx]
-                dimension_idx = taille + idx  # Index pour les lignes
+                dimension_idx = taille + idx 
                 cursor.execute(
                     """
                     INSERT INTO Contient (idgrille, idT, dimension)
@@ -1093,13 +992,6 @@ def recharger_tuile(connexion, id_partie, ligne, colonne, index_tuile, pioche_id
         connexion.rollback()
         raise
 
-def arreter_partie(connexion, id_partie):
-    query = """
-        UPDATE Partie SET etat = 'Arrêtée' WHERE idPartie = %s
-    """
-    execute_insert_query(connexion, query, (id_partie,))
-
-
 def get_classement(connexion, taille, difficulte):
     query = """
         SELECT p.idJoueur, p.score
@@ -1144,9 +1036,113 @@ def get_partie(connexion, id_partie):
     except Exception as e:
         logger.error(f"Erreur get_partie: {str(e)}")
         return None
+    
 
-#calculer le score
-# Définir le dictionnaire elements au niveau global (basé sur la table Element)
+def reinitialiser_grille(connexion, id_partie):
+    """
+    Réinitialise la grille d'une partie en supprimant les tuiles de jeu,
+    en conservant les tuiles contraintes, le joueur et la grille,
+    en recréant une nouvelle pioche, et en réinitialisant l'état et le score.
+    Vérifie l'association joueur-grille dans A_Pour_Grille.
+    - id_partie : ID de la partie à réinitialiser
+    """
+    print("[DEBUG MODEL] Début réinitialisation grille pour id_partie:", id_partie)
+    try:
+        with connexion.cursor() as cursor:
+            # Récupérer idGrille, idJoueur et taille
+            cursor.execute(
+                """
+                SELECT p.idgrille, p.idjoueur, g.dimension AS n
+                FROM Partie p
+                JOIN Grille g ON p.idgrille = g.idgrille
+                WHERE p.idpartie = %s
+                """,
+                (id_partie,)
+            )
+            result = cursor.fetchone()
+            if not result:
+                raise ValueError("Partie introuvable.")
+            id_grille, id_joueur, taille = result
+            print("[DEBUG MODEL] idGrille:", id_grille, "idJoueur:", id_joueur, "Taille:", taille)
+
+            # Vérifier l'association joueur-grille dans A_Pour_Grille
+            cursor.execute(
+                """
+                SELECT 1
+                FROM A_Pour_Grille apg
+                WHERE apg.idjoueur = %s AND apg.idgrille = %s
+                """,
+                (id_joueur, id_grille)
+            )
+            if not cursor.fetchone():
+                raise ValueError(f"Aucune association trouvée entre joueur {id_joueur} et grille {id_grille} dans A_Pour_Grille.")
+
+            # Supprimer les tuiles de jeu (dimension >= 2 * taille)
+            cursor.execute(
+                """
+                DELETE FROM Contient
+                WHERE idGrille = %s AND dimension >= %s
+                """,
+                (id_grille, 2 * taille)
+            )
+            print("[DEBUG MODEL] Tuiles de jeu supprimées")
+
+            # Supprimer l'ancienne pioche
+            cursor.execute(
+                """
+                SELECT idP FROM Pioche WHERE idPartie = %s
+                """,
+                (id_partie,)
+            )
+            result = cursor.fetchone()
+            if result:
+                id_pioche = result[0]
+                cursor.execute(
+                    """
+                    DELETE FROM A_Pioche WHERE idP = %s
+                    """,
+                    (id_pioche,)
+                )
+                cursor.execute(
+                    """
+                    DELETE FROM Pioche WHERE idP = %s
+                    """,
+                    (id_pioche,)
+                )
+                print("[DEBUG MODEL] Ancienne pioche supprimée: idP=", id_pioche)
+
+            # Supprimer les tours associés
+            cursor.execute(
+                """
+                DELETE FROM Tour WHERE idPartie = %s
+                """,
+                (id_partie,)
+            )
+            print("[DEBUG MODEL] Tours supprimés")
+
+            # Réinitialiser l'état et le score de la partie
+            cursor.execute(
+                """
+                UPDATE Partie
+                SET etat = 'En cours', score = 0
+                WHERE idPartie = %s
+                """,
+                (id_partie,)
+            )
+            print("[DEBUG MODEL] État et score réinitialisés")
+
+            # Créer une nouvelle pioche
+            create_pioche(connexion, id_partie, taille)
+            print("[DEBUG MODEL] Nouvelle pioche créée")
+
+            connexion.commit()
+            print("[DEBUG MODEL] Grille réinitialisée avec succès")
+            return True
+    except Exception as e:
+        print("[DEBUG MODEL] Erreur réinitialisation grille:", str(e))
+        connexion.rollback()
+        raise
+ 
 elements = {
     1: 'Kraken',
     2: 'Dragon',
@@ -1156,7 +1152,6 @@ elements = {
     6: 'Rocher'
 }
 
-# Prédicats pour les contraintes (inchangés)
 def contrainte_elements_presents_absents(contrainte_dict, distribution):
     """
     Vérifie la présence ou l'absence d'éléments selon le nombre d'instances spécifié.
@@ -1168,7 +1163,7 @@ def contrainte_elements_presents_absents(contrainte_dict, distribution):
         if nb_attendu == 0 and nb_reel > 0:
             print(f"[DEBUG] Échec: {element} interdit mais présent ({nb_reel})")
             return False
-        elif nb_attendu > 0 and nb_reel != nb_attendu:  # On vérifie l'égalité exacte
+        elif nb_attendu > 0 and nb_reel != nb_attendu:
             print(f"[DEBUG] Échec: {element} requis exactement {nb_attendu} fois, mais trouvé {nb_reel}")
             return False
     print(f"[DEBUG] Présence/Absence validée: attentes={contrainte_dict}, distribution={distribution}")
@@ -1228,7 +1223,6 @@ def contrainte_nb_elt_fix_exact(contrainte_dict, distribution):
     print(f"[DEBUG] Échec Nb_Elt_Fix_Exact: aucun élément n'a exactement {required_count}")
     return False
 
-# Fonction principale pour clôturer la partie
 def cloturer_partie(connexion, id_partie, id_grille, taille):
     print(f"[DEBUG] Début clôture partie pour id_partie={id_partie}, id_grille={id_grille}, taille={taille}")
     try:
@@ -1272,6 +1266,13 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
             """, (id_grille, 2 * taille))
             tuiles_placees = cursor.fetchall()
             print(f"[DEBUG] Tuiles 'jeu' placées dans la grille (total: {len(tuiles_placees)}):")
+            
+            # Vérifier si toutes les positions de la grille sont remplies
+            expected_positions = taille * taille  # Nombre total de positions dans une grille taille x taille
+            if len(tuiles_placees) != expected_positions:
+                print(f"[ERROR] La grille n'est pas complète : {len(tuiles_placees)} tuiles placées, {expected_positions} attendues")
+                return 0, {'lignes': {}, 'colonnes': {}}  # Retourner un score de 0 si la grille est incomplète
+
             tuiles_dict = {}  # Dictionnaire pour stocker les éléments de chaque tuile
             for t in tuiles_placees:
                 dim = t[0]
@@ -1286,6 +1287,9 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     WHERE idT = %s
                 """, (idT,))
                 elements_tuile = cursor.fetchall()
+                if not elements_tuile:
+                    print(f"[ERROR] La tuile idT={idT} n'a pas d'éléments associés")
+                    return 0, {'lignes': {}, 'colonnes': {}}
                 elements_dict = {elements[idE]: nb for idE, nb in elements_tuile}
                 tuiles_dict[(ligne, col)] = elements_dict
                 print(f"[DEBUG] Éléments de la tuile idT={idT}: {elements_dict}")
@@ -1296,18 +1300,29 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
             # Fonction pour calculer la distribution des éléments pour une ligne ou colonne
             def get_distribution(is_column, index):
                 distribution = {'Kraken': 0, 'Dragon': 0, 'Maelstrom': 0, 'Epave': 0, 'Sable': 0, 'Rocher': 0}
+                positions_checked = 0
                 if is_column:
                     # Parcourir les tuiles de la colonne index
                     for ligne in range(taille):
                         if (ligne, index) in tuiles_dict:
                             for element, count in tuiles_dict[(ligne, index)].items():
                                 distribution[element] += count
+                            positions_checked += 1
+                        else:
+                            print(f"[WARNING] Aucune tuile à la position [ligne={ligne}, col={index}]")
                 else:
                     # Parcourir les tuiles de la ligne index
                     for col in range(taille):
                         if (index, col) in tuiles_dict:
                             for element, count in tuiles_dict[(index, col)].items():
                                 distribution[element] += count
+                            positions_checked += 1
+                        else:
+                            print(f"[WARNING] Aucune tuile à la position [ligne={index}, col={col}]")
+                # Vérifier que toutes les positions ont été remplies
+                if positions_checked != taille:
+                    print(f"[ERROR] Ligne/Colonne incomplète (is_column={is_column}, index={index}): {positions_checked}/{taille} positions remplies")
+                    return None  # Retourner None pour indiquer une erreur
                 print(f"[DEBUG] Distribution (is_column={is_column}, index={index}): {distribution}")
                 return distribution
 
@@ -1322,9 +1337,15 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                 for ligne in range(taille):
                     if (ligne, dim) in tuiles_dict:
                         print(f"[DEBUG] Ligne {ligne}: {tuiles_dict[(ligne, dim)]}")
+                    else:
+                        print(f"[DEBUG] Ligne {ligne}: Aucune tuile")
 
                 # Calculer la distribution
                 distribution = get_distribution(True, dim)
+                if distribution is None:
+                    print(f"[DEBUG] Colonne {dim} non validée (grille incomplète)")
+                    validations['colonnes'][dim] = {'idT': idT, 'valide': False, 'points': 0}
+                    continue
 
                 # Construire le dictionnaire de contrainte
                 if typeCN == 'NB_Elts_Exact':
@@ -1342,9 +1363,12 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         FROM Concerne
                         WHERE idContrainte = %s
                     """, (idContrainte,))
-                    attentes = {elements[row[0]]: row[1] for row in cursor.fetchall()}
-                    print(f"[STATS] Attentes colonne {dim}: {attentes}")
-                    if not attentes:  # Majoritaire
+                    attentes = cursor.fetchall()
+                    if attentes:  # Contrainte de présence/absence
+                        attentes_dict = {elements[row[0]]: row[1] for row in attentes}
+                        print(f"[STATS] Attentes colonne {dim}: {attentes_dict}")
+                        valide = contrainte_elements_presents_absents(attentes_dict, distribution)
+                    else:  # Contrainte majoritaire
                         cursor.execute("""
                             SELECT libelle
                             FROM Contrainte_Nombre
@@ -1352,13 +1376,25 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         """, (idContrainte,))
                         libelle_result = cursor.fetchone()
                         if libelle_result and 'majoritaire' in libelle_result[0].lower():
-                            element_majoritaire = libelle_result[0].split()[-1]  # Ex: "Rocher majoritaire" -> "Rocher"
+                            element_majoritaire = libelle_result[0].split()[-1] 
                             attentes = {element_majoritaire: None}
+                            print(f"[STATS] Contrainte majoritaire colonne {dim}: {element_majoritaire}")
+                            valide = contrainte_element_majoritaire(attentes, distribution)
                         else:
-                            attentes = {'Kraken': None}  # Fallback, à ajuster
-                        valide = contrainte_element_majoritaire(attentes, distribution)
-                    else:
-                        valide = contrainte_elements_presents_absents(attentes, distribution)
+                            cursor.execute("""
+                                SELECT idE
+                                FROM Contrainte
+                                WHERE idContrainte = %s
+                            """, (idContrainte,))
+                            contrainte_info = cursor.fetchone()
+                            if contrainte_info and contrainte_info[0]:
+                                element = elements[contrainte_info[0]]
+                                attentes = {element: None}
+                                print(f"[STATS] Contrainte majoritaire (via Contrainte) colonne {dim}: {element}")
+                                valide = contrainte_element_majoritaire(attentes, distribution)
+                            else:
+                                print(f"[ERROR] Contrainte {idContrainte} non reconnue pour colonne {dim}")
+                                valide = False
 
                 if valide:
                     score += points
@@ -1368,20 +1404,24 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     print(f"[DEBUG] Colonne {dim} non validée")
                 validations['colonnes'][dim] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
 
-            # 5. Valider les contraintes des lignes
+            # les contraintes des lignes
             for contrainte in contraintes_lignes:
                 idT, dim, points, idContrainte, typeCN, nb, libelle = contrainte
                 ligne_index = dim - taille
                 print(f"\n[DEBUG] Vérification ligne {ligne_index} (idT={idT}, nb_points={points}): {libelle or typeCN}")
 
-                # Lister les tuiles "jeu" de cette ligne
                 print(f"[DEBUG] Tuiles 'jeu' dans la ligne {ligne_index}:")
                 for col in range(taille):
                     if (ligne_index, col) in tuiles_dict:
                         print(f"[DEBUG] Colonne {col}: {tuiles_dict[(ligne_index, col)]}")
+                    else:
+                        print(f"[DEBUG] Colonne {col}: Aucune tuile")
 
-                # Calculer la distribution
                 distribution = get_distribution(False, ligne_index)
+                if distribution is None:
+                    print(f"[DEBUG] Ligne {ligne_index} non validée (grille incomplète)")
+                    validations['lignes'][ligne_index] = {'idT': idT, 'valide': False, 'points': 0}
+                    continue
 
                 # Construire le dictionnaire de contrainte
                 if typeCN == 'NB_Elts_Exact':
@@ -1399,9 +1439,12 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         FROM Concerne
                         WHERE idContrainte = %s
                     """, (idContrainte,))
-                    attentes = {elements[row[0]]: row[1] for row in cursor.fetchall()}
-                    print(f"[STATS] Attentes ligne {ligne_index}: {attentes}")
-                    if not attentes:  # Majoritaire
+                    attentes = cursor.fetchall()
+                    if attentes:  # Contrainte de présence/absence
+                        attentes_dict = {elements[row[0]]: row[1] for row in attentes}
+                        print(f"[STATS] Attentes ligne {ligne_index}: {attentes_dict}")
+                        valide = contrainte_elements_presents_absents(attentes_dict, distribution)
+                    else:  # Contrainte majoritaire
                         cursor.execute("""
                             SELECT libelle
                             FROM Contrainte_Nombre
@@ -1411,11 +1454,23 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         if libelle_result and 'majoritaire' in libelle_result[0].lower():
                             element_majoritaire = libelle_result[0].split()[-1]
                             attentes = {element_majoritaire: None}
+                            print(f"[STATS] Contrainte majoritaire ligne {ligne_index}: {element_majoritaire}")
+                            valide = contrainte_element_majoritaire(attentes, distribution)
                         else:
-                            attentes = {'Kraken': None}  # Fallback
-                        valide = contrainte_element_majoritaire(attentes, distribution)
-                    else:
-                        valide = contrainte_elements_presents_absents(attentes, distribution)
+                            cursor.execute("""
+                                SELECT idE
+                                FROM Contrainte
+                                WHERE idContrainte = %s
+                            """, (idContrainte,))
+                            contrainte_info = cursor.fetchone()
+                            if contrainte_info and contrainte_info[0]:
+                                element = elements[contrainte_info[0]]
+                                attentes = {element: None}
+                                print(f"[STATS] Contrainte majoritaire (via Contrainte) ligne {ligne_index}: {element}")
+                                valide = contrainte_element_majoritaire(attentes, distribution)
+                            else:
+                                print(f"[ERROR] Contrainte {idContrainte} non reconnue pour ligne {ligne_index}")
+                                valide = False
 
                 if valide:
                     score += points
@@ -1425,7 +1480,6 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     print(f"[DEBUG] Ligne {ligne_index} non validée")
                 validations['lignes'][ligne_index] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
 
-            # 6. Mettre à jour la base de données
             cursor.execute("""
                 UPDATE Partie
                 SET etat = 'Terminée', score = %s

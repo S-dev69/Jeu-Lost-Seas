@@ -3,7 +3,6 @@ from controleurs.includes import add_activity, add_message
 
 print("[DEBUG] Début exécution partie.py")
 
-# Ajouter une activité pour le journal historique
 add_activity(SESSION.get('HISTORIQUE', []), "Accès à la page des parties")
 
 try:
