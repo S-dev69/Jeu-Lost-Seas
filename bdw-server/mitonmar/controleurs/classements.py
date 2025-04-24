@@ -1,7 +1,8 @@
 from model.model_pg import (
     get_classements_summary,
     get_classement_details,
-    get_joueurs_by_classement
+    get_joueurs_by_classement,
+    get_parties_by_joueur
 )
 from controleurs.includes import add_activity, add_message, get_current_joueur
 
@@ -17,17 +18,47 @@ REQUEST_VARS['joueurs_classement'] = []
 REQUEST_VARS['selection_message'] = None
 REQUEST_VARS['error_message'] = None
 
-# 1. Récupération de tous les classements
-try:
-    classements = get_classements_summary(SESSION['CONNEXION'])
-    REQUEST_VARS['classements'] = classements if classements else []
-    print("[DEBUG] Classements récupérés:", classements)
-except Exception as e:
-    add_message(SESSION, "danger", f"Erreur chargement classements: {str(e)}")
+# 1. Récupérer le joueur connecté
+current_joueur = get_current_joueur(SESSION)
+if not current_joueur:
+    add_message(SESSION, "danger", "Utilisateur non connecté.")
     REQUEST_VARS['classements'] = []
-    print("[DEBUG] Erreur classements:", str(e))
+    print("[DEBUG] Aucun joueur connecté.")
+else:
+    id_joueur = current_joueur.get('idjoueur')
+    print("[DEBUG] Joueur connecté:", id_joueur)
 
-# 2. Gestion du classement sélectionné
+    # 2. Récupérer les parties jouées par ce joueur
+    try:
+        parties = get_parties_by_joueur(SESSION['CONNEXION'], id_joueur)
+        if not parties:
+            add_message(SESSION, "info", "Aucune partie jouée trouvée.")
+            REQUEST_VARS['classements'] = []
+            print("[DEBUG] Aucune partie jouée pour id_joueur:", id_joueur)
+        else:
+            # 3. Extraire les id_classement des parties jouées
+            id_classements = list(set(partie['id_classement'] for partie in parties))
+            print("[DEBUG] Classements associés aux parties:", id_classements)
+
+            # 4. Récupérer les détails des classements correspondants
+            classements = []
+            for id_cl in id_classements:
+                try:
+                    classement = get_classement_details(SESSION['CONNEXION'], id_cl)
+                    if classement:
+                        classements.append(classement)
+                except Exception as e:
+                    print("[DEBUG] Erreur récupération classement", id_cl, ":", str(e))
+            
+            REQUEST_VARS['classements'] = classements if classements else []
+            print("[DEBUG] Classements filtrés pour le joueur:", classements)
+            
+    except Exception as e:
+        add_message(SESSION, "danger", f"Erreur chargement parties jouées: {str(e)}")
+        REQUEST_VARS['classements'] = []
+        print("[DEBUG] Erreur parties jouées:", str(e))
+
+# 5. Gestion du classement sélectionné
 if 'idCl' in GET:
     # Gérer le cas où GET['idCl'] est une liste ou une chaîne
     id_classement = GET['idCl'][0] if isinstance(GET['idCl'], list) else GET['idCl']
