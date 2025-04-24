@@ -195,72 +195,85 @@ def get_classements_summary(connexion):
         return []
 
 # Fonctions pour la page des statistiques
-def get_avg_parties_par_joueur(connexion):
-    query = """
-        SELECT COALESCE(AVG(nb_parties), 0) AS avg
-        FROM (
-            SELECT j.idJoueur, COUNT(p.idPartie) AS nb_parties
-            FROM Joueur j
-            LEFT JOIN Partie p ON j.idJoueur = p.idJoueur
-            GROUP BY j.idJoueur
-        ) AS parties_par_joueur
+def get_avg_parties_per_joueur(connexion):
     """
-    result = execute_select_query(connexion, query)
-    return result if result else []
-
-def get_joueur_max_score(connexion):
-    query = """
-        SELECT j.idJoueur, j.nom, j.prenom, j.pseudo, MAX(p.score) AS max_score
-        FROM Joueur j
-        JOIN Partie p ON j.idJoueur = p.idJoueur
-        GROUP BY j.idJoueur, j.nom, j.prenom, j.pseudo
-        ORDER BY max_score DESC
-        LIMIT 1
-    """
-    result = execute_select_query(connexion, query)
-    return result if result else []
-
-def get_joueur_min_score(connexion):
-    query = """
-        SELECT j.idJoueur, j.nom, j.prenom, j.pseudo, MIN(p.score) AS min_score
-        FROM Joueur j
-        JOIN Partie p ON j.idJoueur = p.idJoueur
-        GROUP BY j.idJoueur, j.nom, j.prenom, j.pseudo
-        ORDER BY min_score ASC
-        LIMIT 1
-    """
-    result = execute_select_query(connexion, query)
-    return result if result else []
-
-def get_joueurs_sans_contraintes(connexion):
-    query = """
-        SELECT j.idJoueur, j.nom, j.prenom, j.pseudo, p.idPartie, p.score
-        FROM Joueur j
-        JOIN Partie p ON j.idJoueur = p.idJoueur
-        LEFT JOIN Contient ct ON ct.idGrille = p.idGrille
-        LEFT JOIN A_Pour_Element ape ON ape.idT = ct.idT
-        LEFT JOIN Concerne cc ON cc.idE = ape.idE
-        WHERE p.etat = 'Terminée'
-        GROUP BY j.idJoueur, j.nom, j.prenom, j.pseudo, p.idPartie, p.score
-        HAVING COUNT(CASE WHEN cc.nb_instances_element > 0 THEN 1 END) = 0
-    """
-    return execute_select_query(connexion, query)
-
-def get_avg_score_par_difficulte(connexion):
-    query = """
-        SELECT g.niveau AS niveau, COALESCE(AVG(p.score), 0) AS avg_score
-        FROM Partie p
-        JOIN Grille g ON p.idgrille = g.idgrille
-        WHERE p.etat = 'Terminée'
-        GROUP BY g.niveau
-        ORDER BY g.niveau
+    Calcule le nombre moyen de parties par joueur.
     """
     try:
-        result = execute_select_query(connexion, query)
-        return result if result else []
-    except psycopg.Error as e:
-        logger.error(f"Colonne introuvable dans la table Partie: {str(e)}")
-        return []
+        query = """
+            SELECT COALESCE(AVG(nb_parties)::float, 0) AS avg_parties
+            FROM (SELECT idJoueur, COUNT(*) AS nb_parties
+                  FROM Partie
+                  GROUP BY idJoueur) sub
+        """
+        return execute_select_query(connexion, query)
+    except Exception as e:
+        raise Exception(f"Erreur récupération moyenne parties par joueur: {str(e)}")
+
+def get_joueur_with_max_score(connexion):
+    """
+    Récupère le joueur ayant le score maximum (toutes grilles confondues).
+    """
+    try:
+        query = """
+            SELECT j.pseudo, COALESCE(p.score, 0) AS score
+            FROM Partie p
+            JOIN Joueur j ON p.idJoueur = j.idJoueur
+            WHERE p.etat = 'Terminée'
+            ORDER BY p.score DESC
+            LIMIT 1
+        """
+        return execute_select_query(connexion, query)
+    except Exception as e:
+        raise Exception(f"Erreur récupération joueur score max: {str(e)}")
+
+def get_joueur_with_min_score(connexion):
+    """
+    Récupère le joueur ayant le score minimum (toutes grilles confondues).
+    """
+    try:
+        query禁止:query = """
+            SELECT j.pseudo, COALESCE(p.score, 0) AS score
+            FROM Partie p
+            JOIN Joueur j ON p.idJoueur = j.idJoueur
+            WHERE p.etat = 'Terminée'
+            ORDER BY p.score ASC
+            LIMIT 1
+        """
+        return execute_select_query(connexion, query)
+    except Exception as e:
+        raise Exception(f"Erreur récupération joueur score min: {str(e)}")
+
+def get_parties_without_contraintes(connexion):
+    """
+    Récupère les parties où aucune contrainte n'a été validée (score = 0).
+    """
+    try:
+        query = """
+            SELECT j.pseudo, p.idPartie
+            FROM Partie p
+            JOIN Joueur j ON p.idJoueur = j.idJoueur
+            WHERE p.score = 0 AND p.etat = 'Terminée'
+        """
+        return execute_select_query(connexion, query)
+    except Exception as e:
+        raise Exception(f"Erreur récupération parties sans contraintes: {str(e)}")
+
+def get_avg_score_by_difficulty(connexion):
+    """
+    Calcule le score moyen par niveau de difficulté.
+    """
+    try:
+        query = """
+            SELECT g.niveau, COALESCE(AVG(p.score)::float, 0) AS avg_score
+            FROM Partie p
+            JOIN Grille g ON p.idgrille = g.idgrille
+            WHERE p.etat = 'Terminée' AND p.score IS NOT NULL
+            GROUP BY g.niveau
+        """
+        return execute_select_query(connexion, query)
+    except Exception as e:
+        raise Exception(f"Erreur récupération score moyen par difficulté: {str(e)}")
 
 #partie
 def create_partie(connexion, id_joueur, difficulte, taille_grille):

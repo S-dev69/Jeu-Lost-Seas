@@ -297,3 +297,43 @@ footer {
         max-height: 40px;
     }
 }
+
+/* Styles spécifiques pour le tableau des statistiques */
+.stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    margin-top: 1rem;
+}
+
+.stats-table th,
+.stats-table td {
+    padding: 1rem 1.5rem; /* Augmentation du padding pour plus d'espace */
+    border: 1px solid #dee2e6;
+    text-align: left;
+    vertical-align: top;
+}
+
+.stats-table th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+}
+
+.stats-table td {
+    background-color: #ffffff;
+}
+
+.stats-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Distanciation des colonnes Métrique et Valeur */
+.metric-column {
+    width: 40%; /* Largeur fixe pour la colonne Métrique */
+    min-width: 300px; /* Largeur minimale pour éviter que ça devienne trop étroit */
+}
+
+.value-column {
+    width: 60%; /* Le reste de l'espace pour la colonne Valeur */
+}
