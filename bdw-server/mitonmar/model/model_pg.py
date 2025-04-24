@@ -1682,38 +1682,58 @@ def get_partie(connexion, id_partie):
         logger.error(f"Erreur get_partie: {str(e)}")
         return None
 
-# Prédicats pour les contraintes
+#calculer le score
+# Définir le dictionnaire elements au niveau global (basé sur la table Element)
+elements = {
+    1: 'Kraken',
+    2: 'Dragon',
+    3: 'Maelstrom',
+    4: 'Epave',
+    5: 'Sable',
+    6: 'Rocher'
+}
+
+# Prédicats pour les contraintes (inchangés)
 def contrainte_elements_presents_absents(contrainte_dict, distribution):
     """
-    Vérifie la présence/absence d'éléments.
+    Vérifie la présence ou l'absence d'éléments selon le nombre d'instances spécifié.
+    contrainte_dict : {élément: nb_instances_attendu, ...}
+    distribution : {élément: nb_instances_réel, ...}
     """
-    for element, condition in contrainte_dict.items():
-        if condition is True and (element not in distribution or distribution[element] == 0):
-            print(f"[DEBUG] Échec: {element} requis mais absent ou à 0 ({distribution.get(element, 0)})")
+    for element, nb_attendu in contrainte_dict.items():
+        nb_reel = distribution.get(element, 0)
+        if nb_attendu == 0 and nb_reel > 0:
+            print(f"[DEBUG] Échec: {element} interdit mais présent ({nb_reel})")
             return False
-        if condition is False and element in distribution and distribution[element] > 0:
-            print(f"[DEBUG] Échec: {element} interdit mais présent ({distribution[element]})")
+        elif nb_attendu > 0 and nb_reel != nb_attendu:  # On vérifie l'égalité exacte
+            print(f"[DEBUG] Échec: {element} requis exactement {nb_attendu} fois, mais trouvé {nb_reel}")
             return False
+    print(f"[DEBUG] Présence/Absence validée: attentes={contrainte_dict}, distribution={distribution}")
     return True
 
 def contrainte_element_majoritaire(contrainte_dict, distribution):
     """
-    Vérifie si un élément est majoritaire.
+    Vérifie si un élément est strictement majoritaire.
+    contrainte_dict : {élément: None}
+    distribution : {élément: nb_instances, ...}
     """
     element = list(contrainte_dict.keys())[0]
     if element not in distribution or distribution[element] == 0:
         print(f"[DEBUG] Échec: {element} majoritaire requis mais absent")
         return False
-    max_count = distribution[element]
+    count_element = distribution[element]
     for el, count in distribution.items():
-        if el != element and count >= max_count:
-            print(f"[DEBUG] Échec: {element} ({max_count}) n'est pas majoritaire, {el} a {count}")
+        if el != element and count >= count_element:
+            print(f"[DEBUG] Échec: {element} ({count_element}) n'est pas majoritaire, {el} a {count}")
             return False
+    print(f"[DEBUG] {element} est majoritaire ({count_element})")
     return True
 
 def contrainte_nb_elts_exact(contrainte_dict, distribution):
     """
-    Vérifie le nombre total d'éléments.
+    Vérifie le nombre total d'éléments (indépendamment du type).
+    contrainte_dict : {'Nb_Elts_Exact': nombre}
+    distribution : {élément: nb_instances, ...}
     """
     required_count = contrainte_dict['Nb_Elts_Exact']
     total_count = sum(distribution.values())
@@ -1722,7 +1742,9 @@ def contrainte_nb_elts_exact(contrainte_dict, distribution):
 
 def contrainte_nb_diff_elts(contrainte_dict, distribution):
     """
-    Vérifie le nombre d'éléments distincts.
+    Vérifie le nombre d'éléments distincts présents.
+    contrainte_dict : {'Nb_Diff_Elts': nombre}
+    distribution : {élément: nb_instances, ...}
     """
     required_distinct = contrainte_dict['Nb_Diff_Elts']
     distinct_count = len([el for el, count in distribution.items() if count > 0])
@@ -1731,18 +1753,24 @@ def contrainte_nb_diff_elts(contrainte_dict, distribution):
 
 def contrainte_nb_elt_fix_exact(contrainte_dict, distribution):
     """
-    Vérifie si un élément apparaît un nombre exact de fois.
+    Vérifie si au moins un élément apparaît un nombre exact de fois.
+    contrainte_dict : {'Nb_Elt_Fix_Exact': nombre}
+    distribution : {élément: nb_instances, ...}
     """
-    element, required_count = contrainte_dict['Nb_Elt_Fix_Exact']
-    actual_count = distribution.get(element, 0)
-    print(f"[DEBUG] Vérification Nb_Elt_Fix_Exact: {element} requis={required_count}, actuel={actual_count}")
-    return actual_count == required_count
+    required_count = contrainte_dict['Nb_Elt_Fix_Exact']
+    for element, count in distribution.items():
+        if count == required_count:
+            print(f"[DEBUG] Nb_Elt_Fix_Exact validé: {element} a exactement {required_count}")
+            return True
+    print(f"[DEBUG] Échec Nb_Elt_Fix_Exact: aucun élément n'a exactement {required_count}")
+    return False
 
+# Fonction principale pour clôturer la partie
 def cloturer_partie(connexion, id_partie, id_grille, taille):
-    print("[DEBUG] Début clôture partie")
+    print(f"[DEBUG] Début clôture partie pour id_partie={id_partie}, id_grille={id_grille}, taille={taille}")
     try:
         with connexion.cursor() as cursor:
-            # 1. Récupération des contraintes
+            # 1. Récupérer les contraintes pour les colonnes (dimension < taille)
             cursor.execute("""
                 SELECT c.idT, c.dimension, tc.nb_points, tc.idContrainte, 
                        cn.typeCN, cn.nb_elements, cn.libelle
@@ -1751,92 +1779,199 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                 LEFT JOIN Contrainte_Nombre cn ON tc.idContrainte = cn.idContrainte
                 WHERE c.idGrille = %s AND c.dimension < %s
                 ORDER BY c.dimension
-            """, (id_grille, taille * 2))
-            
-            contraintes = cursor.fetchall()
-            print(f"[DEBUG] {len(contraintes)} contraintes à vérifier")
+            """, (id_grille, taille))
+            contraintes_colonnes = cursor.fetchall()
+            print(f"[DEBUG] Contraintes colonnes récupérées (total: {len(contraintes_colonnes)}):")
+            for c in contraintes_colonnes:
+                print(f"[DEBUG] Colonne {c[1]}: idT={c[0]}, nb_points={c[2]}, type={c[4] or 'Élément'}, libelle={c[6]}")
+
+            # 2. Récupérer les contraintes pour les lignes (dimension >= taille et < 2*taille)
+            cursor.execute("""
+                SELECT c.idT, c.dimension, tc.nb_points, tc.idContrainte, 
+                       cn.typeCN, cn.nb_elements, cn.libelle
+                FROM Contient c
+                JOIN Tuile_Contrainte tc ON c.idT = tc.idT
+                LEFT JOIN Contrainte_Nombre cn ON tc.idContrainte = cn.idContrainte
+                WHERE c.idGrille = %s AND c.dimension >= %s AND c.dimension < %s
+                ORDER BY c.dimension
+            """, (id_grille, taille, 2 * taille))
+            contraintes_lignes = cursor.fetchall()
+            print(f"[DEBUG] Contraintes lignes récupérées (total: {len(contraintes_lignes)}):")
+            for c in contraintes_lignes:
+                print(f"[DEBUG] Ligne {c[1]-taille}: idT={c[0]}, nb_points={c[2]}, type={c[4] or 'Élément'}, libelle={c[6]}")
+
+            # 3. Récupérer toutes les tuiles "jeu" placées dans la grille et construire leur dictionnaire
+            cursor.execute("""
+                SELECT dimension, idT 
+                FROM Contient 
+                WHERE idGrille = %s AND dimension >= %s
+                ORDER BY dimension
+            """, (id_grille, 2 * taille))
+            tuiles_placees = cursor.fetchall()
+            print(f"[DEBUG] Tuiles 'jeu' placées dans la grille (total: {len(tuiles_placees)}):")
+            tuiles_dict = {}  # Dictionnaire pour stocker les éléments de chaque tuile
+            for t in tuiles_placees:
+                dim = t[0]
+                idT = t[1]
+                ligne = (dim - 2 * taille) // taille
+                col = (dim - 2 * taille) % taille
+                print(f"[DEBUG] Position [ligne={ligne}, col={col}]: idT={idT}")
+                # Récupérer les éléments de cette tuile
+                cursor.execute("""
+                    SELECT idE, nb_instances 
+                    FROM A_Pour_Element 
+                    WHERE idT = %s
+                """, (idT,))
+                elements_tuile = cursor.fetchall()
+                elements_dict = {elements[idE]: nb for idE, nb in elements_tuile}
+                tuiles_dict[(ligne, col)] = elements_dict
+                print(f"[DEBUG] Éléments de la tuile idT={idT}: {elements_dict}")
 
             validations = {'lignes': {}, 'colonnes': {}}
             score = 0
-            elements = {1: 'Kraken', 2: 'Dragon', 3: 'Maelstrom', 
-                        4: 'Epave', 5: 'Sable', 6: 'Rocher'}
 
-            for idT, dim, points, idContrainte, typeCN, nb, libelle in contraintes:
-                print(f"\n[DEBUG] Traitement contrainte {idT} (dim {dim}): {libelle or typeCN}")
+            # Fonction pour calculer la distribution des éléments pour une ligne ou colonne
+            def get_distribution(is_column, index):
+                distribution = {'Kraken': 0, 'Dragon': 0, 'Maelstrom': 0, 'Epave': 0, 'Sable': 0, 'Rocher': 0}
+                if is_column:
+                    # Parcourir les tuiles de la colonne index
+                    for ligne in range(taille):
+                        if (ligne, index) in tuiles_dict:
+                            for element, count in tuiles_dict[(ligne, index)].items():
+                                distribution[element] += count
+                else:
+                    # Parcourir les tuiles de la ligne index
+                    for col in range(taille):
+                        if (index, col) in tuiles_dict:
+                            for element, count in tuiles_dict[(index, col)].items():
+                                distribution[element] += count
+                print(f"[DEBUG] Distribution (is_column={is_column}, index={index}): {distribution}")
+                return distribution
+
+            # 4. Valider les contraintes des colonnes
+            validated_count = 0
+            for contrainte in contraintes_colonnes:
+                idT, dim, points, idContrainte, typeCN, nb, libelle = contrainte
+                print(f"\n[DEBUG] Vérification colonne {dim} (idT={idT}, nb_points={points}): {libelle or typeCN}")
                 
-                # 2. Récupérer éléments attendus
-                cursor.execute("""
-                    SELECT idE, nb_instances_element 
-                    FROM Concerne 
-                    WHERE idContrainte = %s
-                """, (idContrainte,))
-                attentes = {elements[row[0]]: row[1] for row in cursor.fetchall()}
-                
-                # 3. Calculer distribution réelle
-                distribution = {}
-                if dim < taille:  # Colonne
-                    start = (2 * taille) + (taille * dim)
-                    req = """
-                        SELECT ape.idE, SUM(ape.nb_instances)
-                        FROM Contient c
-                        JOIN A_Pour_Element ape ON c.idT = ape.idT
-                        WHERE c.idGrille = %s AND c.dimension BETWEEN %s AND %s
-                        GROUP BY ape.idE
-                    """
-                    cursor.execute(req, (id_grille, start, start + taille - 1))
-                else:  # Ligne
-                    ligne = dim - taille
-                    positions = [(2 * taille) + (i * taille) + ligne for i in range(taille)]
-                    req = """
-                        SELECT ape.idE, SUM(ape.nb_instances)
-                        FROM Contient c
-                        JOIN A_Pour_Element ape ON c.idT = ape.idT
-                        WHERE c.idGrille = %s AND c.dimension = ANY(%s)
-                        GROUP BY ape.idE
-                    """
-                    cursor.execute(req, (id_grille, positions))
-                
-                distribution = {elements[row[0]]: row[1] for row in cursor.fetchall()}
-                
-                print(f"[STATS] Attendu: {attentes} | Réel: {distribution}")
-                
-                # 4. Validation selon type
-                valide = False
+                # Lister les tuiles "jeu" de cette colonne
+                print(f"[DEBUG] Tuiles 'jeu' dans la colonne {dim}:")
+                for ligne in range(taille):
+                    if (ligne, dim) in tuiles_dict:
+                        print(f"[DEBUG] Ligne {ligne}: {tuiles_dict[(ligne, dim)]}")
+
+                # Calculer la distribution
+                distribution = get_distribution(True, dim)
+
+                # Construire le dictionnaire de contrainte
                 if typeCN == 'NB_Elts_Exact':
-                    valide = sum(distribution.values()) == nb
+                    contrainte_dict = {'Nb_Elts_Exact': nb}
+                    valide = contrainte_nb_elts_exact(contrainte_dict, distribution)
                 elif typeCN == 'NB_Diff_Elts':
-                    valide = len([e for e,c in distribution.items() if c > 0]) == nb
+                    contrainte_dict = {'Nb_Diff_Elts': nb}
+                    valide = contrainte_nb_diff_elts(contrainte_dict, distribution)
                 elif typeCN == 'NB_Elt_Fix_Exact':
-                    valide = any(c == nb for c in distribution.values())
-                else:  # Contraintes standard
-                    valide = all(
-                        (nb == 0 and distribution.get(el, 0) == 0) or
-                        (nb > 0 and distribution.get(el, 0) >= nb)
-                        for el, nb in attentes.items()
-                    )
-                
-                # 5. Mise à jour score
+                    contrainte_dict = {'Nb_Elt_Fix_Exact': nb}
+                    valide = contrainte_nb_elt_fix_exact(contrainte_dict, distribution)
+                else:  # Contrainte 'élément'
+                    cursor.execute("""
+                        SELECT idE, nb_instances_element 
+                        FROM Concerne 
+                        WHERE idContrainte = %s
+                    """, (idContrainte,))
+                    attentes = {elements[row[0]]: row[1] for row in cursor.fetchall()}
+                    print(f"[STATS] Attentes colonne {dim}: {attentes}")
+                    if not attentes:  # Majoritaire
+                        cursor.execute("""
+                            SELECT libelle 
+                            FROM Contrainte_Nombre 
+                            WHERE idContrainte = %s
+                        """, (idContrainte,))
+                        libelle_result = cursor.fetchone()
+                        if libelle_result and 'majoritaire' in libelle_result[0].lower():
+                            element_majoritaire = libelle_result[0].split()[-1]  # Ex: "Rocher majoritaire" -> "Rocher"
+                            attentes = {element_majoritaire: None}
+                        else:
+                            attentes = {'Kraken': None}  # Fallback, à ajuster
+                        valide = contrainte_element_majoritaire(attentes, distribution)
+                    else:
+                        valide = contrainte_elements_presents_absents(attentes, distribution)
+
                 if valide:
                     score += points
-                    print(f"[SCORE] +{points} points (total: {score})")
-                
-                # Stockage résultat
-                if dim < taille:
-                    validations['colonnes'][dim] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
+                    validated_count += 1
+                    print(f"[SCORE] +{points} points pour colonne {dim} (total: {score}, contraintes validées: {validated_count})")
                 else:
-                    validations['lignes'][dim - taille] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
+                    print(f"[DEBUG] Colonne {dim} non validée")
+                validations['colonnes'][dim] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
 
-            # 6. Mise à jour BDD
+            # 5. Valider les contraintes des lignes
+            for contrainte in contraintes_lignes:
+                idT, dim, points, idContrainte, typeCN, nb, libelle = contrainte
+                ligne_index = dim - taille
+                print(f"\n[DEBUG] Vérification ligne {ligne_index} (idT={idT}, nb_points={points}): {libelle or typeCN}")
+                
+                # Lister les tuiles "jeu" de cette ligne
+                print(f"[DEBUG] Tuiles 'jeu' dans la ligne {ligne_index}:")
+                for col in range(taille):
+                    if (ligne_index, col) in tuiles_dict:
+                        print(f"[DEBUG] Colonne {col}: {tuiles_dict[(ligne_index, col)]}")
+
+                # Calculer la distribution
+                distribution = get_distribution(False, ligne_index)
+
+                # Construire le dictionnaire de contrainte
+                if typeCN == 'NB_Elts_Exact':
+                    contrainte_dict = {'Nb_Elts_Exact': nb}
+                    valide = contrainte_nb_elts_exact(contrainte_dict, distribution)
+                elif typeCN == 'NB_Diff_Elts':
+                    contrainte_dict = {'Nb_Diff_Elts': nb}
+                    valide = contrainte_nb_diff_elts(contrainte_dict, distribution)
+                elif typeCN == 'NB_Elt_Fix_Exact':
+                    contrainte_dict = {'Nb_Elt_Fix_Exact': nb}
+                    valide = contrainte_nb_elt_fix_exact(contrainte_dict, distribution)
+                else:  # Contrainte 'élément'
+                    cursor.execute("""
+                        SELECT idE, nb_instances_element 
+                        FROM Concerne 
+                        WHERE idContrainte = %s
+                    """, (idContrainte,))
+                    attentes = {elements[row[0]]: row[1] for row in cursor.fetchall()}
+                    print(f"[STATS] Attentes ligne {ligne_index}: {attentes}")
+                    if not attentes:  # Majoritaire
+                        cursor.execute("""
+                            SELECT libelle 
+                            FROM Contrainte_Nombre 
+                            WHERE idContrainte = %s
+                        """, (idContrainte,))
+                        libelle_result = cursor.fetchone()
+                        if libelle_result and 'majoritaire' in libelle_result[0].lower():
+                            element_majoritaire = libelle_result[0].split()[-1]
+                            attentes = {element_majoritaire: None}
+                        else:
+                            attentes = {'Kraken': None}  # Fallback
+                        valide = contrainte_element_majoritaire(attentes, distribution)
+                    else:
+                        valide = contrainte_elements_presents_absents(attentes, distribution)
+
+                if valide:
+                    score += points
+                    validated_count += 1
+                    print(f"[SCORE] +{points} points pour ligne {ligne_index} (total: {score}, contraintes validées: {validated_count})")
+                else:
+                    print(f"[DEBUG] Ligne {ligne_index} non validée")
+                validations['lignes'][ligne_index] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
+
+            # 6. Mettre à jour la base de données
             cursor.execute("""
                 UPDATE Partie 
                 SET etat = 'Terminée', score = %s 
                 WHERE idPartie = %s
             """, (score, id_partie))
-            
             connexion.commit()
-            print(f"[RESULTAT] Score final: {score} points")
+            print(f"[RESULTAT] Score final: {score} points, total contraintes validées: {validated_count}")
             return score, validations
-            
+
     except Exception as e:
         print("[ERREUR] clôture partie:", str(e))
         connexion.rollback()

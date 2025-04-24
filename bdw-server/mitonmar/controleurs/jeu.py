@@ -158,11 +158,15 @@ try:
                                         if cellule['num_ligne'] == 0 and cellule['num_colonne'] > 0:
                                             # Contrainte de colonne
                                             col_idx = cellule['num_colonne'] - 1
-                                            cellule['valide'] = REQUEST_VARS['validations']['colonnes'].get(col_idx, {}).get('valide', False)
+                                            validation_info = REQUEST_VARS['validations']['colonnes'].get(col_idx, {})
+                                            cellule['valide'] = validation_info.get('valide', False)
+                                            print(f"[DEBUG] Colonne {col_idx} validation: {cellule['valide']}")
                                         elif cellule['num_colonne'] == 0 and cellule['num_ligne'] > 0:
                                             # Contrainte de ligne
                                             ligne_idx = cellule['num_ligne'] - 1
-                                            cellule['valide'] = REQUEST_VARS['validations']['lignes'].get(ligne_idx, {}).get('valide', False)
+                                            validation_info = REQUEST_VARS['validations']['lignes'].get(ligne_idx, {})
+                                            cellule['valide'] = validation_info.get('valide', False)
+                                            print(f"[DEBUG] Ligne {ligne_idx} validation: {cellule['valide']}")
                                         else:
                                             cellule['valide'] = None
                                     else:
