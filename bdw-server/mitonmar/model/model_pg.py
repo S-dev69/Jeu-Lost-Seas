@@ -1143,7 +1143,6 @@ def reinitialiser_grille(connexion, id_partie):
         connexion.rollback()
         raise
  
-# Définir le dictionnaire elements au niveau global (basé sur la table Element)
 elements = {
     1: 'Kraken',
     2: 'Dragon',
@@ -1153,7 +1152,6 @@ elements = {
     6: 'Rocher'
 }
 
-# Prédicats pour les contraintes (inchangés sauf majoritaire)
 def contrainte_elements_presents_absents(contrainte_dict, distribution):
     """
     Vérifie la présence ou l'absence d'éléments selon le nombre d'instances spécifié.
@@ -1182,7 +1180,6 @@ def contrainte_element_majoritaire(contrainte_dict, distribution):
         print(f"[DEBUG] Échec: {element} majoritaire requis mais absent")
         return False
     count_element = distribution[element]
-    # Vérifier si un autre élément a autant ou plus d'instances
     for el, count in distribution.items():
         if el != element and count >= count_element:
             print(f"[DEBUG] Échec: {element} ({count_element}) n'est pas strictement majoritaire, {el} a {count}")
@@ -1226,12 +1223,10 @@ def contrainte_nb_elt_fix_exact(contrainte_dict, distribution):
     print(f"[DEBUG] Échec Nb_Elt_Fix_Exact: aucun élément n'a exactement {required_count}")
     return False
 
-# Fonction principale pour clôturer la partie
 def cloturer_partie(connexion, id_partie, id_grille, taille):
     print(f"[DEBUG] Début clôture partie pour id_partie={id_partie}, id_grille={id_grille}, taille={taille}")
     try:
         with connexion.cursor() as cursor:
-            # 1. Récupérer les contraintes pour les colonnes (dimension < taille)
             cursor.execute("""
                 SELECT c.idT, c.dimension, tc.nb_points, tc.idContrainte,
                        cn.typeCN, cn.nb_elements, cn.libelle
@@ -1246,7 +1241,6 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
             for c in contraintes_colonnes:
                 print(f"[DEBUG] Colonne {c[1]}: idT={c[0]}, nb_points={c[2]}, type={c[4] or 'Élément'}, libelle={c[6]}")
 
-            # 2. Récupérer les contraintes pour les lignes (dimension >= taille et < 2*taille)
             cursor.execute("""
                 SELECT c.idT, c.dimension, tc.nb_points, tc.idContrainte,
                        cn.typeCN, cn.nb_elements, cn.libelle
@@ -1261,7 +1255,6 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
             for c in contraintes_lignes:
                 print(f"[DEBUG] Ligne {c[1]-taille}: idT={c[0]}, nb_points={c[2]}, type={c[4] or 'Élément'}, libelle={c[6]}")
 
-            # 3. Récupérer toutes les tuiles "jeu" placées dans la grille et construire leur dictionnaire
             cursor.execute("""
                 SELECT dimension, idT
                 FROM Contient
@@ -1271,20 +1264,18 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
             tuiles_placees = cursor.fetchall()
             print(f"[DEBUG] Tuiles 'jeu' placées dans la grille (total: {len(tuiles_placees)}):")
             
-            # Vérifier si toutes les positions de la grille sont remplies
-            expected_positions = taille * taille  # Nombre total de positions dans une grille taille x taille
+            expected_positions = taille * taille  
             if len(tuiles_placees) != expected_positions:
                 print(f"[ERROR] La grille n'est pas complète : {len(tuiles_placees)} tuiles placées, {expected_positions} attendues")
-                return 0, {'lignes': {}, 'colonnes': {}}  # Retourner un score de 0 si la grille est incomplète
+                return 0, {'lignes': {}, 'colonnes': {}}  
 
-            tuiles_dict = {}  # Dictionnaire pour stocker les éléments de chaque tuile
+            tuiles_dict = {} 
             for t in tuiles_placees:
                 dim = t[0]
                 idT = t[1]
                 ligne = (dim - 2 * taille) // taille
                 col = (dim - 2 * taille) % taille
                 print(f"[DEBUG] Position [ligne={ligne}, col={col}]: idT={idT}")
-                # Récupérer les éléments de cette tuile
                 cursor.execute("""
                     SELECT idE, nb_instances
                     FROM A_Pour_Element
@@ -1301,12 +1292,10 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
             validations = {'lignes': {}, 'colonnes': {}}
             score = 0
 
-            # Fonction pour calculer la distribution des éléments pour une ligne ou colonne
             def get_distribution(is_column, index):
                 distribution = {'Kraken': 0, 'Dragon': 0, 'Maelstrom': 0, 'Epave': 0, 'Sable': 0, 'Rocher': 0}
                 positions_checked = 0
                 if is_column:
-                    # Parcourir les tuiles de la colonne index
                     for ligne in range(taille):
                         if (ligne, index) in tuiles_dict:
                             for element, count in tuiles_dict[(ligne, index)].items():
@@ -1315,7 +1304,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         else:
                             print(f"[WARNING] Aucune tuile à la position [ligne={ligne}, col={index}]")
                 else:
-                    # Parcourir les tuiles de la ligne index
+                   
                     for col in range(taille):
                         if (index, col) in tuiles_dict:
                             for element, count in tuiles_dict[(index, col)].items():
@@ -1323,20 +1312,17 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                             positions_checked += 1
                         else:
                             print(f"[WARNING] Aucune tuile à la position [ligne={index}, col={col}]")
-                # Vérifier que toutes les positions ont été remplies
                 if positions_checked != taille:
                     print(f"[ERROR] Ligne/Colonne incomplète (is_column={is_column}, index={index}): {positions_checked}/{taille} positions remplies")
-                    return None  # Retourner None pour indiquer une erreur
+                    return None  
                 print(f"[DEBUG] Distribution (is_column={is_column}, index={index}): {distribution}")
                 return distribution
 
-            # 4. Valider les contraintes des colonnes
             validated_count = 0
             for contrainte in contraintes_colonnes:
                 idT, dim, points, idContrainte, typeCN, nb, libelle = contrainte
                 print(f"\n[DEBUG] Vérification colonne {dim} (idT={idT}, nb_points={points}): {libelle or typeCN}")
 
-                # Lister les tuiles "jeu" de cette colonne
                 print(f"[DEBUG] Tuiles 'jeu' dans la colonne {dim}:")
                 for ligne in range(taille):
                     if (ligne, dim) in tuiles_dict:
@@ -1344,14 +1330,12 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     else:
                         print(f"[DEBUG] Ligne {ligne}: Aucune tuile")
 
-                # Calculer la distribution
                 distribution = get_distribution(True, dim)
                 if distribution is None:
                     print(f"[DEBUG] Colonne {dim} non validée (grille incomplète)")
                     validations['colonnes'][dim] = {'idT': idT, 'valide': False, 'points': 0}
                     continue
 
-                # Construire le dictionnaire de contrainte
                 if typeCN == 'NB_Elts_Exact':
                     contrainte_dict = {'Nb_Elts_Exact': nb}
                     valide = contrainte_nb_elts_exact(contrainte_dict, distribution)
@@ -1362,7 +1346,6 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     contrainte_dict = {'Nb_Elt_Fix_Exact': nb}
                     valide = contrainte_nb_elt_fix_exact(contrainte_dict, distribution)
                 else:  # Contrainte 'élément'
-                    # Vérifier si la contrainte est une contrainte de présence/absence
                     cursor.execute("""
                         SELECT idE, nb_instances_element
                         FROM Concerne
@@ -1374,7 +1357,6 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         print(f"[STATS] Attentes colonne {dim}: {attentes_dict}")
                         valide = contrainte_elements_presents_absents(attentes_dict, distribution)
                     else:  # Vérifier si c'est une contrainte majoritaire
-                        # Regarder dans Contrainte_Nombre pour le libelle
                         cursor.execute("""
                             SELECT libelle
                             FROM Contrainte_Nombre
@@ -1421,7 +1403,6 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     print(f"[DEBUG] Colonne {dim} non validée")
                 validations['colonnes'][dim] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
 
-            # 5. Valider les contraintes des lignes
             for contrainte in contraintes_lignes:
                 idT, dim, points, idContrainte, typeCN, nb, libelle = contrainte
                 ligne_index = dim - taille
@@ -1512,7 +1493,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     print(f"[DEBUG] Ligne {ligne_index} non validée")
                 validations['lignes'][ligne_index] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
 
-            # 6. Mettre à jour la base de données
+            # Mettre à jour la base de données
             cursor.execute("""
                 UPDATE Partie
                 SET etat = 'Terminée', score = %s
