@@ -1,3 +1,9 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+partie.py
+"""
+
 from model.model_pg import create_partie, get_parties_en_cours
 from controleurs.includes import add_activity, add_message
 
@@ -33,7 +39,7 @@ try:
             print("[DEBUG] Tentative création partie, POST:", POST)
             try:
                 # Extraire et valider les données du formulaire
-                difficulte = POST.get('Difficulte', 'Facile')
+                difficulte = POST.get('difficulte', 'Facile')  # Corrigé de 'Difficulte' à 'difficulte'
                 if isinstance(difficulte, list):
                     difficulte = difficulte[0]
                 

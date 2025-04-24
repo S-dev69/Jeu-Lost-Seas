@@ -268,7 +268,7 @@ def create_partie(connexion, id_joueur, difficulte, taille_grille):
         # Valider les entrées
         if not isinstance(taille_grille, int) or taille_grille < 2 or taille_grille > 10:
             raise ValueError("Taille de grille invalide. Doit être entre 2 et 10.")
-        if difficulte not in ['Facile','Difficile']:
+        if difficulte not in ['Facile', 'Difficile']:
             raise ValueError("Difficulté invalide. Doit être 'Facile' ou 'Difficile'.")
 
         # Générer idGrille
@@ -294,10 +294,11 @@ def create_partie(connexion, id_joueur, difficulte, taille_grille):
                 JOIN Tuile_Contrainte tc ON t.idT = tc.idT
                 WHERE t.typeT = 'contrainte' AND t.idT BETWEEN 101 AND 164 AND tc.niveau = %s
                 """,
-                (difficulte,)  # Filtrer par le niveau de difficulté
+                (difficulte,)
             )
             tuiles_contraintes = [row[0] for row in cursor.fetchall()]
-            print("[DEBUG MODEL] Tuiles contraintes disponibles (niveau {}): {}".format(difficulte, len(tuiles_contraintes)))
+            print("[DEBUG MODEL] Difficulté passée à la requête:", difficulte)
+            print("[DEBUG MODEL] Tuiles contraintes récupérées (niveau {}): {}".format(difficulte, tuiles_contraintes))
 
             # Vérifier si assez de tuiles
             if len(tuiles_contraintes) < taille_grille * 2:
@@ -306,12 +307,12 @@ def create_partie(connexion, id_joueur, difficulte, taille_grille):
             # Sélectionner aléatoirement les tuiles nécessaires
             tuiles_selectionnees = random.sample(tuiles_contraintes, taille_grille * 2)
             random.shuffle(tuiles_selectionnees)
-            print("[DEBUG MODEL] Tuiles sélectionnées:", tuiles_selectionnees)
+            print("[DEBUG MODEL] Tuiles contraintes sélectionnées:", tuiles_selectionnees)
 
-            # Placer les tuiles de contrainte (n pour colonnes, n pour lignes)
+            # Placer les tuiles de contrainte
             for idx in range(taille_grille):
                 id_tuile = tuiles_selectionnees[idx]
-                dimension_idx = idx  # Index pour les colonnes
+                dimension_idx = idx
                 cursor.execute(
                     """
                     INSERT INTO Contient (idgrille, idT, dimension)
@@ -323,7 +324,7 @@ def create_partie(connexion, id_joueur, difficulte, taille_grille):
             
             for idx in range(taille_grille):
                 id_tuile = tuiles_selectionnees[taille_grille + idx]
-                dimension_idx = taille_grille + idx  # Index pour les lignes
+                dimension_idx = taille_grille + idx
                 cursor.execute(
                     """
                     INSERT INTO Contient (idgrille, idT, dimension)
@@ -1201,7 +1202,6 @@ def get_grille_by_partie(connexion, id_grille):
     print("[DEBUG MODEL] Chargement grille pour id_grille:", id_grille)
     try:
         with connexion.cursor() as cursor:
-            # Récupérer la dimension
             cursor.execute(
                 "SELECT dimension FROM Grille WHERE idgrille = %s",
                 (id_grille,)
@@ -1213,7 +1213,6 @@ def get_grille_by_partie(connexion, id_grille):
             taille = result[0]
             print("[DEBUG MODEL] Dimension de la grille:", taille)
 
-            # Récupérer les tuiles
             cursor.execute(
                 """
                 SELECT c.idT AS idc, c.dimension
@@ -1223,12 +1222,11 @@ def get_grille_by_partie(connexion, id_grille):
                 (id_grille,)
             )
             tuiles = cursor.fetchall()
-            print("[DEBUG MODEL] Tuiles from Contient:", tuiles)
+            print("[DEBUG MODEL] Tuiles récupérées pour la grille:", tuiles)
 
-            # Construire la grille complète (y compris les contraintes)
             grille = []
-            for i in range(taille + 1):  # Inclure ligne 0 pour contraintes
-                for j in range(taille + 1):  # Inclure colonne 0 pour contraintes
+            for i in range(taille + 1):
+                for j in range(taille + 1):
                     cellule = {
                         'idgrille': id_grille,
                         'num_ligne': i,
@@ -1236,22 +1234,21 @@ def get_grille_by_partie(connexion, id_grille):
                         'idc': None,
                         'taille': taille
                     }
-                    # Chercher une tuile correspondant à cette position
                     for tuile in tuiles:
                         dimension_idx = tuile[1]
-                        # Contraintes de colonnes (dimension < taille)
                         if i == 0 and j > 0 and dimension_idx == (j - 1):
                             cellule['idc'] = tuile[0]
+                            print("[DEBUG MODEL] Contrainte colonne: idT=", tuile[0], "dimension=", dimension_idx)
                             break
-                        # Contraintes de lignes (dimension entre taille et 2*taille)
                         elif j == 0 and i > 0 and dimension_idx == (taille + i - 1):
                             cellule['idc'] = tuile[0]
+                            print("[DEBUG MODEL] Contrainte ligne: idT=", tuile[0], "dimension=", dimension_idx)
                             break
-                        # Cellules de jeu (dimension >= 2*taille)
                         elif i > 0 and j > 0:
                             expected_dimension = (2 * taille) + ((i - 1) * taille) + (j - 1)
                             if dimension_idx == expected_dimension:
                                 cellule['idc'] = tuile[0]
+                                print("[DEBUG MODEL] Tuile jeu: idT=", tuile[0], "dimension=", dimension_idx)
                                 break
                     grille.append(cellule)
             print("[DEBUG MODEL] Grille retournée:", grille)

@@ -1,3 +1,9 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+jeu.py
+"""
+
 from model.model_pg import get_partie, get_grille_by_partie, recharger_tuile, arreter_partie, get_pioche_by_partie, get_classement
 from controleurs.includes import add_message, get_static_path
 
