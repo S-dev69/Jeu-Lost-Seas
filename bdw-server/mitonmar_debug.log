@@ -550,3 +550,15 @@
 [DEBUG 2025-04-24 19:43:17,343 __main__:11] Logger configuré dans init.py
 [DEBUG 2025-04-24 19:43:17,344 __main__:15] Exécution de init.py
 [DEBUG 2025-04-24 19:43:17,344 __main__:22] SESSION initialisée: {'DIRECTORY': 'mitonmar', 'SERVER': 'bd-pedago.univ-lyon1.fr', 'DATABASE': 'p2304025', 'USER': 'p2304025', 'SCHEMA': 'données_jeu69', 'DB_PORT': 5432, 'CONNEXION': <psycopg.Connection [IDLE] (host=bd-pedago.univ-lyon1.fr database=p2304025) at 0x7f7612690b30>, 'APP': 'Lost Seas', 'DIR_HISTORIQUE': 'mitonmar/historiques', 'HISTORIQUE': {}, 'CURRENT_YEAR': 2025, 'JOUEUR': None, 'current_partie': None}
+[DEBUG 2025-04-24 19:56:53,429 __main__:11] Logger configuré dans init.py
+[DEBUG 2025-04-24 19:56:53,429 __main__:15] Exécution de init.py
+[DEBUG 2025-04-24 19:56:53,429 __main__:22] SESSION initialisée: {'DIRECTORY': 'mitonmar', 'SERVER': 'bd-pedago.univ-lyon1.fr', 'DATABASE': 'p2304025', 'USER': 'p2304025', 'SCHEMA': 'données_jeu69', 'DB_PORT': 5432, 'CONNEXION': <psycopg.Connection [IDLE] (host=bd-pedago.univ-lyon1.fr database=p2304025) at 0x7f424eec0e30>, 'APP': 'Lost Seas', 'DIR_HISTORIQUE': 'mitonmar/historiques', 'HISTORIQUE': {}, 'CURRENT_YEAR': 2025, 'JOUEUR': None, 'current_partie': None}
+[DEBUG 2025-04-24 20:00:45,698 __main__:11] Logger configuré dans init.py
+[DEBUG 2025-04-24 20:00:45,699 __main__:15] Exécution de init.py
+[DEBUG 2025-04-24 20:00:45,699 __main__:22] SESSION initialisée: {'DIRECTORY': 'mitonmar', 'SERVER': 'bd-pedago.univ-lyon1.fr', 'DATABASE': 'p2304025', 'USER': 'p2304025', 'SCHEMA': 'données_jeu69', 'DB_PORT': 5432, 'CONNEXION': <psycopg.Connection [IDLE] (host=bd-pedago.univ-lyon1.fr database=p2304025) at 0x7efd19fd0e60>, 'APP': 'Lost Seas', 'DIR_HISTORIQUE': 'mitonmar/historiques', 'HISTORIQUE': {}, 'CURRENT_YEAR': 2025, 'JOUEUR': None, 'current_partie': None}
+[DEBUG 2025-04-24 20:08:08,041 __main__:11] Logger configuré dans init.py
+[DEBUG 2025-04-24 20:08:08,041 __main__:11] Logger configuré dans init.py
+[DEBUG 2025-04-24 20:08:08,041 __main__:15] Exécution de init.py
+[DEBUG 2025-04-24 20:08:08,041 __main__:15] Exécution de init.py
+[DEBUG 2025-04-24 20:08:08,042 __main__:22] SESSION initialisée: {'DIRECTORY': 'mitonmar', 'SERVER': 'bd-pedago.univ-lyon1.fr', 'DATABASE': 'p2304025', 'USER': 'p2304025', 'SCHEMA': 'données_jeu69', 'DB_PORT': 5432, 'CONNEXION': <psycopg.Connection [IDLE] (host=bd-pedago.univ-lyon1.fr database=p2304025) at 0x7efd19bf3320>, 'APP': 'Lost Seas', 'DIR_HISTORIQUE': 'mitonmar/historiques', 'HISTORIQUE': {}, 'CURRENT_YEAR': 2025, 'JOUEUR': None, 'current_partie': None}
+[DEBUG 2025-04-24 20:08:08,042 __main__:22] SESSION initialisée: {'DIRECTORY': 'mitonmar', 'SERVER': 'bd-pedago.univ-lyon1.fr', 'DATABASE': 'p2304025', 'USER': 'p2304025', 'SCHEMA': 'données_jeu69', 'DB_PORT': 5432, 'CONNEXION': <psycopg.Connection [IDLE] (host=bd-pedago.univ-lyon1.fr database=p2304025) at 0x7efd19bf3320>, 'APP': 'Lost Seas', 'DIR_HISTORIQUE': 'mitonmar/historiques', 'HISTORIQUE': {}, 'CURRENT_YEAR': 2025, 'JOUEUR': None, 'current_partie': None}

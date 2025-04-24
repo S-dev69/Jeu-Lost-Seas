@@ -126,7 +126,7 @@
                                                 </div>
                                             </div>
                                         {% else %}
-                                            <!-- Case vide -->
+
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -140,7 +140,6 @@
                 <button type="submit" name="arreter_partie" class="btn btn-warning">Arrêter temporairement</button>
             </form>
 
-            <!-- Formulaire caché pour envoyer les données du drag-and-drop -->
             <form id="placerTuileForm" method="POST" action="/jeu" style="display: none;">
                 <input type="hidden" name="placer_tuile" value="1">
                 <input type="hidden" name="dimension_idx" id="dimension_idx">

@@ -1119,7 +1119,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
         with connexion.cursor() as cursor:
             # 1. Récupérer les contraintes pour les colonnes (dimension < taille)
             cursor.execute("""
-                SELECT c.idT, c.dimension, tc.nb_points, tc.idContrainte, 
+                SELECT c.idT, c.dimension, tc.nb_points, tc.idContrainte,
                        cn.typeCN, cn.nb_elements, cn.libelle
                 FROM Contient c
                 JOIN Tuile_Contrainte tc ON c.idT = tc.idT
@@ -1134,7 +1134,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
 
             # 2. Récupérer les contraintes pour les lignes (dimension >= taille et < 2*taille)
             cursor.execute("""
-                SELECT c.idT, c.dimension, tc.nb_points, tc.idContrainte, 
+                SELECT c.idT, c.dimension, tc.nb_points, tc.idContrainte,
                        cn.typeCN, cn.nb_elements, cn.libelle
                 FROM Contient c
                 JOIN Tuile_Contrainte tc ON c.idT = tc.idT
@@ -1149,8 +1149,8 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
 
             # 3. Récupérer toutes les tuiles "jeu" placées dans la grille et construire leur dictionnaire
             cursor.execute("""
-                SELECT dimension, idT 
-                FROM Contient 
+                SELECT dimension, idT
+                FROM Contient
                 WHERE idGrille = %s AND dimension >= %s
                 ORDER BY dimension
             """, (id_grille, 2 * taille))
@@ -1165,8 +1165,8 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                 print(f"[DEBUG] Position [ligne={ligne}, col={col}]: idT={idT}")
                 # Récupérer les éléments de cette tuile
                 cursor.execute("""
-                    SELECT idE, nb_instances 
-                    FROM A_Pour_Element 
+                    SELECT idE, nb_instances
+                    FROM A_Pour_Element
                     WHERE idT = %s
                 """, (idT,))
                 elements_tuile = cursor.fetchall()
@@ -1200,7 +1200,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
             for contrainte in contraintes_colonnes:
                 idT, dim, points, idContrainte, typeCN, nb, libelle = contrainte
                 print(f"\n[DEBUG] Vérification colonne {dim} (idT={idT}, nb_points={points}): {libelle or typeCN}")
-                
+
                 # Lister les tuiles "jeu" de cette colonne
                 print(f"[DEBUG] Tuiles 'jeu' dans la colonne {dim}:")
                 for ligne in range(taille):
@@ -1222,16 +1222,16 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     valide = contrainte_nb_elt_fix_exact(contrainte_dict, distribution)
                 else:  # Contrainte 'élément'
                     cursor.execute("""
-                        SELECT idE, nb_instances_element 
-                        FROM Concerne 
+                        SELECT idE, nb_instances_element
+                        FROM Concerne
                         WHERE idContrainte = %s
                     """, (idContrainte,))
                     attentes = {elements[row[0]]: row[1] for row in cursor.fetchall()}
                     print(f"[STATS] Attentes colonne {dim}: {attentes}")
                     if not attentes:  # Majoritaire
                         cursor.execute("""
-                            SELECT libelle 
-                            FROM Contrainte_Nombre 
+                            SELECT libelle
+                            FROM Contrainte_Nombre
                             WHERE idContrainte = %s
                         """, (idContrainte,))
                         libelle_result = cursor.fetchone()
@@ -1257,7 +1257,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                 idT, dim, points, idContrainte, typeCN, nb, libelle = contrainte
                 ligne_index = dim - taille
                 print(f"\n[DEBUG] Vérification ligne {ligne_index} (idT={idT}, nb_points={points}): {libelle or typeCN}")
-                
+
                 # Lister les tuiles "jeu" de cette ligne
                 print(f"[DEBUG] Tuiles 'jeu' dans la ligne {ligne_index}:")
                 for col in range(taille):
@@ -1279,16 +1279,16 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     valide = contrainte_nb_elt_fix_exact(contrainte_dict, distribution)
                 else:  # Contrainte 'élément'
                     cursor.execute("""
-                        SELECT idE, nb_instances_element 
-                        FROM Concerne 
+                        SELECT idE, nb_instances_element
+                        FROM Concerne
                         WHERE idContrainte = %s
                     """, (idContrainte,))
                     attentes = {elements[row[0]]: row[1] for row in cursor.fetchall()}
                     print(f"[STATS] Attentes ligne {ligne_index}: {attentes}")
                     if not attentes:  # Majoritaire
                         cursor.execute("""
-                            SELECT libelle 
-                            FROM Contrainte_Nombre 
+                            SELECT libelle
+                            FROM Contrainte_Nombre
                             WHERE idContrainte = %s
                         """, (idContrainte,))
                         libelle_result = cursor.fetchone()
@@ -1311,8 +1311,8 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
 
             # 6. Mettre à jour la base de données
             cursor.execute("""
-                UPDATE Partie 
-                SET etat = 'Terminée', score = %s 
+                UPDATE Partie
+                SET etat = 'Terminée', score = %s
                 WHERE idPartie = %s
             """, (score, id_partie))
             connexion.commit()
