@@ -136,10 +136,6 @@
                 {% endif %}
             </div>
 
-            <form method="POST" action="/jeu" class="mt-3">
-                <button type="submit" name="arreter_partie" class="btn btn-warning">Arrêter temporairement</button>
-            </form>
-
             <form id="placerTuileForm" method="POST" action="/jeu" style="display: none;">
                 <input type="hidden" name="placer_tuile" value="1">
                 <input type="hidden" name="dimension_idx" id="dimension_idx">

@@ -269,6 +269,106 @@ def get_avg_score_by_difficulty(connexion):
         raise Exception(f"Erreur récupération score moyen par difficulté: {str(e)}")
 
 #partie
+'''def create_partie(connexion, id_joueur, difficulte, taille_grille):
+    print("[DEBUG MODEL] Entrée dans create_partie: id_joueur=", id_joueur, "difficulte=", difficulte, "taille_grille=", taille_grille)
+    try:
+        # Valider les entrées
+        if not isinstance(taille_grille, int) or taille_grille < 2 or taille_grille > 10:
+            raise ValueError("Taille de grille invalide. Doit être entre 2 et 10.")
+        if difficulte not in ['Facile', 'Difficile']:
+            raise ValueError("Difficulté invalide. Doit être 'Facile' ou 'Difficile'.")
+
+        # Générer idGrille
+        id_grille = incrementeId(connexion, 'idgrille', 'Grille')
+        if id_grille is None:
+            raise ValueError("Échec de la génération de l'ID de grille.")
+        print("[DEBUG MODEL] idGrille généré:", id_grille)
+
+        # Insérer Grille
+        grille_query = """
+            INSERT INTO Grille (idgrille, dimension, niveau)
+            VALUES (%s, %s, %s)
+        """
+        execute_insert_query(connexion, grille_query, (id_grille, taille_grille, difficulte.lower()))
+        print("[DEBUG MODEL] Grille insérée: idGrille=", id_grille)
+
+        # Sélectionner les tuiles de contrainte correspondant au niveau de difficulté
+        with connexion.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT t.idT 
+                FROM Tuile t
+                JOIN Tuile_Contrainte tc ON t.idT = tc.idT
+                WHERE t.typeT = 'contrainte' AND t.idT BETWEEN 101 AND 164 AND tc.niveau = %s
+                """,
+                (difficulte,)
+            )
+            tuiles_contraintes = [row[0] for row in cursor.fetchall()]
+            print("[DEBUG MODEL] Difficulté passée à la requête:", difficulte)
+            print("[DEBUG MODEL] Tuiles contraintes récupérées (niveau {}): {}".format(difficulte, tuiles_contraintes))
+
+            # Vérifier si assez de tuiles
+            if len(tuiles_contraintes) < taille_grille * 2:
+                raise ValueError(f"Pas assez de tuiles contraintes disponibles pour le niveau {difficulte}: {len(tuiles_contraintes)} trouvées, {taille_grille * 2} requises")
+            
+            # Sélectionner aléatoirement les tuiles nécessaires
+            tuiles_selectionnees = random.sample(tuiles_contraintes, taille_grille * 2)
+            random.shuffle(tuiles_selectionnees)
+            print("[DEBUG MODEL] Tuiles contraintes sélectionnées:", tuiles_selectionnees)
+
+            # Placer les tuiles de contrainte
+            for idx in range(taille_grille):
+                id_tuile = tuiles_selectionnees[idx]
+                dimension_idx = idx
+                cursor.execute(
+                    """
+                    INSERT INTO Contient (idgrille, idT, dimension)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (id_grille, id_tuile, dimension_idx)
+                )
+                print("[DEBUG MODEL] Tuile contrainte placée (colonne): idT=", id_tuile, "à dimension=", dimension_idx)
+            
+            for idx in range(taille_grille):
+                id_tuile = tuiles_selectionnees[taille_grille + idx]
+                dimension_idx = taille_grille + idx
+                cursor.execute(
+                    """
+                    INSERT INTO Contient (idgrille, idT, dimension)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (id_grille, id_tuile, dimension_idx)
+                )
+                print("[DEBUG MODEL] Tuile contrainte placée (ligne): idT=", id_tuile, "à dimension=", dimension_idx)
+
+        # Créer Partie
+        now = datetime.now()
+        date_partie = now.strftime("%Y-%m-%d")
+        id_partie = incrementeId(connexion, 'idpartie', 'Partie')
+        if id_partie is None:
+            raise ValueError("Échec de la génération de l'ID de partie.")
+        partie_query = """
+            INSERT INTO Partie (idpartie, date_debut, etat, score, idgrille, idjoueur)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING idpartie
+        """
+        result = execute_insert_query(connexion, partie_query, (
+            id_partie, date_partie, 'En cours', 0, id_grille, id_joueur
+        ))
+        id_partie = result[0]['idpartie'] if result else None
+        if id_partie is None:
+            raise ValueError("Échec de la création de la partie.")
+        print("[DEBUG MODEL] Partie créée: id_partie=", id_partie)
+
+        # Créer pioche
+        create_pioche(connexion, id_partie, taille_grille)
+
+        return id_partie
+    except Exception as e:
+        print("[DEBUG MODEL] Erreur création partie:", str(e))
+        connexion.rollback()
+        raise'''
+
 def create_partie(connexion, id_joueur, difficulte, taille_grille):
     print("[DEBUG MODEL] Entrée dans create_partie: id_joueur=", id_joueur, "difficulte=", difficulte, "taille_grille=", taille_grille)
     try:
@@ -291,6 +391,22 @@ def create_partie(connexion, id_joueur, difficulte, taille_grille):
         """
         execute_insert_query(connexion, grille_query, (id_grille, taille_grille, difficulte.lower()))
         print("[DEBUG MODEL] Grille insérée: idGrille=", id_grille)
+
+        # Vérifier si l'entrée existe déjà dans A_Pour_Grille
+        with connexion.cursor() as cursor:
+            cursor.execute(
+                "SELECT 1 FROM A_Pour_Grille WHERE idJoueur = %s AND idGrille = %s",
+                (id_joueur, id_grille)
+            )
+            if cursor.fetchone():
+                print("[DEBUG MODEL] Entrée A_Pour_Grille existe déjà, insertion ignorée")
+            else:
+                a_pour_grille_query = """
+                    INSERT INTO A_Pour_Grille (idJoueur, idGrille)
+                    VALUES (%s, %s)
+                """
+                execute_insert_query(connexion, a_pour_grille_query, (id_joueur, id_grille))
+                print("[DEBUG MODEL] Entrée insérée dans A_Pour_Grille: idJoueur=", id_joueur, "idGrille=", id_grille)
 
         # Sélectionner les tuiles de contrainte correspondant au niveau de difficulté
         with connexion.cursor() as cursor:
