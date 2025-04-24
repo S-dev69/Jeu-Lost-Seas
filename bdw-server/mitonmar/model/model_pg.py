@@ -1143,6 +1143,7 @@ def reinitialiser_grille(connexion, id_partie):
         connexion.rollback()
         raise
  
+# Définir le dictionnaire elements au niveau global (basé sur la table Element)
 elements = {
     1: 'Kraken',
     2: 'Dragon',
@@ -1152,6 +1153,7 @@ elements = {
     6: 'Rocher'
 }
 
+# Prédicats pour les contraintes (inchangés sauf majoritaire)
 def contrainte_elements_presents_absents(contrainte_dict, distribution):
     """
     Vérifie la présence ou l'absence d'éléments selon le nombre d'instances spécifié.
@@ -1180,11 +1182,12 @@ def contrainte_element_majoritaire(contrainte_dict, distribution):
         print(f"[DEBUG] Échec: {element} majoritaire requis mais absent")
         return False
     count_element = distribution[element]
+    # Vérifier si un autre élément a autant ou plus d'instances
     for el, count in distribution.items():
         if el != element and count >= count_element:
-            print(f"[DEBUG] Échec: {element} ({count_element}) n'est pas majoritaire, {el} a {count}")
+            print(f"[DEBUG] Échec: {element} ({count_element}) n'est pas strictement majoritaire, {el} a {count}")
             return False
-    print(f"[DEBUG] {element} est majoritaire ({count_element})")
+    print(f"[DEBUG] {element} est strictement majoritaire ({count_element})")
     return True
 
 def contrainte_nb_elts_exact(contrainte_dict, distribution):
@@ -1223,6 +1226,7 @@ def contrainte_nb_elt_fix_exact(contrainte_dict, distribution):
     print(f"[DEBUG] Échec Nb_Elt_Fix_Exact: aucun élément n'a exactement {required_count}")
     return False
 
+# Fonction principale pour clôturer la partie
 def cloturer_partie(connexion, id_partie, id_grille, taille):
     print(f"[DEBUG] Début clôture partie pour id_partie={id_partie}, id_grille={id_grille}, taille={taille}")
     try:
@@ -1358,6 +1362,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     contrainte_dict = {'Nb_Elt_Fix_Exact': nb}
                     valide = contrainte_nb_elt_fix_exact(contrainte_dict, distribution)
                 else:  # Contrainte 'élément'
+                    # Vérifier si la contrainte est une contrainte de présence/absence
                     cursor.execute("""
                         SELECT idE, nb_instances_element
                         FROM Concerne
@@ -1368,7 +1373,8 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         attentes_dict = {elements[row[0]]: row[1] for row in attentes}
                         print(f"[STATS] Attentes colonne {dim}: {attentes_dict}")
                         valide = contrainte_elements_presents_absents(attentes_dict, distribution)
-                    else:  # Contrainte majoritaire
+                    else:  # Vérifier si c'est une contrainte majoritaire
+                        # Regarder dans Contrainte_Nombre pour le libelle
                         cursor.execute("""
                             SELECT libelle
                             FROM Contrainte_Nombre
@@ -1376,21 +1382,32 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         """, (idContrainte,))
                         libelle_result = cursor.fetchone()
                         if libelle_result and 'majoritaire' in libelle_result[0].lower():
-                            element_majoritaire = libelle_result[0].split()[-1] 
-                            attentes = {element_majoritaire: None}
-                            print(f"[STATS] Contrainte majoritaire colonne {dim}: {element_majoritaire}")
-                            valide = contrainte_element_majoritaire(attentes, distribution)
+                            # Extraire l'élément du libelle (ex. : "Rocher majoritaire")
+                            libelle_text = libelle_result[0].lower()
+                            element_majoritaire = None
+                            for el in elements.values():
+                                if el.lower() in libelle_text:
+                                    element_majoritaire = el
+                                    break
+                            if element_majoritaire:
+                                attentes = {element_majoritaire: None}
+                                print(f"[STATS] Contrainte majoritaire colonne {dim}: {element_majoritaire}")
+                                valide = contrainte_element_majoritaire(attentes, distribution)
+                            else:
+                                print(f"[ERROR] Élément majoritaire non reconnu dans libelle: {libelle_result[0]}")
+                                valide = False
                         else:
+                            # Si pas dans Contrainte_Nombre, vérifier si c'est une contrainte majoritaire via Concerne
                             cursor.execute("""
-                                SELECT idE
-                                FROM Contrainte
-                                WHERE idContrainte = %s
+                                SELECT e.nom
+                                FROM Contrainte_Element ce
+                                JOIN Element e ON ce.idContrainte = %s AND ce.idE = e.idE
                             """, (idContrainte,))
-                            contrainte_info = cursor.fetchone()
-                            if contrainte_info and contrainte_info[0]:
-                                element = elements[contrainte_info[0]]
-                                attentes = {element: None}
-                                print(f"[STATS] Contrainte majoritaire (via Contrainte) colonne {dim}: {element}")
+                            element_result = cursor.fetchone()
+                            if element_result:
+                                element_majoritaire = element_result[0]
+                                attentes = {element_majoritaire: None}
+                                print(f"[STATS] Contrainte majoritaire (via Contrainte_Element) colonne {dim}: {element_majoritaire}")
                                 valide = contrainte_element_majoritaire(attentes, distribution)
                             else:
                                 print(f"[ERROR] Contrainte {idContrainte} non reconnue pour colonne {dim}")
@@ -1404,12 +1421,13 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     print(f"[DEBUG] Colonne {dim} non validée")
                 validations['colonnes'][dim] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
 
-            # les contraintes des lignes
+            # 5. Valider les contraintes des lignes
             for contrainte in contraintes_lignes:
                 idT, dim, points, idContrainte, typeCN, nb, libelle = contrainte
                 ligne_index = dim - taille
                 print(f"\n[DEBUG] Vérification ligne {ligne_index} (idT={idT}, nb_points={points}): {libelle or typeCN}")
 
+                # Lister les tuiles "jeu" de cette ligne
                 print(f"[DEBUG] Tuiles 'jeu' dans la ligne {ligne_index}:")
                 for col in range(taille):
                     if (ligne_index, col) in tuiles_dict:
@@ -1417,6 +1435,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     else:
                         print(f"[DEBUG] Colonne {col}: Aucune tuile")
 
+                # Calculer la distribution
                 distribution = get_distribution(False, ligne_index)
                 if distribution is None:
                     print(f"[DEBUG] Ligne {ligne_index} non validée (grille incomplète)")
@@ -1434,6 +1453,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     contrainte_dict = {'Nb_Elt_Fix_Exact': nb}
                     valide = contrainte_nb_elt_fix_exact(contrainte_dict, distribution)
                 else:  # Contrainte 'élément'
+                    # Vérifier si la contrainte est une contrainte de présence/absence
                     cursor.execute("""
                         SELECT idE, nb_instances_element
                         FROM Concerne
@@ -1444,7 +1464,8 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         attentes_dict = {elements[row[0]]: row[1] for row in attentes}
                         print(f"[STATS] Attentes ligne {ligne_index}: {attentes_dict}")
                         valide = contrainte_elements_presents_absents(attentes_dict, distribution)
-                    else:  # Contrainte majoritaire
+                    else:  # Vérifier si c'est une contrainte majoritaire
+                        # Regarder dans Contrainte_Nombre pour le libelle
                         cursor.execute("""
                             SELECT libelle
                             FROM Contrainte_Nombre
@@ -1452,21 +1473,32 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                         """, (idContrainte,))
                         libelle_result = cursor.fetchone()
                         if libelle_result and 'majoritaire' in libelle_result[0].lower():
-                            element_majoritaire = libelle_result[0].split()[-1]
-                            attentes = {element_majoritaire: None}
-                            print(f"[STATS] Contrainte majoritaire ligne {ligne_index}: {element_majoritaire}")
-                            valide = contrainte_element_majoritaire(attentes, distribution)
+                            # Extraire l'élément du libelle (ex. : "Rocher majoritaire")
+                            libelle_text = libelle_result[0].lower()
+                            element_majoritaire = None
+                            for el in elements.values():
+                                if el.lower() in libelle_text:
+                                    element_majoritaire = el
+                                    break
+                            if element_majoritaire:
+                                attentes = {element_majoritaire: None}
+                                print(f"[STATS] Contrainte majoritaire ligne {ligne_index}: {element_majoritaire}")
+                                valide = contrainte_element_majoritaire(attentes, distribution)
+                            else:
+                                print(f"[ERROR] Élément majoritaire non reconnu dans libelle: {libelle_result[0]}")
+                                valide = False
                         else:
+                            # Si pas dans Contrainte_Nombre, vérifier si c'est une contrainte majoritaire via Concerne
                             cursor.execute("""
-                                SELECT idE
-                                FROM Contrainte
-                                WHERE idContrainte = %s
+                                SELECT e.nom
+                                FROM Contrainte_Element ce
+                                JOIN Element e ON ce.idContrainte = %s AND ce.idE = e.idE
                             """, (idContrainte,))
-                            contrainte_info = cursor.fetchone()
-                            if contrainte_info and contrainte_info[0]:
-                                element = elements[contrainte_info[0]]
-                                attentes = {element: None}
-                                print(f"[STATS] Contrainte majoritaire (via Contrainte) ligne {ligne_index}: {element}")
+                            element_result = cursor.fetchone()
+                            if element_result:
+                                element_majoritaire = element_result[0]
+                                attentes = {element_majoritaire: None}
+                                print(f"[STATS] Contrainte majoritaire (via Contrainte_Element) ligne {ligne_index}: {element_majoritaire}")
                                 valide = contrainte_element_majoritaire(attentes, distribution)
                             else:
                                 print(f"[ERROR] Contrainte {idContrainte} non reconnue pour ligne {ligne_index}")
@@ -1480,6 +1512,7 @@ def cloturer_partie(connexion, id_partie, id_grille, taille):
                     print(f"[DEBUG] Ligne {ligne_index} non validée")
                 validations['lignes'][ligne_index] = {'idT': idT, 'valide': valide, 'points': points if valide else 0}
 
+            # 6. Mettre à jour la base de données
             cursor.execute("""
                 UPDATE Partie
                 SET etat = 'Terminée', score = %s
